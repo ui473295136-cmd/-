@@ -281,13 +281,9 @@
 </div>
 <div class="field hide" id="gaokaoCountWrap"><label for="gaokaoCount">应届高考生人数</label><input id="gaokaoCount" type="number" inputmode="numeric" min="1" max="100" value="1" step="1"><p class="smallinfo">其余同行人按正常早鸟政策测算；高考生需提供证明。</p></div>
 <div class="field" id="partyCountsField"><div class="fLabel">③ 出行人数</div><div class="partyCounterGrid"><div class="partyCounterCard"><label for="adultCount">成人</label><div class="inlineCount"><button class="step" type="button" id="minus" aria-label="减少1位成人">−</button><input id="adultCount" type="number" inputmode="numeric" value="2" min="1" max="100" step="1"><button class="step" type="button" id="plus" aria-label="增加1位成人">＋</button></div></div><div class="partyCounterCard"><label for="childCount">儿童</label><div class="inlineCount"><button class="step" type="button" id="childMinus" aria-label="减少1位儿童">−</button><input id="childCount" type="number" inputmode="numeric" value="0" min="0" max="100" step="1"><button class="step" type="button" id="childPlus" aria-label="增加1位儿童">＋</button></div></div></div><input id="people" type="hidden" value="2"><p class="smallinfo" id="partyTotal">合计2人（成人2人，儿童0人）</p><div class="quick"><span>快捷成人数</span><button type="button" data-people="1">1成人</button><button type="button" data-people="2">2成人</button><button type="button" data-people="3">3成人</button><button type="button" data-people="4">4成人</button><button type="button" data-people="6">6成人</button><button type="button" data-people="8">8成人</button></div><p class="smallinfo" id="partyPolicyHint">儿童计价按所选航次的明确政策处理；政策未明确时不会猜算。</p>
-<div class="smartDealInput" id="smartSoloWrap">
- <div class="smartDealInputRow"><label for="smartSingleAdults">单人独住成人数（智能分房）</label><input id="smartSingleAdults" type="number" min="0" max="100" step="1" value="0" inputmode="numeric"></div>
- <p class="smartDealHelp">选填。3位成人如需夫妻一间、朋友独住，填1；不填则自动比较可核算的入住方案。</p>
-</div>
 </div>
 <div class="field"><div class="fLabel">④ 客户类型</div><div class="choices" id="customerType"><button type="button" data-type="new" class="selected" aria-pressed="true">新客户</button><button type="button" data-type="old" aria-pressed="false">老客户</button></div></div>
-<div class="field" id="stayWrap"><div class="fLabel">⑤ 入住方式</div><div class="choices" id="stayType"><button type="button" data-stay="double" class="selected" aria-pressed="true">双人拼住</button><button type="button" data-stay="single" aria-pressed="false">单人住</button><button type="button" data-stay="triple" id="tripleStay" class="hide" aria-pressed="false">三人同舱</button></div><div class="stayHint">独住才加单房差；拼住按每位价格计算。</div>
+<div class="field" id="stayWrap"><div class="fLabel">⑤ 入住方式</div><div class="choices" id="stayType"><button type="button" data-stay="double" class="selected" aria-pressed="true">双人拼住</button><button type="button" data-stay="single" aria-pressed="false">单人住</button><button type="button" data-stay="triple" id="tripleStay" class="hide" aria-pressed="false">三人同舱</button></div><div class="stayHint">双人拼住按每位价格计算，不加单房差；单人独住按所选航次、舱型的单房差规则加收。人数为奇数时，需安排额外拼房对象。</div>
 <details id="ponantExtrasWrap" class="ponantExtras" hidden>
   <summary>庞洛 · 机票／签证／保险自理费用（点击选择）</summary>
   <p>默认原价已含机票、签证等。机票自理须先减 ¥12,000 / 人，再对剩余金额打折。</p>
@@ -380,11 +376,6 @@
 <section class="panel" id="resultPanel"><div class="resultsHead"><div><h2>报价结果</h2></div><span class="palaceTag" id="policyFlag">政策测算</span></div>
 <div class="palaceStatus" id="palaceStatus" role="status"><div class="icon" id="palaceIcon">✦</div><div><strong id="palaceStatusTitle">报价失败</strong><small id="palaceStatusText">你离回宫又远了一步~</small></div></div>
 <div class="routeSummary" id="routeOverview">—</div>
-<section class="smartDealPanel" id="smartDealPanel" aria-live="polite">
- <div class="smartDealHead"><span>✦ 智能最优报价</span><small>客户报价简洁 · 核算可展开</small></div>
- <div class="smartDealModes" role="group" aria-label="智能报价模式"><button type="button" id="smartAutoMode" class="active" aria-pressed="true">未选房型 · 自动推荐</button><button type="button" id="smartFixedMode" aria-pressed="false">已选房型 · 定向优化</button></div>
- <div id="smartDealContent"><div class="smartDealEmpty">选择航次并输入人数，即可自动推荐。</div></div>
-</section>
 <div class="quoteGrid"><div class="quote primary"><div class="head"><span id="offerLabel">优惠价格</span> <span class="pill" id="offerBadge">计算中</span></div><div class="amount" id="discountTotal">—</div><div class="person" id="discountAvg">—</div><div class="context" id="offerCaveat">按文件政策测算</div></div>
 <div class="quote secondary"><div class="head" id="normalLabel">原价</div><div class="amount" id="normalTotal">—</div><div class="person" id="normalAvg">—</div><div class="context" id="normalContext">基于行程册原价及能确认的入住附加费</div></div></div>
 <div id="fxPricePanel" class="fxPricePanel hide"></div><div id="groupBanner" class="statusLine hidden"></div>
@@ -2825,8 +2816,7 @@
      `航次：${r.date} ${r.name}`,
      `舱型：${nameCabin(c)}${q.upgradeTarget?' → '+q.upgradeTarget:''}`,
      `人数：${n}人${q.children>0?`（成人${q.adults}人，儿童${q.children}人）`:''}`,
-     ...(q.smartRoomLabel?[`入住安排：${q.smartRoomLabel}`]:[`入住方式：${stayName(q.stay)}`]),
-     ...(q.smartComparedCount?[`智能方案：已比较${q.smartComparedCount}种符合条件的方案`]:[]),
+     `入住方式：${stayName(q.stay)}`,
      `原价：${amount(q.price)}元/人`,
      ...(q.shipOnly?[
        '报价类型：单船票（不含所选接待服务）',
@@ -2867,21 +2857,18 @@
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const SIGN_STORE='chuanke-ganlu-daily-sign-v1';
  const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
- let customer='new',stay='double',today=P.bjToday(),last=null,toastTimer=0,atlasPromo='earlybird',lastSmartQuote=null,lastDisplayReady=false;
+ let customer='new',stay='double',today=P.bjToday(),last=null,toastTimer=0,atlasPromo='earlybird',lastDisplayReady=false;
  let activeDestination='全部',activeYear='全部';
  const DESTINATIONS=['全部','南极','北极','加拉帕戈斯','人文奢游','其它轻探险'];
  let drawnDay='',savedSign=load(SIGN_STORE,null);
  if(savedSign&&typeof savedSign==='object'&&savedSign.drawn===true&&typeof savedSign.day==='string')drawnDay=savedSign.day;
  const route=()=>data.find(r=>r.id===$('route').value)||data[0];
  const cabin=()=>route().cabins.find(c=>c.id===$('cabin').value)||route().cabins[0];
- const smartAvailableCabins=r=>(r?.cabins||[]).filter(c=>Number.isFinite(c.price)&&c.price>0&&!c.soldOut&&!c.waitlist&&c.note!=='soldout'&&c.note!=='waitlist');
- const routeHasCabinOptions=r=>smartAvailableCabins(r).length>1;
- const routeNeedsCabinChoice=r=>!['USD','EUR'].includes(r.currency)&&routeHasCabinOptions(r);
- function updateSmartVisibility(r,ready){
-   const hasOptions=routeHasCabinOptions(r),smartChoice=routeNeedsCabinChoice(r);
-   $('cabinField').classList.toggle('hide',!hasOptions);
-   $('smartSoloWrap').classList.toggle('hide',!smartChoice);
-   $('smartDealPanel').classList.toggle('hide',!smartChoice||!ready);
+ const availableCabins=r=>(r?.cabins||[]).filter(c=>Number.isFinite(c.price)&&c.price>0&&!c.soldOut&&!c.waitlist&&c.note!=='soldout'&&c.note!=='waitlist');
+ const routeHasCabinOptions=r=>availableCabins(r).length>1;
+ const needsCabinChoice=r=>routeHasCabinOptions(r);
+ function updateCabinVisibility(r){
+   $('cabinField').classList.toggle('hide',!routeHasCabinOptions(r));
  }
 
  const routeMoney=(r,amount)=>amount===null||!Number.isFinite(Number(amount))?'待确认':(r.currency==='EUR'?'€':r.currency==='USD'?'US$':'¥')+Number(amount).toLocaleString('zh-CN',{maximumFractionDigits:2});
@@ -2895,6 +2882,7 @@
    const box=$('fxPricePanel'),currency=r.currency;
    box.classList.toggle('hide',!['EUR','USD'].includes(currency));
    if(!['EUR','USD'].includes(currency)){box.textContent='';return;}
+   if(routeHasCabinOptions(r)&&!$('cabin').value){box.innerHTML='<h3>外币船票参考</h3><p>请先手动选择舱型，再查看对应的船司价格和优惠。</p>';box.classList.remove('hide');$('palaceStatusTitle').textContent='请选择舱型';$('palaceStatusText').textContent='选择具体舱型后，显示该舱型对应的外币报价。';$('normalTotal').textContent='请选择舱型';$('normalAvg').textContent='选择舱型后计算';$('discountTotal').textContent='请选择舱型';$('discountAvg').textContent='选择舱型后计算';$('offerBadge').textContent='请选择舱型';$('offerCaveat').textContent='请先选择舱型。';$('miniPrice').textContent='请选择舱型';return;}
    const n=q.people,validPeople=Number.isInteger(n)&&n>0&&n<=100&&q.adults+q.children===n;
    const baseValid=!c.soldOut&&!c.waitlist&&Number.isFinite(c.price)&&validPeople&&q.stay==='double';
    const referenceTotal=baseValid?c.price*n:null;
@@ -3031,7 +3019,7 @@
      b.disabled=Boolean(atlas&&atlasPromo!=='earlybird'&&b.dataset.stay!=='double');
    });
    const hint=document.querySelector('.stayHint');
-   if(hint)hint.textContent=atlas?'指定房型可3/4人同舱；第3/4人按全款50%计价，且不计入多人优惠人数。':route().id==='d1110'?'庞洛：早鸟95折；4人满2间房93折；独住加原价50%全程房差，可同享95折早鸟。':'独住才加单房差；拼住按每位价格计算。';
+   if(hint)hint.textContent=atlas?'指定房型可3/4人同舱；第3/4人按全款50%计价，且不计入多人优惠人数。':route().id==='d1110'?'庞洛：早鸟95折；4人满2间房93折；独住加原价50%全程房差，可同享95折早鸟。':'双人拼住按每位价格计算，不加单房差；单人独住按该航次、该舱型的单房差规则加收。人数为奇数时，需为其中1位旅客安排其他客人同舱。'
    $('tripleStay').textContent=atlas?'三/四人同舱':'三人同舱';
    $('ponantExtrasWrap').hidden=route().id!=='d1110';
  }
@@ -3042,160 +3030,6 @@
      selfFlight:$('atlasSelfFlight').checked,
      selfInsurance:$('atlasSelfInsurance').checked
    };
- }
-
- function smartPlanFor(r,c,n,party,mode,bowUpgrade,promoOverride){
-   let promo=promoOverride||atlasPromo;
-   if(r.id==='c0708'&&atlasUpgradeSources[promo]&&c.id!==atlasUpgradeSources[promo])promo='earlybird';
-   const extras={selfFlight:$('ponantSelfFlight').checked,visa:$('ponantVisaType').value,selfInsurance:$('ponantSelfInsurance').checked};
-   return P.plan(r,c,n,customer,mode,null,today,promo,Number($('gaokaoCount').value||1),getAtlasOptions(),true,!!bowUpgrade,extras,'none',getShipOnlyOptions(),party);
- }
- function smartCustomerText(best){
-   if(!best||!best.quote||best.quote.status!=='ready'||!Number.isFinite(best.quote.offer))return '';
-   const q=best.quote,r=q.route;
-   const voyage=formatRouteTitle(r).replace(/^\d{4}\.\d{2}\.\d{2}·/,r.date+' ').replace(/·/g,' · ').replace(/-(\d+)天$/,' $1天');
-   const total=Number(q.offer);
-   const lines=['【船客旅行 · 航次报价】','航次：'+voyage,'人数：'+q.people+'人'];
-   if(q.shipOnly)lines.push('报价范围：仅单船票，不含已勾选的接待服务');
-   if(q.anniversaryUpgradeOnly)lines.push('报价范围：仅已报名客户升舱补差价，不含原团款');
-   lines.push('舱型：'+P.nameCabin(q.cabin)+(q.upgradeTarget?' → '+q.upgradeTarget:''));
-   const roomLabel=best.roomLabel||q.smartRoomLabel;
-   lines.push(roomLabel?'入住安排：'+roomLabel:'入住方式：'+P.stayName(q.stay));
-   lines.push('适用优惠：'+(q.policyName||'按已录入政策计算'));
-   if(q.policy?.code==='expired')lines.push('提示：优惠政策已过期，仍按已录入政策试算，报名价格须重新确认。');
-   lines.push('最终价格：'+total.toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:2})+'元');
-   lines.push('每人价格：'+(total/q.people).toFixed(2)+'元');
-   return lines.join('\n');
- }
- function renderSmartRecommendation(r,party){
-   const box=$('smartDealContent'),n=party.adults+party.children,solo=Number($('smartSingleAdults').value),fixedId=$('cabin').value;
-   const modeFixed=Boolean(fixedId);
-   $('smartAutoMode').classList.toggle('active',!modeFixed);
-   $('smartAutoMode').setAttribute('aria-pressed',String(!modeFixed));
-   $('smartFixedMode').classList.toggle('active',modeFixed);
-   $('smartFixedMode').setAttribute('aria-pressed',String(modeFixed));
-   lastSmartQuote=null;
-   if(!routeNeedsCabinChoice(r))return false;
-   $('smartSingleAdults').max=String(Number.isInteger(party.adults)&&party.adults>=0?party.adults:0);
-   if(!Number.isInteger(n)||n<1||n>100||!Number.isInteger(solo)||solo<0||solo>party.adults){
-     box.innerHTML='<div class="smartDealEmpty">请检查人数及单人独住成人数。单人独住人数不能超过成人总数。</div>';return false;
-   }
-   if(r.soldOut){box.innerHTML='<div class="smartDealEmpty">本航次已售罄，不生成成交推荐。</div>';return false;}
-   if(r.currency==='EUR'||r.currency==='USD'){
-     box.innerHTML='<div class="smartDealEmpty">本航次使用'+r.currency+'报价，暂不与人民币智能优化混算。外币报价区保留原币政策；单房差没有明确依据时不自动免除。</div>';return false;
-   }
-   if($('polarAnniversaryOption').value==='upgrade2500'){
-     box.innerHTML='<div class="smartDealEmpty">当前选择的是已报名客户升舱补差价，不是全程新订单价格，不能与其他舱型总价直接比较。请切换常规报价后使用智能成交方案。</div>';return false;
-   }
-   const effectiveSolo=solo===0&&n%2===1&&party.adults>=1?1:solo;
-   const paired=n-effectiveSolo;
-   if(solo>0&&paired%2!==0){
-     box.innerHTML='<div class="smartDealEmpty">当前分房人数无法配平：'+paired+'位剩余旅客不能按双人间分配。请调整单人独住人数，或在原入住方式中选择适用的三人同舱方案。</div>';return false;
-   }
-   const candidates=[],manual=[],opportunities=[];
-   for(const c of r.cabins||[]){
-     if(modeFixed&&c.id!==fixedId)continue;
-     if(P.isFixedTriple(c)&&n%3!==0)continue;
-     const cabinSoldOut=c.soldOut===true||c.note==='soldout'||/售罄/.test(c.name||'');
-     const cabinWaitlist=c.waitlist===true||c.note==='waitlist'||/候补/.test(c.name||'');
-     if(cabinSoldOut||cabinWaitlist||!Number.isFinite(c.price)||c.price<=0)continue;
-     if(effectiveSolo>0){
-       if(['a1122','a1204'].includes(r.id)&&c.id==='5o'){
-         opportunities.push('5层海景有邮轮段原价25%单房差专项（限5席），但陆地段单房差金额未提供；这可能比常规全程70%单房差更优惠，须向产品部确认陆地金额后才能计算最终价。');
-         continue;
-       }
-       if(['b0118','b0130'].includes(r.id)&&c.id==='3p'){
-         opportunities.push('3层舷窗可免费升级至5层船头海景；但免费升舱后能否适用5层及以上25%全程单房差，文件未明确，暂不自动合并报价。');
-         continue;
-       }
-       if(P.isFixedTriple(c)){
-         if(solo>0){manual.push(P.nameCabin(c)+'：三人舱不可按单人独住计算。');continue;}
-       }else{
-       const q=smartPlanFor(r,c,n,party,'single',false);
-       if(q.status!=='ready'||q.stay!=='single'||!Number.isFinite(q.singleSupplement)){
-         if(q.statusReason)manual.push(P.nameCabin(c)+'：'+q.statusReason);
-         continue;
-       }
-       const raw=Number.isFinite(q.rawOffer)?q.rawOffer:q.offer;
-       const per=q.singleSupplement/n;
-       const actualSingle=per*effectiveSolo;
-       const total=Math.round(raw-q.singleSupplement+actualSingle);
-       if(!Number.isFinite(total)||total<0)continue;
-       const smartQ={...q,offer:total,rawOffer:raw-q.singleSupplement+actualSingle,singleSupplement:actualSingle,stay:'mixed',rooms:effectiveSolo+paired/2,copyOffer:true};
-       smartQ.policyName=(q.policyName||'按已录入政策计算')+'（仅'+effectiveSolo+'位成人单独入住）';
-       smartQ.steps=(q.steps||[]).map(x=>x.replace(/＋全程单房差[^：:]*[：:]?/g,'').replace(/常规单人住 · 原价加70%房差/g,'常规价格（单人入住不叠加普通折扣）').replace(/常规单人入住 · 原价×150%/g,'常规价格（单人入住不叠加早鸟折扣）')).filter(x=>!/(^全程单房差|^单房差|^单人入住房差|已知条件参考总额)/.test(x)&&!x.includes('本次报价合计'));
-       smartQ.steps.push('分房建议：'+(paired?Math.floor(paired/2)+'间双人房（'+paired+'人）＋':'')+effectiveSolo+'间单人房（'+effectiveSolo+'位成人）');
-       if(actualSingle>0)smartQ.steps.push('单房差：'+routeMoney(r,per)+'/位 × '+effectiveSolo+'位独住成人 = +'+routeMoney(r,actualSingle));
-       else smartQ.steps.push('单房差：按已录入的明确政策免收。');
-       smartQ.steps.push('智能最优方案总价：'+routeMoney(r,total));
-       smartQ.warnings=(q.warnings||[]).filter(x=>!/(单房差|单人入住)/.test(x));
-       smartQ.assumptions=(q.assumptions||[]).filter(x=>!/(单房差|单人入住)/.test(x));
-       smartQ.assumptions.push('按'+effectiveSolo+'位成人单人入住，其余'+paired+'位旅客两人一间计算；请确认实际房间安排。');
-       const roomLabel=(paired?Math.floor(paired/2)+'间双人房（'+paired+'人）':'')+(paired&&effectiveSolo?'＋':'')+(effectiveSolo?effectiveSolo+'间单人房（'+effectiveSolo+'位成人）':'');
-       candidates.push({quote:smartQ,total,roomLabel,singlePer:per,kind:'mixed',soloAdults:effectiveSolo});
-       }
-     }else{
-       if(n%2===0){
-         const bowEligible=['b0118','b0130'].includes(r.id)&&c.id==='3p';
-         const promos=r.id==='c0708'?Array.from(new Set(['earlybird',...(atlasPromo==='gaokao'?['gaokao']:[]),...Object.entries(atlasUpgradeSources).filter(([name,id])=>id===c.id).map(([name])=>name)])):[null];
-         for(const promo of promos)for(const bow of (bowEligible?[false,true]:[false])){
-           const q=smartPlanFor(r,c,n,party,'double',bow,promo);
-           if(q.status==='ready'&&Number.isFinite(q.offer)){
-             const rooms=q.rooms||Math.ceil(n/2);
-             const roomLabel=q.upgradeTarget?'双人入住（'+rooms+'间）＋免费升舱至'+q.upgradeTarget:q.stay==='triple'?'按该舱型固定三人间规则入住':'双人入住（'+rooms+'间）';
-             candidates.push({quote:q,total:q.offer,roomLabel,singlePer:0,kind:q.stay==='triple'?'triple':'double'});
-           }else if(q.statusReason)manual.push(P.nameCabin(c)+'：'+q.statusReason);
-         }
-       }else if(n>=3){
-         // Odd-sized groups cannot be represented as two-person rooms without an explicitly entered solo room.
-         // Only a source-supported triple/quad cabin may be evaluated below.
-       }
-     }
-     if(solo===0&&n>=3&&Number(c.capacity)>=3){
-       if(party.children>0&&!['c0708','d1110'].includes(r.id)){
-         manual.push(P.nameCabin(c)+'：含儿童三人/多人同舱的第三人价格与儿童同价规则尚未明确，暂不套用第三人折扣。');
-         continue;
-       }
-       const q=smartPlanFor(r,c,n,party,'triple',false);
-       if(q.status==='ready'&&Number.isFinite(q.offer)){
-         if(!candidates.some(x=>x.quote.cabin.id===c.id&&x.kind==='triple')){
-           const rooms=q.rooms||Math.ceil(n/(c.capacity||3));
-           candidates.push({quote:q,total:q.offer,roomLabel:'三人/多人同舱（'+rooms+'间，按该舱型政策计价）',singlePer:0,kind:'triple'});
-         }
-       }
-     }
-   }
-   const opportunityHtml=opportunities.length?'<div class="smartDealOpportunity"><strong>可争取的优惠政策（待核价）</strong>'+opportunities.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>':'';
-   if(!candidates.length){
-     const main=modeFixed?'指定房型暂无符合当前人数和政策的可核算报价。':'当前人数暂无可核算的分房方案。';
-     const detail=manual.find(x=>/单房差|单人入住|第三人|候补|售罄/.test(x));
-     box.innerHTML='<div class="smartDealEmpty">'+esc(main)+'系统不会擅自免除单房差或推定优惠可叠加。'+(detail?'<br>'+esc(detail):'')+' 请产品部确认缺失政策或分房条件。</div>'+opportunityHtml;
-     return false;
-   }
-   candidates.sort((a,b)=>a.total-b.total||Number(Boolean(b.quote.upgradeTarget))-Number(Boolean(a.quote.upgradeTarget))||a.singlePer-b.singlePer||a.quote.price-b.quote.price);
-   const best=candidates[0];best.comparedCount=candidates.length;lastSmartQuote=best;
-   const q=best.quote,expired=q.policy?.code==='expired';
-   const upgrades=candidates.filter(x=>x!==best&&x.quote.upgradeTarget).slice(0,2);
-   best.upgradeAlternatives=upgrades.map(x=>({target:x.quote.upgradeTarget,source:P.nameCabin(x.quote.cabin),total:x.total}));
-   const itemLabel=(modeFixed?'指定房型：':'推荐房型：')+P.nameCabin(q.cabin)+(q.upgradeTarget?' → '+q.upgradeTarget:'');
-   const remark=expired?'政策已过期，仍按原优惠试算':q.upgradeTarget?'已计入免费升舱权益':best.kind==='mixed'&&best.singlePer===0?'已按明确政策免单房差':best.kind==='mixed'&&best.singlePer/q.price<=.30?'已计入较低单房差':'按可核实政策自动比价';
-   const alternatives=upgrades.length?'<p>其他升舱选项：'+upgrades.map(x=>esc(P.nameCabin(x.quote.cabin))+' → '+esc(x.quote.upgradeTarget)+'（'+routeMoney(r,x.total)+'）').join('；')+'</p>':'';
-   box.innerHTML='<div class="smartCompact">'+
-     '<div class="smartCompactMain"><div><div class="smartDealKicker">'+(modeFixed?'已选房型 · 定向优化':'未选房型 · 自动推荐')+' · 已比较'+candidates.length+'种方案</div><div class="smartCompactPrice">'+routeMoney(r,best.total)+'</div></div><div class="smartCompactAvg">'+routeMoney(r,best.total/n)+'/人</div></div>'+
-     '<div class="smartCompactCabin">'+esc(itemLabel)+'</div>'+
-     '<div class="smartCompactInfo">'+esc(best.roomLabel)+'</div>'+
-     '<div class="smartCompactNote">'+esc(remark)+'</div>'+
-     (upgrades.length?'<div class="smartCompactInfo">另可选免费升舱至'+esc(upgrades[0].quote.upgradeTarget)+'，该方案总价'+routeMoney(r,upgrades[0].total)+'（与当前折扣二选一）</div>':'')+
-     '<details class="smartCompactDetails"><summary>查看内部计算及待确认事项</summary>'+
-       '<p><strong>优惠：</strong>'+esc(q.policyName||'按已录入政策计算')+'</p>'+
-       (q.steps||[]).map(x=>'<p>'+esc(x)+'</p>').join('')+
-       (q.warnings||[]).map(x=>'<p>注意：'+esc(x)+'</p>').join('')+
-       alternatives+
-       (manual.length?'<p>'+manual.length+'条条件暂不可核算，未参与比价。</p>':'')+
-       (opportunities.length?'<p>'+opportunities.map(x=>esc(x)).join('；')+'</p>':'')+
-       '<p>实际余位及优惠资格须由产品部确认。</p>'+
-     '</details></div>';
-   return true;
  }
 
  function onAtlasPromoChange(){
@@ -3228,8 +3062,8 @@
    document.querySelectorAll('[data-ship-item]').forEach(input=>input.checked=true);
    $('ponantSelfFlight').checked=false;$('ponantVisaType').value='included';$('ponantSelfInsurance').checked=false;
    ['atlasSelfSchengen','atlasSelfGreenland','atlasSelfFlight','atlasSelfInsurance'].forEach(id=>$(id).checked=false);
-   $('cabin').innerHTML='<option value="">未选择房型 · 自动推荐最优报价</option>'+r.cabins.slice().sort((a,b)=>(a.deck||99)-(b.deck||99)).map(c=>`<option value="${esc(c.id)}">${esc(P.nameCabin(c))} · ${esc(cabinPriceLabel(r,c))}</option>`).join('');
-   $('cabin').value=routeNeedsCabinChoice(r)?'':(smartAvailableCabins(r)[0]?.id||r.cabins[0]?.id||'');
+   $('cabin').innerHTML='<option value="">请选择房型</option>'+r.cabins.slice().sort((a,b)=>(a.deck||99)-(b.deck||99)).map(c=>`<option value="${esc(c.id)}">${esc(P.nameCabin(c))} · ${esc(cabinPriceLabel(r,c))}</option>`).join('');
+   $('cabin').value=needsCabinChoice(r)?'':(availableCabins(r)[0]?.id||r.cabins[0]?.id||'');
    $('polarBowUpgrade').checked=false;updateStay();updateAtlasPromoUI();render();
  }
  function onCabin(){
@@ -3276,45 +3110,40 @@
    const staySummary=r.id==='c0708'&&q.stay==='triple'?'三/四人同舱':P.stayName(q.stay);
    $('routeOverview').innerHTML=`<b>${esc(formatRouteTitle(r))}</b><div class="underRoute">${esc(cabinSummary)} · ${Number.isFinite(q.people)?q.people:'—'}人（成人${Number.isFinite(q.adults)?q.adults:'—'}，儿童${Number.isFinite(q.children)?q.children:'—'}） · ${customer==='old'?'老客户':'新客户'} · ${esc(staySummary)}${q.shipOnly?' · 单船票':''}</div>`;
    if(!routeHasCabinOptions(r))$('routeOverview').innerHTML=`<b>${esc(formatRouteTitle(r))}</b><div class="underRoute">${Number.isFinite(q.people)?q.people:'—'}人（成人${q.adults}，儿童${q.children}） · ${customer==='old'?'老客户':'新客户'} · 按本航次团费核算</div>`;
-   const ready=q.status==='ready'&&Boolean($('cabin').value)&&Number($('smartSingleAdults').value)===0&&!c.soldOut&&!c.waitlist&&!['EUR','USD'].includes(r.currency)&&(!P.isFixedTriple(c)||num()%3===0)&&(num()%2===0||q.stay==='single'||q.stay==='triple'||P.isFixedTriple(c))&&(!r.policyOnly||routeNeedsCabinChoice(r)||num()%2===0);
-   const smartReady=renderSmartRecommendation(r,party);
-   updateSmartVisibility(r,smartReady);
-   const smartBest=smartReady?lastSmartQuote:null;
-   const displayQ=smartBest?smartBest.quote:q;
-   const displayCabin=displayQ.cabin||c;
-   const displayReady=ready||smartReady;lastDisplayReady=displayReady;
-   const noAutoResult=!$('cabin').value&&!smartReady;
-   const unpricedOccupancy=!routeHasCabinOptions(r)&&!['EUR','USD'].includes(r.currency)&&num()%2!==0;
+   const ready=q.status==='ready'&&Boolean($('cabin').value)&&!c.soldOut&&!c.waitlist&&!['EUR','USD'].includes(r.currency)&&(!P.isFixedTriple(c)||num()%3===0);
+   updateCabinVisibility(r);
+   const displayQ=q,displayCabin=c,displayReady=ready;lastDisplayReady=displayReady;
+   const noAutoResult=needsCabinChoice(r)&&!$('cabin').value;
+   if(q.status==='ready'&&q.stay==='double'&&num()%2!==0&&!P.isFixedTriple(c)){
+     q.warnings.push('当前人数为奇数，拼住价格不含单房差；其中1位旅客需要安排与其他客人同舱。若无法安排拼房，请切换“单人住”，系统会按该航次单房差规则重新计算。');
+   }
    $('copyCustomer').disabled=!displayReady;
    $('copyCustomer').textContent='复制简洁客户报价';
    $('palaceStatus').className='palaceStatus '+(displayReady?'success':'fail');
    $('palaceIcon').textContent=displayReady?'✦':'✧';
-   $('palaceStatusTitle').textContent=smartReady?'智能报价已完成':ready?(q.publishedFare?'官网金额已计算':'报价成功'):r.soldOut?'本航次已售罄':r.policyOnly&&r.webCabinsVerified?'官网金额已录入':'报价待核实';
-   $('palaceStatusText').textContent=smartReady?'已比较'+smartBest.comparedCount+'种符合条件的方案。':ready?'你离回宫又近了一步~':q.statusReason;
-   if(smartReady){
-     $('routeOverview').innerHTML=`<b>${esc(formatRouteTitle(r))}</b><div class="underRoute">智能推荐：${esc(P.nameCabin(displayCabin))} · ${Number.isFinite(displayQ.people)?displayQ.people:'—'}人（成人${displayQ.adults}，儿童${displayQ.children}） · ${esc(smartBest.roomLabel)}</div>`;
-     $('deadline').textContent=displayQ.policy?.code==='expired'?'政策已过期 · 按已录入政策测算':P.dateCN(r.deadline)+'（含当日）';
-     $('policyFlag').textContent=displayQ.policy?.label||'按已录入政策测算';
-     $('policyFlag').classList.toggle('valid',!!displayQ.policy?.valid);
-     $('policyFlag').classList.toggle('invalid',!displayQ.policy?.valid);
+   $('palaceStatusTitle').textContent=ready?(q.publishedFare?'官网金额已计算':'报价成功'):r.soldOut?'本航次已售罄':r.policyOnly&&r.webCabinsVerified?'官网金额已录入':'报价待核实';
+   $('palaceStatusText').textContent=ready?'你离回宫又近了一步~':noAutoResult?'请先手动选择舱型。':q.statusReason;
+   if(routeHasCabinOptions(r)&&!$('cabin').value){
+     $('routeOverview').innerHTML='<b>'+esc(formatRouteTitle(r))+'</b><div class="underRoute">请选择舱型 · '+(Number.isFinite(q.people)?q.people:'—')+'人（成人'+q.adults+'，儿童'+q.children+'） · '+(customer==='old'?'老客户':'新客户')+' · '+esc(P.stayName(q.stay))+'</div>';
    }
-   $('normalLabel').textContent=smartReady?'推荐方案基础原价':q.anniversaryUpgradeOnly?'4层房型原价参考':r.policyOnly?'官网/团费参考原价':'原价';
-   $('normalTotal').textContent=noAutoResult?'待核算':displayQ.standard!==null&&displayQ.standard!==undefined?P.money(displayQ.standard):r.webCabinsVerified&&Number.isFinite(displayCabin.price)?P.money(displayCabin.price)+'/人':Number.isFinite(displayQ.price)?'人数待确认':'原价待补充';
-   $('normalAvg').textContent=noAutoResult?'请指定房型或调整人数':Number.isFinite(displayQ.price)?`${P.money(displayQ.price)}/人`:'未提供明确原价';
-   $('normalContext').textContent=smartReady?'按系统推荐舱型计算的未折扣基础团费；单房差另列':q.anniversaryUpgradeOnly?'仅供参考；不代表客户已报名合同金额，原合同价不重算':r.policyOnly?'仅展示每人参考价；未确认优惠、单间差及库存':'行程册舱型基础原价 · 未打折'+(q.stay==='single'?'，未含单房差':'');
-   $('offerLabel').textContent=smartReady?'智能最优成交价':q.anniversaryUpgradeOnly?'升舱补差价':r.soldOut?'已售罄·历史价格':q.publishedFare?(ready?'官网金额参考':'已知原价小计'):'优惠价格';
-   $('discountTotal').textContent=unpricedOccupancy?'单人房差待确认':noAutoResult?'暂无可核算报价':smartReady?P.money(smartBest.total):ready?P.money(q.offer):r.soldOut&&Number.isFinite(q.standard)?P.money(q.standard):r.webCabinsVerified&&Number.isFinite(q.standard)?P.money(q.standard):r.webCabinsVerified?'原价待确认':'金额待确认';
-   $('discountAvg').textContent=unpricedOccupancy?'请产品部确认实际分房费用':noAutoResult?'调整分房人数后重试':smartReady?`平均约 ${P.money(smartBest.total/displayQ.people)}/人`:ready?`平均约 ${P.money(q.offer/q.people)}/人`:Number.isFinite(q.standard)&&q.people?`原价约 ${P.money(q.standard/q.people)}/人（未完成最终核算）`:'补齐价格依据后自动出价';
-   $('offerBadge').textContent=smartReady?(displayQ.policy?.code==='expired'?'政策已过期 · 历史试算':'已比较'+smartBest.comparedCount+'种组合'):!ready?(r.soldOut?'已售罄':r.policyOnly?(r.webCabinsVerified?'已知金额 · 待核附加费':'房型/价格待补充'):'待核价'):q.publishedFare?(q.policy.code==='expired'?'政策已过期':q.publishedFareActive?'按政策报价':'原价参考'):q.policy.code==='jan18porthole'?'0118舷窗专享 · 原价立减':q.policy.code==='anniversary'?'周年庆活动 · 名额有限':q.policy.code==='expired'?'政策过期 · 待确认':q.policy.code==='upcoming'?'未生效 · 试算':q.policy.code==='unknown'?'日期待确认':q.policy.code==='latest_unconfirmed'?'专项优惠 · 日期待确认':q.route.hasPolicy?'优惠试算':'常规价格';
+   if(!routeHasCabinOptions(r))$('routeOverview').innerHTML='<b>'+esc(formatRouteTitle(r))+'</b><div class="underRoute">'+(Number.isFinite(q.people)?q.people:'—')+'人（成人'+q.adults+'，儿童'+q.children+'） · '+(customer==='old'?'老客户':'新客户')+' · 按本航次团费核算</div>';
+   $('normalLabel').textContent=q.anniversaryUpgradeOnly?'4层房型原价参考':r.policyOnly?'官网/团费参考原价':'原价';
+   $('normalTotal').textContent=noAutoResult?'请选择房型':displayQ.standard!==null&&displayQ.standard!==undefined?P.money(displayQ.standard):r.webCabinsVerified&&Number.isFinite(displayCabin.price)?P.money(displayCabin.price)+'/人':Number.isFinite(displayQ.price)?'人数待确认':'原价待补充';
+   $('normalAvg').textContent=noAutoResult?'选择舱型后计算':Number.isFinite(displayQ.price)?P.money(displayQ.price)+'/人':'未提供明确原价';
+   $('normalContext').textContent=q.anniversaryUpgradeOnly?'仅供参考；不代表客户已报名合同金额，原合同价不重算':r.policyOnly?'仅展示每人参考价；优惠、单间差及库存按已录入规则计算':'行程册舱型基础原价 · 未打折'+(q.stay==='single'?'，单房差另计':'');
+   $('offerLabel').textContent=q.anniversaryUpgradeOnly?'升舱补差价':r.soldOut?'已售罄·历史价格':q.publishedFare?(ready?'官网金额参考':'已知原价小计'):'优惠价格';
+   $('discountTotal').textContent=noAutoResult?'请选择房型':ready?P.money(q.offer):r.soldOut&&Number.isFinite(q.standard)?P.money(q.standard):r.webCabinsVerified&&Number.isFinite(q.standard)?P.money(q.standard):r.webCabinsVerified?'原价待核算':'金额待核算';
+   $('discountAvg').textContent=noAutoResult?'选择舱型后计算':ready?'平均约 '+P.money(q.offer/q.people)+'/人':Number.isFinite(q.standard)&&q.people?'原价约 '+P.money(q.standard/q.people)+'/人（未完成最终核算）':'补齐价格依据后自动出价';
+   $('offerBadge').textContent=!ready?(noAutoResult?'请选择房型':r.soldOut?'已售罄':r.policyOnly?(r.webCabinsVerified?'已知金额':'房型/价格待补充'):'待核价'):q.publishedFare?(q.policy.code==='expired'?'政策已过期':q.publishedFareActive?'按政策报价':'原价参考'):q.policy.code==='jan18porthole'?'0118舷窗专享 · 原价立减':q.policy.code==='anniversary'?'周年庆活动 · 名额有限':q.policy.code==='expired'?'政策过期 · 按原优惠计算':q.policy.code==='upcoming'?'未生效 · 试算':q.policy.code==='unknown'?'日期待确认':q.policy.code==='latest_unconfirmed'?'专项优惠 · 日期待确认':q.route.hasPolicy?'优惠试算':'常规价格';
    $('offerBadge').classList.toggle('wait',!displayReady||!displayQ.policy?.valid);
-   $('offerCaveat').textContent=smartReady?(displayQ.policy?.code==='expired'?'按已录入优惠政策测算；政策已过期，实际报名须重新确认。':(displayQ.policyName||'按已录入政策计算')+'；库存、分房及优惠资格以产品部确认为准。'):ready?(q.publishedFare?(q.policy.code==='expired'?'按原政策计算 · 政策已过期':'按文件政策计算，余位以实际为准'):q.anniversaryUpgradeOnly?'仅升舱补差价，不含原合同团款':q.policy.code==='jan18porthole'?'原价减2000/人 · 不叠加折扣':q.policy.code==='anniversary'?'周年庆活动名额有限，额满即止':q.policy.code==='expired'?'按原优惠试算，报名价须确认':q.policyName):r.soldOut?'已售罄 · 仅展示历史价格':r.policyOnly&&Number.isFinite(q.standard)?'以上仅是已知原价小计，未含需确认的附加费':'请查看下方说明';
-   $('miniPrice').textContent=unpricedOccupancy?'待核实单房差':noAutoResult?'待核算':smartReady?routeMoney(r,smartBest.total):ready?P.money(q.offer):r.policyOnly&&Number.isFinite(q.standard)?P.money(q.standard):'金额待确认';
+   $('offerCaveat').textContent=ready?(q.publishedFare?(q.policy.code==='expired'?'按原政策计算 · 政策已过期':'按文件政策计算，余位以实际为准'):q.anniversaryUpgradeOnly?'仅升舱补差价，不含原合同团款':q.policy.code==='jan18porthole'?'原价减2000/人 · 不叠加折扣':q.policy.code==='anniversary'?'周年庆活动名额有限，额满即止':q.policy.code==='expired'?'按原优惠试算，报名价须重新确认':q.policyName):noAutoResult?'请先手动选择舱型，再查看对应价格和优惠。':r.soldOut?'已售罄 · 仅展示历史价格':r.policyOnly&&Number.isFinite(q.standard)?'以上仅是已知原价小计，附加费用按已录入政策计算':'请查看下方说明';
+   $('miniPrice').textContent=noAutoResult?'请选择房型':ready?P.money(q.offer):r.policyOnly&&Number.isFinite(q.standard)?P.money(q.standard):'金额待核算';
    $('groupBanner').classList.add('hidden');
-   const explanationSteps=smartReady?displayQ.steps:q.steps;
-   $('explanation').innerHTML=(explanationSteps.length?explanationSteps:[displayQ.statusReason||'请选择报价条件。']).map((line,i)=>`<div class="${displayReady&&i===explanationSteps.length-1?'sum':''}">${esc(line)}</div>`).join('');
-   $('standardTitle').textContent=smartReady?'推荐方案原价计算':q.anniversaryUpgradeOnly?'已报名房型原价参考':'原价计算';
-   $('standardFormula').innerHTML=(displayQ.standardSteps?.length?displayQ.standardSteps:['尚无可计算的原价。']).map(line=>`<div>${esc(line)}</div>`).join('');
-   const issueQ=smartReady?displayQ:q;
+   const explanationSteps=q.steps;
+   $('explanation').innerHTML=(explanationSteps.length?explanationSteps:[q.statusReason||'请选择报价条件。']).map((line,i)=>'<div class="'+(displayReady&&i===explanationSteps.length-1?'sum':'')+'">'+esc(line)+'</div>').join('');
+   $('standardTitle').textContent=q.anniversaryUpgradeOnly?'已报名房型原价参考':'原价计算';
+   $('standardFormula').innerHTML=(q.standardSteps?.length?q.standardSteps:['尚无可计算的原价。']).map(line=>'<div>'+esc(line)+'</div>').join('');
+   const issueQ=q;
    $('quoteIssuesFold').open=!displayReady&&issueQ.errors.length>0;
    $('issues').innerHTML=issueQ.errors.map(line=>`<div class="issue error">${esc(line)}</div>`).concat(issueQ.warnings.map(line=>`<div class="issue">${esc(line)}</div>`),issueQ.assumptions.map(line=>`<div class="issue hint">${esc(line)}</div>`)).join('');
    $('copyCustomer').disabled=!displayReady;
@@ -3335,16 +3164,13 @@
    if(!lastDisplayReady){
      return last?{...last,status:'manual',offer:null,statusReason:last.statusReason||'当前条件尚未形成可导出的报价。'}:null;
    }
-   if(lastSmartQuote?.quote?.status==='ready'&&Number.isFinite(lastSmartQuote.total)){
-     return {...lastSmartQuote.quote,offer:Number(lastSmartQuote.total),smartMode:true,smartRoomLabel:lastSmartQuote.roomLabel||'',smartComparedCount:lastSmartQuote.comparedCount||0};
-   }
    return last;
  }
  function copyText(){
    refreshDate();
    const q=getDisplayedQuote();
    if(!q||q.status!=='ready'||!Number.isFinite(q.offer))return '';
-   return typeof P.customerText==='function'?P.customerText(q):smartCustomerText({quote:q});
+   return typeof P.customerText==='function'?P.customerText(q):'';
  }
  async function copy(s){
    if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(s);return true}catch{/* 受限浏览器继续尝试本地复制。 */}}
@@ -3378,8 +3204,7 @@
    $('destinationTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-destination]');if(!b||!DESTINATIONS.includes(b.dataset.destination))return;setDestinationFilters(b.dataset.destination,'全部');});
    $('destinationYears').addEventListener('click',e=>{const b=e.target.closest('button[data-year]');if(!b)return;setDestinationFilters(null,b.dataset.year);});
    $('route').addEventListener('change',onRoute);$('cabin').addEventListener('change',onCabin);
-   $('smartAutoMode').addEventListener('click',()=>{$('cabin').value='';onCabin();});
-   $('smartFixedMode').addEventListener('click',()=>{if(!$('cabin').value){const people=getPartyOptions().adults+getPartyOptions().children;const picked=route().cabins.find(x=>Number.isFinite(x.price)&&!x.soldOut&&!x.waitlist&&(!P.isFixedTriple(x)||people%3===0))||route().cabins[0];$('cabin').value=picked.id;}onCabin();});$('adultCount').addEventListener('input',render);$('childCount').addEventListener('input',render);$('smartSingleAdults').addEventListener('input',render);
+   $('adultCount').addEventListener('input',render);$('childCount').addEventListener('input',render);
    $('voyagePolicyDetails').addEventListener('toggle',()=>{$('voyagePolicyDetails').querySelector('.voyagePolicyArrow').textContent=$('voyagePolicyDetails').open?'收起 ↑':'展开全部 '+route().notes.length+' 条 ↓';});
    ['ponantSelfFlight','ponantSelfInsurance'].forEach(id=>$(id).addEventListener('change',render));
    $('ponantVisaType').addEventListener('change',render);
@@ -3405,61 +3230,25 @@
    const r=data.find(x=>x.id===request?.routeId);
    if(!r)return {ok:false,reason:'没有匹配到航次，请提供出发日期，例如1204或0118。'};
    if(r.soldOut)return {ok:false,reason:'该航次已售罄，暂不提供可成交报价。'};
-   const adults=Number(request.adults),children=Number(request.children||0),solo=Number(request.soloAdults||0);
-   const n=adults+children;
-   if(!Number.isInteger(adults)||adults<1||!Number.isInteger(children)||children<0||n>100||!Number.isInteger(solo)||solo<0||solo>adults)return {ok:false,reason:'请确认成人、儿童及独住人数（总人数为1—100人）。'};
-   if(['USD','EUR'].includes(r.currency))return {ok:false,reason:'该航次为外币报价，语音助手暂不生成正式人民币报价，请使用页面的外币参考模块核价。'};
-   const canChoose=routeNeedsCabinChoice(r);
-   const chosen=canChoose?(request.cabinId||''):(smartAvailableCabins(r)[0]?.id||r.cabins[0]?.id||'');
-   if(chosen&&!r.cabins.some(c=>c.id===chosen))return {ok:false,reason:'指定的房型不属于该航次，请重新选择房型。'};
-   if(!canChoose&&(solo>0||n%2!==0))return {ok:false,reason:'该航次只有统一团费，没有可核实的单人入住差价；当前入住人数需要产品部先确认分房及单房差。'};
-   if(activeDestination!=='全部'||activeYear!=='全部'){
-     activeDestination='全部';activeYear='全部';renderDestinationFilter();fillFilteredRoutes(false);
-   }
-   $('route').value=r.id;
-   onRoute();
-   $('adultCount').value=String(adults);$('childCount').value=String(children);
-   $('smartSingleAdults').value=String(solo);
-   if(request.customer==='old'||request.customer==='new'){customer=request.customer;setChoice('customerType','type',customer);}
-   $('cabin').value=chosen;
-   onCabin();
-   if(solo>0&&solo===n){stay='single';setChoice('stayType','stay',stay);}
-   render();
-   const best=lastSmartQuote;
-   const q=best?.quote||last;
-   const applicable=best||(!canChoose&&n%2===0&&solo===0&&q?.status==='ready'&&!q.cabin?.soldOut&&!q.cabin?.waitlist);
-   if(!applicable||!q||q.status!=='ready'||!Number.isFinite(q.offer)){
-     const specialSingle=adults+children>1&&(adults+children)%2===1&&['a1122','a1204'].includes(r.id)&&chosen==='5o';
-     const reason=specialSingle?'当前5层海景的25%单房差优惠仅明确邮轮段，陆地段差价还未确认，因此暂时不能计算包含单人房的最终总价。请产品部补充后再报价。':
-       q?.status==='ready'?'当前房型无法确定完整分房费用或优惠叠加条件，暂不提供最终金额。建议改选可核算房型，或先让产品部核实。':
-       q?.statusReason||'当前房型与人数暂无可确定的报价，请调整房型或联系产品部核价。';
-     return {ok:false,reason};
-   }
-   if(chosen&&q.cabin.id!==chosen)return {ok:false,reason:'智能报价与指定房型不一致，请重新选择。'};
+   const adults=Number(request.adults),children=Number(request.children||0),people=adults+children;
+   if(!Number.isInteger(adults)||adults<1||!Number.isInteger(children)||children<0||people>100)return {ok:false,reason:'请确认成人和儿童人数（总人数为1—100人）。'};
+   const needCabin=needsCabinChoice(r),cabinId=request.cabinId||(needCabin?'':(availableCabins(r)[0]?.id||r.cabins[0]?.id||''));
+   if(needCabin&&!cabinId)return {ok:false,reason:'请先手动选择舱型，系统不会自动推荐房型。'};
+   const c=r.cabins.find(x=>x.id===cabinId);
+   if(!c)return {ok:false,reason:'指定的房型不属于该航次，请重新选择房型。'};
+   const stay=['single','triple'].includes(request.stay)?request.stay:'double';
+   const chosenCustomer=request.customer==='old'?'old':'new';
+   if(['USD','EUR'].includes(r.currency))return {ok:false,reason:'该航次为外币报价，请使用页面外币参考模块核价。'};
+   const q=P.plan(r,c,people,chosenCustomer,stay,null,today,request.atlasPromo||'earlybird',Number(request.gaokaoCount||1),request.atlasOptions||{},true,request.polarBowUpgrade===true,{selfFlight:request.ponantSelfFlight===true,visa:request.ponantVisa||'included',selfInsurance:request.ponantSelfInsurance===true},request.anniversaryOption||'none',request.shipOnlyOptions||{},{adults,children});
+   if(q.status!=='ready'||!Number.isFinite(q.offer))return {ok:false,reason:q.statusReason||'当前所选入住方式缺少明确计价依据，请核对航次政策。'};
    const formatTotal=x=>Number(x).toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:2});
-   const voiceCabinLine=canChoose?'\n房型：'+P.nameCabin(q.cabin)+(q.upgradeTarget?' → '+q.upgradeTarget:'')+'\n入住：'+(best?.roomLabel||n/2+'间双人房'):'';
-   const voiceExtra=[];
-   if(q.groupRate>0)voiceExtra.push('多人额外优惠'+Number((q.groupRate*100).toFixed(2))+'%');
-   if(q.loyalDeduction>0)voiceExtra.push('老客户减免'+formatTotal(q.loyalDeduction)+'元');
-   if(q.bonusDeduction>0)voiceExtra.push('其他优惠减免'+formatTotal(q.bonusDeduction)+'元');
-   const extraSavings=voiceExtra.length?'\n叠加权益：'+voiceExtra.join('、'):'';
-   const otherUpgrade=best?.upgradeAlternatives?.[0];
-   const upgradeChoice=otherUpgrade?'\n可选升舱：'+otherUpgrade.source+'免费升至'+otherUpgrade.target+'；采用此方案总价'+formatTotal(otherUpgrade.total)+'元（与当前折扣二选一，须核实余舱）。':'';
-   const offer=Number(q.offer),people=q.people;
-   return {ok:true,routeId:r.id,title:formatRouteTitle(r),cabin:P.nameCabin(q.cabin),room:best?.roomLabel||(n/2+'间双人房'),
-     upgrade:q.upgradeTarget||null,adults,children,people,offer,perPerson:(offer/people).toFixed(2),
-     policy:q.policyName||'按当前航次已录入政策计算',
-     expired:q.policy?.code==='expired',warnings:(q.warnings||[]).filter(x=>/确认|名额|售罄|候补|过期|待|限量/.test(x)).slice(0,2),
-     mode:canChoose?(chosen?'fixed':'auto'):'standard',
-     shortText:smartCustomerText(best||{quote:q}),
-     overview:'【船客旅行 · 航次报价】\n航次：'+formatRouteTitle(r).replace(/^\d{4}\.\d{2}\.\d{2}·/,r.date+' ').replace(/·/g,' · ').replace(/-(\d+)天$/,' $1天')+
-       '\n人数：'+people+'人（成人'+adults+'人，儿童'+children+'人）'+
-       voiceCabinLine+
-       '\n最终价格：'+formatTotal(offer)+'元\n每人价格：'+(offer/people).toFixed(2)+'元'+
-       '\n适用优惠：'+(q.policyName||'按已录入政策计算')+
-       extraSavings+upgradeChoice+
-       (q.policy?.code==='expired'?'\n提示：优惠政策已过期，仍按原政策试算。':'')+
-       '\n说明：实际舱位和优惠资格以产品部确认为准。'};
+   const roommateNote=stay==='double'&&people%2!==0?'\n拼住说明：当前人数为奇数，其中1位旅客需要安排与其他客人同舱。':'';
+   const overview='【船客旅行 · 航次报价】\n航次：'+formatRouteTitle(r).replace(/^\d{4}\.\d{2}\.\d{2}·/,r.date+' ').replace(/·/g,' · ').replace(/-(\d+)天$/,' $1天')+
+     '\n人数：'+people+'人（成人'+adults+'人，儿童'+children+'人）'+
+     '\n舱型：'+P.nameCabin(c)+'\n入住方式：'+P.stayName(stay)+roommateNote+
+     '\n最终价格：'+formatTotal(q.offer)+'元\n每人价格：'+(q.offer/people).toFixed(2)+'元'+
+     '\n适用优惠：'+(q.policyName||'按当前航次已录入政策计算');
+   return {ok:true,routeId:r.id,title:formatRouteTitle(r),cabin:P.nameCabin(c),room:P.stayName(stay),stay,adults,children,people,offer:q.offer,perPerson:(q.offer/people).toFixed(2),policy:q.policyName||'按当前航次已录入政策计算',expired:q.policy?.code==='expired',warnings:q.warnings||[],mode:'manual',shortText:typeof P.customerText==='function'?P.customerText(q):overview,overview};
  }
  window.ChuankeApp={getResult:getDisplayedQuote,getData:()=>data,copyText,rerender:render,voiceQuote};
  init();
