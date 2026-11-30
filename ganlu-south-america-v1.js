@@ -102,10 +102,10 @@ function init(){
    $('miniPrice').textContent=combinedReady?money(calc.total):'金额待确认';
    return;
   }
-  $('normalLabel').textContent=q.anniversaryUpgradeOnly?'4层房型原价参考':'原价';
+  $('normalLabel').textContent=q.anniversaryUpgradeOnly?'4层房型原价参考':q.smartMode?'推荐方案基础原价':'原价';
   $('normalTotal').textContent=q.standard!==null?P.money(q.standard):Number.isFinite(q.price)?'人数待确认':'原价待补充';
   $('normalAvg').textContent=Number.isFinite(q.price)?P.money(q.price)+'/人':'未提供明确原价';
-  $('normalContext').textContent=q.anniversaryUpgradeOnly?'仅供参考；不代表客户已报名合同金额，原合同价不重算':'行程册舱型基础原价 · 未打折'+(q.stay==='single'?'，未含单房差':'');
+  $('normalContext').textContent=q.anniversaryUpgradeOnly?'仅供参考；不代表客户已报名合同金额，原合同价不重算':q.smartMode?'按智能推荐舱型计算的未折扣基础团费；单房差另列':'行程册舱型基础原价 · 未打折'+(q.stay==='single'?'，未含单房差':'');
   $('offerLabel').textContent=q.anniversaryUpgradeOnly?'升舱补差价':q.smartMode?'智能最优成交价':'优惠价格';
   $('discountTotal').textContent=ready?P.money(q.offer):'金额待确认';
   $('discountAvg').textContent=ready?'平均约 '+P.money(q.offer/q.people)+'/人':'补齐价格依据后自动出价';
