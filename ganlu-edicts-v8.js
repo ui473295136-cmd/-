@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});
+const money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2});
 const fmtCN=ymd=>String(ymd||'').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1年$2月$3日');
 const messages=[
  '早安，各宫小主。今日愿订单顺利、报价准确、沟通从容。',
@@ -51,26 +51,35 @@ function getQuote(){
  const app=window.ChuankeApp;
  if(!app||typeof app.getResult!=='function')return null;
  const quote=app.getResult();
+ if(quote?.southAmericaBreakdown&&Number.isFinite(quote.southAmericaBreakdown.combinedOffer)&&Math.abs(Number(quote.offer)-Number(quote.southAmericaBreakdown.combinedOffer))>0.01)return null;
  return quote?.status==='ready'&&Number.isFinite(quote.offer)?quote:null;
 }
 function drawQuoteBreakdown(ctx,q,y){
  const d=q.southAmericaBreakdown;
- if(!d)return fillTextWrap(ctx,'未打折舱位原价合计：'+money(q.standard),127,y,840,51,2)+10;
- const line=t=>{y=fillTextWrap(ctx,t,127,y,840,51,3)+5;};
- line('组合未优惠原价合计：'+money(q.standard));
- line('南极适用政策：'+(d.antarcticPolicyName||'待确认'));
- (Array.isArray(d.antarcticPolicySteps)?d.antarcticPolicySteps:[]).forEach(detail=>line('南极优惠明细：'+detail));
- line('南极原价：'+(Number.isFinite(d.antarcticOriginalTotal)?money(d.antarcticOriginalTotal):'待确认'));
- if(Number.isFinite(d.antarcticDiscount)&&d.antarcticDiscount>0)line('南极优惠：减免'+money(d.antarcticDiscount));
- else if(Number.isFinite(d.antarcticDiscount)&&d.antarcticDiscount<0)line('南极额外费用/调整：增加'+money(-d.antarcticDiscount));
- else line('南极优惠：无额外减免');
- line('南极优惠价：'+money(d.antarcticOffer));
- line('南美延长线原价：'+money(d.extensionOriginalTotal));
- line('南美优惠（95折）：减免'+money(d.extensionDiscount));
- line('南美延长线折后价：'+money(d.extensionOffer));
- line('组合计算：南极优惠价 + 南美延长线折后价');
- line(money(d.antarcticOffer)+' + '+money(d.extensionOffer)+' = '+money(d.combinedOffer));
- return y+5;
+ if(d){
+   const line=t=>{y=fillTextWrap(ctx,t,127,y,840,51,4)+5;};
+   line('组合未优惠原价合计：'+money(q.standard));
+   line('南极适用政策：'+(d.antarcticPolicyName||'待确认'));
+   (Array.isArray(d.antarcticPolicySteps)?d.antarcticPolicySteps:[]).forEach(detail=>line('南极优惠明细：'+detail));
+   line('南极原价：'+(Number.isFinite(d.antarcticOriginalTotal)?money(d.antarcticOriginalTotal):'待确认'));
+   if(Number.isFinite(d.antarcticDiscount)&&d.antarcticDiscount>0)line('南极优惠：减免'+money(d.antarcticDiscount));
+   else if(Number.isFinite(d.antarcticDiscount)&&d.antarcticDiscount<0)line('南极额外费用/调整：增加'+money(-d.antarcticDiscount));
+   else line('南极优惠：无额外减免');
+   line('南极优惠价：'+money(d.antarcticOffer));
+   line('南美延长线原价：'+money(d.extensionOriginalTotal));
+   line('南美优惠（95折）：减免'+money(d.extensionDiscount));
+   line('南美延长线折后价：'+money(d.extensionOffer));
+   line('组合计算：南极优惠价 + 南美延长线折后价');
+   line(money(d.antarcticOffer)+' + '+money(d.extensionOffer)+' = '+money(d.combinedOffer));
+   return y+5;
+ }
+ const details=Array.isArray(q.steps)?q.steps.filter(item=>!/^本次报价合计：|^智能最优方案总价：/.test(String(item))):[];
+ if(details.length){
+   y=fillTextWrap(ctx,'报价计算明细：',127,y,840,51,2)+6;
+   details.forEach(detail=>{y=fillTextWrap(ctx,String(detail),127,y,840,51,6)+4;});
+   return y+5;
+ }
+ return fillTextWrap(ctx,'未打折舱位原价合计：'+money(q.standard),127,y,840,51,2)+10;
 }
 function drawSeal(ctx,x,y){
  ctx.save();ctx.translate(x,y);ctx.rotate(-.13);
@@ -106,10 +115,13 @@ function generateQuoteCanvas(q, forcedHeight){
  y=fillTextWrap(ctx,'航次：'+q.route.name,127,y,830,56,3)+23;
  ctx.font='30px "PingFang SC","Microsoft YaHei",sans-serif';
  y=fillTextWrap(ctx,'舱型：'+window.ChuankePricing.nameCabin(q.cabin),127,y,830,51,3);
- y=fillTextWrap(ctx,'人数：'+q.people+'人  ·  '+window.ChuankePricing.stayName(q.stay),127,y,830,51,2)+10;
+ y=fillTextWrap(ctx,'人数：'+q.people+'人',127,y,830,51,2)+3;
+ const roomLabel=q.smartRoomLabel||window.ChuankePricing.stayName(q.stay);
+ y=fillTextWrap(ctx,'入住安排：'+roomLabel,127,y,830,51,3)+7;
+ if(q.smartComparedCount)y=fillTextWrap(ctx,'智能方案：已比较'+q.smartComparedCount+'种符合条件的方案',127,y,830,51,2)+5;
  y=fillTextWrap(ctx,'报价政策：'+q.policyName,127,y,830,51,3)+12;
  ctx.fillStyle='#f1e0c5';ctx.fillRect(120,y,840,210);
- ctx.fillStyle='#97734e';ctx.font='29px "Songti SC","STSong",serif';ctx.fillText('按优惠条款试算合计',151,y+50);
+ ctx.fillStyle='#97734e';ctx.font='29px "Songti SC","STSong",serif';ctx.fillText(q.southAmericaBreakdown?'南极＋南美组合最终价':q.smartMode?'智能最优成交价':'按优惠条款试算合计',151,y+50);
  ctx.fillStyle='#864e2c';ctx.font='bold 68px "PingFang SC",sans-serif';ctx.fillText(money(q.offer),148,y+133);
  ctx.textAlign='right';ctx.fillStyle='#766149';ctx.font='25px sans-serif';ctx.fillText('约 '+money(q.offer/q.people)+' / 人',922,y+134);
  y+=264;ctx.textAlign='left';ctx.fillStyle='#715842';ctx.font='30px "PingFang SC",sans-serif';
