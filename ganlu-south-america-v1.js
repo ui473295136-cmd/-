@@ -81,10 +81,10 @@ function init(){
   if(q.route?.policyOnly&&!ext)return;
   const ready=q.status==='ready',people=Number.isInteger(q.people)&&q.people>0?q.people:null;
   if(ext){
-   $('offerLabel').textContent=q.smartMode?'智能最优 · 南极＋南美组合价':'南极＋南美优惠价格';
+   $('offerLabel').textContent='南极＋南美优惠价格';
    $('normalLabel').textContent='南极＋南美原价';
    const combinedReady=ready&&!q.anniversaryUpgradeOnly&&calc&&Number.isFinite(calc.total);
-   $('offerBadge').textContent=combinedReady?(q.smartMode?'智能方案已比较'+(q.smartComparedCount||0)+'种组合 · 南美95折':q.policy?.code==='expired'?'政策已过期 · 按原折扣':'南极优惠＋南美95折'):'组合报价待确认';
+   $('offerBadge').textContent=combinedReady?(q.policy?.code==='expired'?'政策已过期 · 按原折扣':'南极优惠＋南美95折'):'组合报价待核算';
    $('offerBadge').classList.toggle('wait',!combinedReady||!q.policy.valid);
    $('discountTotal').textContent=combinedReady?money(calc.total):'组合金额待确认';
    $('discountAvg').textContent=combinedReady&&people?'平均约 '+money(calc.total/people)+'/人':'南极主行程金额待确认';
@@ -102,16 +102,16 @@ function init(){
    $('miniPrice').textContent=combinedReady?money(calc.total):'金额待确认';
    return;
   }
-  $('normalLabel').textContent=q.anniversaryUpgradeOnly?'4层房型原价参考':q.smartMode?'推荐方案基础原价':'原价';
+  $('normalLabel').textContent=q.anniversaryUpgradeOnly?'4层房型原价参考':'原价';
   $('normalTotal').textContent=q.standard!==null?P.money(q.standard):Number.isFinite(q.price)?'人数待确认':'原价待补充';
   $('normalAvg').textContent=Number.isFinite(q.price)?P.money(q.price)+'/人':'未提供明确原价';
-  $('normalContext').textContent=q.anniversaryUpgradeOnly?'仅供参考；不代表客户已报名合同金额，原合同价不重算':q.smartMode?'按智能推荐舱型计算的未折扣基础团费；单房差另列':'行程册舱型基础原价 · 未打折'+(q.stay==='single'?'，未含单房差':'');
-  $('offerLabel').textContent=q.anniversaryUpgradeOnly?'升舱补差价':q.smartMode?'智能最优成交价':'优惠价格';
+  $('normalContext').textContent=q.anniversaryUpgradeOnly?'仅供参考；不代表客户已报名合同金额，原合同价不重算':'行程册舱型基础原价 · 未打折'+(q.stay==='single'?'，单房差另计':'');
+  $('offerLabel').textContent=q.anniversaryUpgradeOnly?'升舱补差价':'优惠价格';
   $('discountTotal').textContent=ready?P.money(q.offer):'金额待确认';
   $('discountAvg').textContent=ready?'平均约 '+P.money(q.offer/q.people)+'/人':'补齐价格依据后自动出价';
-  $('offerBadge').textContent=!ready?'待核价':q.smartMode?(q.policy?.code==='expired'?'政策已过期 · 智能方案试算':'智能方案 · 已比较'+(q.smartComparedCount||0)+'种组合'):q.policy.code==='jan18porthole'?'0118舷窗专享 · 原价立减':q.policy.code==='anniversary'?'周年庆活动 · 名额有限':q.policy.code==='expired'?'政策过期 · 待确认':q.policy.code==='upcoming'?'未生效 · 试算':q.policy.code==='unknown'?'日期待确认':q.policy.code==='latest_unconfirmed'?'专项优惠 · 日期待确认':q.route.hasPolicy?'优惠试算':'常规价格';
+  $('offerBadge').textContent=!ready?'待核价':q.policy.code==='jan18porthole'?'0118舷窗专享 · 原价立减':q.policy.code==='anniversary'?'周年庆活动 · 名额有限':q.policy.code==='expired'?'政策过期 · 按原优惠计算':q.policy.code==='upcoming'?'未生效 · 试算':q.policy.code==='unknown'?'日期待确认':q.policy.code==='latest_unconfirmed'?'专项优惠 · 日期待确认':q.route.hasPolicy?'优惠试算':'常规价格';
   $('offerBadge').classList.toggle('wait',!ready||!q.policy.valid);
-  $('offerCaveat').textContent=ready?(q.anniversaryUpgradeOnly?'仅升舱补差价，不含原合同团款':q.smartMode?(q.policy?.code==='expired'?'智能方案按过期政策试算，报名价格须重新确认。':(q.policyName||'按已录入政策计算')+'；库存、分房及优惠资格以产品部确认为准。'):q.policy.code==='jan18porthole'?'原价减2000/人 · 不叠加折扣':q.policy.code==='anniversary'?'周年庆活动名额有限，额满即止':q.policy.code==='expired'?'按原优惠试算，报名价须确认':q.policyName):'请查看下方说明';
+  $('offerCaveat').textContent=ready?(q.anniversaryUpgradeOnly?'仅升舱补差价，不含原合同团款':q.policy.code==='jan18porthole'?'原价减2000/人 · 不叠加折扣':q.policy.code==='anniversary'?'周年庆活动名额有限，额满即止':q.policy.code==='expired'?'按原优惠试算，报名价须重新确认':q.policyName):'请查看下方说明';
   $('miniPrice').textContent=ready?P.money(q.offer):'金额待确认';
  }
  function sync(){
@@ -130,7 +130,7 @@ function init(){
    $('saTitle').textContent='南极＋南美优惠明细 · 方案'+ext.id;
    $('saCountries').textContent=ext.duration+' · '+ext.period+'\n'+ext.countries;
    const antarcticPolicyName=q&&q.policyName?q.policyName:'待确认';
-   const antarcticPolicyDetails=q&&Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')&&!line.startsWith('智能最优方案总价：')):[];
+   const antarcticPolicyDetails=q&&Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')):[];
    $('saAntarcticPolicy').textContent='南极适用政策：'+antarcticPolicyName;
    $('saAntarcticPolicyDetail').textContent='南极优惠明细：'+(antarcticPolicyDetails.length?antarcticPolicyDetails.join('；'):'暂无可核实的优惠计算明细');
    const antarcticOriginal=q&&Number.isFinite(q.standard)?q.standard:null;
@@ -158,7 +158,7 @@ function init(){
   if(at<0)return '';
   return lines.slice(0,at).concat([
    '南极适用政策：'+(q.policyName||'待确认'),
-   ...(Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')&&!line.startsWith('智能最优方案总价：')).map(line=>'南极优惠明细：'+line):[]),
+   ...(Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')).map(line=>'南极优惠明细：'+line):[]),
    '南极原价：'+exact(q.standard)+'元',
    ...(q.standard>q.offer?['南极优惠：减免'+exact(q.standard-q.offer)+'元']:q.standard===q.offer?['南极优惠：无额外减免']:['南极额外费用/调整：增加'+exact(q.offer-q.standard)+'元']),
    '南极优惠价：'+exact(q.offer)+'元',
@@ -189,14 +189,14 @@ function init(){
     extensionOffer:calc.extensionTotal,
     combinedOffer:calc.total,
     antarcticPolicyName:q.policyName||'待确认',
-    antarcticPolicySteps:Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')&&!line.startsWith('智能最优方案总价：')):[]
+    antarcticPolicySteps:Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')):[]
    },
    policyName:(q.policyName||'常规报价')+'；南美延长线方案'+ext.id+'统一95折（与南极优惠同享）',
    route:Object.assign({},q.route,{name:q.route.name+'＋南美延长线'+ext.id+'（'+ext.countries+'）'})
   });
  };
  document.addEventListener('change',sync);
- document.addEventListener('input',event=>{const id=event.target&&event.target.id;if(['people','adultCount','childCount','smartSingleAdults','gaokaoCount'].includes(id))sync();});
+ document.addEventListener('input',event=>{const id=event.target&&event.target.id;if(['people','adultCount','childCount','gaokaoCount'].includes(id))sync();});
  document.addEventListener('click',event=>{
   if(event.target&&event.target.closest&&event.target.closest('button[data-people],#minus,#plus,#childMinus,#childPlus,#customerType,#stayType,#smartAutoMode,#smartFixedMode'))sync();
  });
