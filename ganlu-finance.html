@@ -3053,7 +3053,7 @@
  function smartCustomerText(best){
    if(!best||!best.quote||best.quote.status!=='ready'||!Number.isFinite(best.quote.offer))return '';
    const q=best.quote,r=q.route;
-   const voyage=formatRouteTitle(r).replace(/^\\d{4}\\.\\d{2}\\.\\d{2}·/,r.date+' ').replace(/·/g,' · ').replace(/-(\\d+)天$/,' $1天');
+   const voyage=formatRouteTitle(r).replace(/^\d{4}\.\d{2}\.\d{2}·/,r.date+' ').replace(/·/g,' · ').replace(/-(\d+)天$/,' $1天');
    const total=Number(q.offer);
    const lines=['【船客旅行 · 航次报价】','航次：'+voyage,'人数：'+q.people+'人'];
    if(q.shipOnly)lines.push('报价范围：仅单船票，不含已勾选的接待服务');
@@ -3065,7 +3065,7 @@
    if(q.policy?.code==='expired')lines.push('提示：优惠政策已过期，仍按已录入政策试算，报名价格须重新确认。');
    lines.push('最终价格：'+total.toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:2})+'元');
    lines.push('每人价格：'+(total/q.people).toFixed(2)+'元');
-   return lines.join('\\n');
+   return lines.join('\n');
  }
  function renderSmartRecommendation(r,party){
    const box=$('smartDealContent'),n=party.adults+party.children,solo=Number($('smartSingleAdults').value),fixedId=$('cabin').value;
