@@ -130,7 +130,7 @@ function init(){
    $('saTitle').textContent='南极＋南美优惠明细 · 方案'+ext.id;
    $('saCountries').textContent=ext.duration+' · '+ext.period+'\n'+ext.countries;
    const antarcticPolicyName=q&&q.policyName?q.policyName:'待确认';
-   const antarcticPolicyDetails=q&&Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')):[];
+   const antarcticPolicyDetails=q&&Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')&&!line.startsWith('智能最优方案总价：')):[];
    $('saAntarcticPolicy').textContent='南极适用政策：'+antarcticPolicyName;
    $('saAntarcticPolicyDetail').textContent='南极优惠明细：'+(antarcticPolicyDetails.length?antarcticPolicyDetails.join('；'):'暂无可核实的优惠计算明细');
    const antarcticOriginal=q&&Number.isFinite(q.standard)?q.standard:null;
@@ -158,7 +158,7 @@ function init(){
   if(at<0)return '';
   return lines.slice(0,at).concat([
    '南极适用政策：'+(q.policyName||'待确认'),
-   ...(Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')).map(line=>'南极优惠明细：'+line):[]),
+   ...(Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')&&!line.startsWith('智能最优方案总价：')).map(line=>'南极优惠明细：'+line):[]),
    '南极原价：'+exact(q.standard)+'元',
    ...(q.standard>q.offer?['南极优惠：减免'+exact(q.standard-q.offer)+'元']:q.standard===q.offer?['南极优惠：无额外减免']:['南极额外费用/调整：增加'+exact(q.offer-q.standard)+'元']),
    '南极优惠价：'+exact(q.offer)+'元',
@@ -189,7 +189,7 @@ function init(){
     extensionOffer:calc.extensionTotal,
     combinedOffer:calc.total,
     antarcticPolicyName:q.policyName||'待确认',
-    antarcticPolicySteps:Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')):[]
+    antarcticPolicySteps:Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')&&!line.startsWith('智能最优方案总价：')):[]
    },
    policyName:(q.policyName||'常规报价')+'；南美延长线方案'+ext.id+'统一95折（与南极优惠同享）',
    route:Object.assign({},q.route,{name:q.route.name+'＋南美延长线'+ext.id+'（'+ext.countries+'）'})
