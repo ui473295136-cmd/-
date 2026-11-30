@@ -2823,8 +2823,10 @@
    return [
      '【船客旅行 · 航次报价】',
      `航次：${r.date} ${r.name}`,
-     `舱型：${nameCabin(c)}`,
+     `舱型：${nameCabin(c)}${q.upgradeTarget?' → '+q.upgradeTarget:''}`,
      `人数：${n}人${q.children>0?`（成人${q.adults}人，儿童${q.children}人）`:''}`,
+     ...(q.smartRoomLabel?[`入住安排：${q.smartRoomLabel}`]:[`入住方式：${stayName(q.stay)}`]),
+     ...(q.smartComparedCount?[`智能方案：已比较${q.smartComparedCount}种符合条件的方案`]:[]),
      `原价：${amount(q.price)}元/人`,
      ...(q.shipOnly?[
        '报价类型：单船票（不含所选接待服务）',
@@ -2865,7 +2867,7 @@
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const SIGN_STORE='chuanke-ganlu-daily-sign-v1';
  const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
- let customer='new',stay='double',today=P.bjToday(),last=null,toastTimer=0,atlasPromo='earlybird',lastSmartQuote=null;
+ let customer='new',stay='double',today=P.bjToday(),last=null,toastTimer=0,atlasPromo='earlybird',lastSmartQuote=null,lastDisplayReady=false;
  let activeDestination='全部',activeYear='全部';
  const DESTINATIONS=['全部','南极','北极','加拉帕戈斯','人文奢游','其它轻探险'];
  let drawnDay='',savedSign=load(SIGN_STORE,null);
@@ -3051,14 +3053,19 @@
  function smartCustomerText(best){
    if(!best||!best.quote||best.quote.status!=='ready'||!Number.isFinite(best.quote.offer))return '';
    const q=best.quote,r=q.route;
-   const voyage=formatRouteTitle(r).replace(/^\d{4}\.\d{2}\.\d{2}·/,r.date+' ').replace(/·/g,' · ').replace(/-(\d+)天$/,' $1天');
+   const voyage=formatRouteTitle(r).replace(/^\\d{4}\\.\\d{2}\\.\\d{2}·/,r.date+' ').replace(/·/g,' · ').replace(/-(\\d+)天$/,' $1天');
    const total=Number(q.offer);
    const lines=['【船客旅行 · 航次报价】','航次：'+voyage,'人数：'+q.people+'人'];
    if(q.shipOnly)lines.push('报价范围：仅单船票，不含已勾选的接待服务');
    if(q.anniversaryUpgradeOnly)lines.push('报价范围：仅已报名客户升舱补差价，不含原团款');
+   lines.push('舱型：'+P.nameCabin(q.cabin)+(q.upgradeTarget?' → '+q.upgradeTarget:''));
+   const roomLabel=best.roomLabel||q.smartRoomLabel;
+   lines.push(roomLabel?'入住安排：'+roomLabel:'入住方式：'+P.stayName(q.stay));
+   lines.push('适用优惠：'+(q.policyName||'按已录入政策计算'));
+   if(q.policy?.code==='expired')lines.push('提示：优惠政策已过期，仍按已录入政策试算，报名价格须重新确认。');
    lines.push('最终价格：'+total.toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:2})+'元');
    lines.push('每人价格：'+(total/q.people).toFixed(2)+'元');
-   return lines.join('\n');
+   return lines.join('\\n');
  }
  function renderSmartRecommendation(r,party){
    const box=$('smartDealContent'),n=party.adults+party.children,solo=Number($('smartSingleAdults').value),fixedId=$('cabin').value;
@@ -3114,10 +3121,10 @@
        const actualSingle=per*effectiveSolo;
        const total=Math.round(raw-q.singleSupplement+actualSingle);
        if(!Number.isFinite(total)||total<0)continue;
-       const smartQ={...q,offer:total,rawOffer:raw-q.singleSupplement+actualSingle,singleSupplement:actualSingle,stay:'mixed',rooms:solo+paired/2,copyOffer:true};
+       const smartQ={...q,offer:total,rawOffer:raw-q.singleSupplement+actualSingle,singleSupplement:actualSingle,stay:'mixed',rooms:effectiveSolo+paired/2,copyOffer:true};
        smartQ.policyName=(q.policyName||'按已录入政策计算')+'（仅'+effectiveSolo+'位成人单独入住）';
        smartQ.steps=(q.steps||[]).map(x=>x.replace(/＋全程单房差[^：:]*[：:]?/g,'').replace(/常规单人住 · 原价加70%房差/g,'常规价格（单人入住不叠加普通折扣）').replace(/常规单人入住 · 原价×150%/g,'常规价格（单人入住不叠加早鸟折扣）')).filter(x=>!/(^全程单房差|^单房差|^单人入住房差|已知条件参考总额)/.test(x)&&!x.includes('本次报价合计'));
-       smartQ.steps.push('分房建议：'+(paired?Math.floor(paired/2)+'间双人房（'+paired+'人）＋':'')+solo+'间单人房（'+effectiveSolo+'位成人）');
+       smartQ.steps.push('分房建议：'+(paired?Math.floor(paired/2)+'间双人房（'+paired+'人）＋':'')+effectiveSolo+'间单人房（'+effectiveSolo+'位成人）');
        if(actualSingle>0)smartQ.steps.push('单房差：'+routeMoney(r,per)+'/位 × '+effectiveSolo+'位独住成人 = +'+routeMoney(r,actualSingle));
        else smartQ.steps.push('单房差：按已录入的明确政策免收。');
        smartQ.steps.push('智能最优方案总价：'+routeMoney(r,total));
@@ -3244,6 +3251,7 @@
  }
  function closeCopy(){const d=$('copyDialog');if(d.open){if(typeof d.close==='function')d.close();else d.removeAttribute('open')}}
  function render(){
+   lastDisplayReady=false;
    today=P.bjToday();
    const party=getPartyOptions();
    if(route().id==='c0708'&&party.adults===1&&party.children===1){atlasPromo='adult_child';$('atlasPromo').value='adult_child';}
@@ -3274,7 +3282,7 @@
    const smartBest=smartReady?lastSmartQuote:null;
    const displayQ=smartBest?smartBest.quote:q;
    const displayCabin=displayQ.cabin||c;
-   const displayReady=ready||smartReady;
+   const displayReady=ready||smartReady;lastDisplayReady=displayReady;
    const noAutoResult=!$('cabin').value&&!smartReady;
    const unpricedOccupancy=!routeHasCabinOptions(r)&&!['EUR','USD'].includes(r.currency)&&num()%2!==0;
    $('copyCustomer').disabled=!displayReady;
@@ -3323,7 +3331,21 @@
    renderSign();
  }
  function refreshDate(){if(P.bjToday()!==today)render()}
- function copyText(){refreshDate();return lastSmartQuote?smartCustomerText(lastSmartQuote):smartCustomerText({quote:last})}
+ function getDisplayedQuote(){
+   if(!lastDisplayReady){
+     return last?{...last,status:'manual',offer:null,statusReason:last.statusReason||'当前条件尚未形成可导出的报价。'}:null;
+   }
+   if(lastSmartQuote?.quote?.status==='ready'&&Number.isFinite(lastSmartQuote.total)){
+     return {...lastSmartQuote.quote,offer:Number(lastSmartQuote.total),smartMode:true,smartRoomLabel:lastSmartQuote.roomLabel||'',smartComparedCount:lastSmartQuote.comparedCount||0};
+   }
+   return last;
+ }
+ function copyText(){
+   refreshDate();
+   const q=getDisplayedQuote();
+   if(!q||q.status!=='ready'||!Number.isFinite(q.offer))return '';
+   return typeof P.customerText==='function'?P.customerText(q):smartCustomerText({quote:q});
+ }
  async function copy(s){
    if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(s);return true}catch{/* 受限浏览器继续尝试本地复制。 */}}
    const ta=document.createElement('textarea'),focus=document.activeElement;
@@ -3371,7 +3393,7 @@
    document.querySelectorAll('button[data-people]').forEach(b=>b.addEventListener('click',()=>{$('adultCount').value=b.dataset.people;$('childCount').value='0';render()}));
    $('customerType').addEventListener('click',e=>{const b=e.target.closest('button[data-type]');if(!b)return;customer=b.dataset.type;setChoice('customerType','type',customer);render()});
    $('stayType').addEventListener('click',e=>{const b=e.target.closest('button[data-stay]');if(!b)return;stay=b.dataset.stay;setChoice('stayType','stay',stay);render()});
-   $('copyCustomer').addEventListener('click',async()=>{const quotation=lastSmartQuote?smartCustomerText(lastSmartQuote):copyText();if(!quotation){toast(last.statusReason||'金额待确认');return}if(await copy(quotation))toast('简洁客户报价已复制');else manualCopy(quotation)});
+   $('copyCustomer').addEventListener('click',async()=>{const quotation=copyText();if(!quotation){toast(last.statusReason||'金额待确认');return}if(await copy(quotation))toast('简洁客户报价已复制');else manualCopy(quotation)});
    $('closeCopy').addEventListener('click',closeCopy);
    $('jumpPrice').addEventListener('click',()=>$('resultPanel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
    $('drawSign').addEventListener('click',()=>{refreshDate();if(drawnDay===today)return;drawnDay=today;persist(SIGN_STORE,{day:today,drawn:true});renderSign();$('signResult').classList.remove('signReveal');void $('signResult').offsetWidth;$('signResult').classList.add('signReveal')});
@@ -3439,7 +3461,7 @@
        (q.policy?.code==='expired'?'\n提示：优惠政策已过期，仍按原政策试算。':'')+
        '\n说明：实际舱位和优惠资格以产品部确认为准。'};
  }
- window.ChuankeApp={getResult:()=>last,getData:()=>data,copyText,rerender:render,voiceQuote};
+ window.ChuankeApp={getResult:getDisplayedQuote,getData:()=>data,copyText,rerender:render,voiceQuote};
  init();
 })();
 </script>
@@ -3574,7 +3596,7 @@
 
 })();
 </script>
-<script defer src="./ganlu-policy-desk-v9.js?v=20261021-ponant1021"></script><script defer src="./ganlu-social-v1.js?v=20261022-compact3"></script><script defer src="./ganlu-edicts-v8.js?v=20261028-policy-detail1"></script>
+<script defer src="./ganlu-policy-desk-v9.js?v=20261021-ponant1021"></script><script defer src="./ganlu-social-v1.js?v=20261022-compact3"></script><script defer src="./ganlu-edicts-v8.js?v=20261130-quote-sync1"></script>
 <script defer src="./ganlu-polar-quest-v1.js?v=20261022-completions1"></script>
 <script defer src="./ganlu-mini-banner-v1.js?v=20261026-policy-updated1"></script>
 
