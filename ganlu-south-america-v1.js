@@ -196,9 +196,9 @@ function init(){
   });
  };
  document.addEventListener('change',sync);
- document.addEventListener('input',event=>{if(event.target&&event.target.id==='people')sync();});
+ document.addEventListener('input',event=>{const id=event.target&&event.target.id;if(['people','adultCount','childCount','smartSingleAdults','gaokaoCount'].includes(id))sync();});
  document.addEventListener('click',event=>{
-  if(event.target&&event.target.closest&&event.target.closest('button[data-people],#minus,#plus,#customerType,#stayType'))sync();
+  if(event.target&&event.target.closest&&event.target.closest('button[data-people],#minus,#plus,#childMinus,#childPlus,#customerType,#stayType,#smartAutoMode,#smartFixedMode'))sync();
  });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
  window.addEventListener('focus',sync);
