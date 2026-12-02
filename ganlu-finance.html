@@ -221,7 +221,7 @@
 @keyframes voicePulse{50%{box-shadow:0 0 0 7px rgba(197,110,96,.03)}}
 @media(max-width:520px){.voiceFloating{right:12px;bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;min-width:54px;min-height:54px}.voicePanel{right:8px;width:calc(100vw - 16px);bottom:max(62px,calc(env(safe-area-inset-bottom) + 55px));height:min(570px,calc(100dvh - 87px));border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.voiceInputRow #voiceMic.recording{animation:none}}
-.palaceStatus.departed{background:linear-gradient(110deg,#f1f1f1,#fafafa);border-color:#d9d9d9;color:#777}.palaceStatus.departed strong,.palaceStatus.departed small{color:#777}.palaceStatus.departed .icon{background:#e5e5e5;color:#777;box-shadow:none}.quote .pill.departed{background:#ededed;border-color:#d5d5d5;color:#777}#route option.departedOption{color:#999;background:#f0f0f0}</style><link rel="stylesheet" href="./ganlu-policy-desk-v9.css?v=20261021-v11-layout"><link rel="stylesheet" href="./ganlu-social-v1.css?v=20261022-compact3"><link rel="stylesheet" href="./ganlu-edicts-v8.css?v=20261021-v8c"><link rel="stylesheet" href="./ganlu-polar-quest-v1.css?v=20261022-completions1"><link rel="stylesheet" href="./ganlu-mini-banner-v1.css?v=20261022-desktop-position2"><link rel="stylesheet" href="./quote-powerup.css?v=20261202-daynight-v1"></head><body>
+.palaceStatus.departed{background:linear-gradient(110deg,#f1f1f1,#fafafa);border-color:#d9d9d9;color:#777}.palaceStatus.departed strong,.palaceStatus.departed small{color:#777}.palaceStatus.departed .icon{background:#e5e5e5;color:#777;box-shadow:none}.quote .pill.departed{background:#ededed;border-color:#d5d5d5;color:#777}#route option.departedOption{color:#999;background:#f0f0f0}</style><link rel="stylesheet" href="./ganlu-social-v1.css?v=20261022-compact3"><link rel="stylesheet" href="./ganlu-edicts-v8.css?v=20261021-v8c"><link rel="stylesheet" href="./ganlu-polar-quest-v1.css?v=20261022-completions1"><link rel="stylesheet" href="./ganlu-mini-banner-v1.css?v=20261022-desktop-position2"><link rel="stylesheet" href="./quote-powerup.css?v=20261202-sales-cleanup1"></head><body>
 <header class="mast">
 <div class="wrap themeBar"><a class="workspaceBrand" href="#quoteWorkspace"><span aria-hidden="true">▣</span> 船客旅行 · 报价工作台</a><button id="themeToggle" class="themeToggle" type="button" aria-label="切换到夜间模式" aria-pressed="false"><span id="themeIcon" aria-hidden="true">☀</span><span id="themeLabel">白天模式</span><span class="themeTrack" aria-hidden="true"><i></i></span></button></div>
 <svg class="powerupSkyArt" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -266,7 +266,7 @@
   <details class="voyageCabinPrices"><summary>查看本航次全部房型原价</summary><div id="priceList"></div></details>
  </details>
 </section>
-<div class="field" id="cabinField"><label for="cabin">② 楼层 · 房型（可不选）</label><select id="cabin"></select><p class="smallinfo">不选：自动推荐；已选：只优化指定房型的价格与权益。</p></div>
+<div class="field" id="cabinField"><label for="cabin">② 楼层 · 房型（可不选）</label><select id="cabin"></select><p class="smallinfo">默认选择舱位列表最末一档有价舱型；你也可以手动切换其他房型。</p></div>
 <div class="field hide polarBowUpgradeWrap" id="polarBowUpgradeWrap">
   <label><input id="polarBowUpgrade" type="checkbox">按原价免费升5层船头海景（0118与立减2000二选一）</label>
   <small>0118默认3层舷窗每人立减2000，不打折；选中本项则改按原价免费升5层船头，不叠加减2000。0130保持原价免费升舱。实际房号由产品部确认。</small>
@@ -347,46 +347,8 @@
   <div class="customCalcActions"><button type="button" id="customCalcReset">重置</button><button type="button" class="primary" id="customCalcCopy" disabled>复制结果</button></div>
  </div>
 </details>
-<div class="deadline">优惠截止日期：<strong id="deadline">—</strong><small>按北京时间判断</small></div>
-<details class="policyDesk" id="policyDesk" aria-labelledby="policyDeskHeading">
- <summary class="policyDeskSummary" id="policyDeskHeading"><span class="policyDeskSummaryIcon" aria-hidden="true">📋</span><span class="policyDeskSummaryTitle">专项政策速查<strong>连走 · 邀约 · 升舱</strong></span><span class="policyDeskSummaryAction">点击展开 <span aria-hidden="true">⌄</span></span></summary>
- <div class="policyDeskInside"><p class="policyDeskIntro">普通航次价格请直接在上方计算。本区仅用于1122／1204连走和0118／0130已报名邀约权益。</p>
- <div class="policyDeskTabs" id="policyDeskTabs" aria-label="选择要查看的政策航次"></div>
- <div id="policyDeskEmpty" class="policyDeskCaution" hidden>当前航次暂无这条群通知的新增专项政策。请选择上方四条重点航次查看。</div>
- <div id="policyDeskDetail" hidden>
-  <div><strong class="policyDeskName" id="policyDeskName"></strong><span class="policyDeskKind" id="policyDeskKind"></span></div>
-  <p class="policyDeskHeadline" id="policyDeskHeadline"></p>
-  <div class="policyDeskRows" id="policyDeskRows"></div>
-  <div class="policyDeskCaution" id="policyDeskCaution"></div>
-  <details class="policyDeskCalc" id="policyDeskJoin" hidden><summary class="policyDeskCalcTitle">🛳 已报名客户 · 两期大满贯连走测算（点击展开）</summary>
-    <p class="policyDeskCalcDesc">原合同价和新增费用分开，避免把两个航次折扣叠加。仅供销售向项目组核价使用。</p>
-    <div class="policyDeskInputs">
-      <label for="policyJoinBase">原合同单人价格（元）<input type="number" id="policyJoinBase" inputmode="numeric" min="1" step="1" placeholder="填写合同上实际单人价"></label>
-      <label for="policyJoinCount">实际连走人数（限10）<input type="number" id="policyJoinCount" inputmode="numeric" min="1" max="10" value="1" step="1"></label>
-    </div>
-    <div class="policyDeskResult" id="policyJoinResult"></div>
-    <div class="policyDeskButtons"><span id="policyJoinExtra"></span><button type="button" id="policyCopyJoin">复制连走测算</button></div>
-  </details>
-  <details class="policyDeskCalc" id="policyDeskInvite" hidden><summary class="policyDeskCalcTitle">🤝 已报名客户 · 邀约／升舱权益速算（点击展开）</summary>
-    <p class="policyDeskCalcDesc">仅0118/0130已报名客户。计算原客户尾款可退差额；受邀人自身价格须按其房型和合同另核。</p>
-    <div class="policyDeskInputs three">
-     <label for="policyInviteOriginal">原已报名人数<input id="policyInviteOriginal" type="number" min="1" max="50" step="1" value="1"></label>
-     <label for="policyInviteNew">成功邀约人数<input id="policyInviteNew" type="number" min="1" max="50" step="1" value="1"></label>
-     <label for="policyInviteRate">当前合同折后比例（%）<input id="policyInviteRate" type="number" min="90" max="100" step="0.1" value="94" placeholder="如94代表原价94%"></label>
-     <label for="policyInviteBase">当前舱位原价（元/人）<input id="policyInviteBase" type="number" min="1" step="1" inputmode="numeric" placeholder="如149900"></label>
-    </div>
-    <div class="policyDeskInputs" style="margin-top:10px">
-      <label for="policyInviteMode">想用哪种邀约权益？
-      <select id="policyInviteMode"><option value="cash">现金减免：9折封顶，尾款退差额</option><option value="upgrade">免费升舱：已报名4层海景升5层（与现金二选一）</option></select>
-      </label>
-    </div>
-    <div class="policyDeskResult" id="policyInviteResult"></div>
-    <div class="policyDeskButtons"><span>9折是优惠下限；优惠叠加、名额以项目组核定为准。</span><button type="button" id="policyCopyInvite">复制邀约方案</button></div>
-  </details>
-  <div class="policyDeskStatus" id="policyDeskStatus" role="status" aria-live="polite"></div>
- </div>
- </div>
-</details>
+
+
 <section class="dailySign" aria-labelledby="signHeading"><div class="signHeading"><h3 id="signHeading">🍄 每日道具补给站</h3><span id="signDate"></span></div><p class="signPrompt" id="signEmpty">领取今天的能量道具，给工作加一点好运。</p><div class="signResult hide" id="signResult" aria-live="polite"><div class="signTitleRow"><strong id="signTitle"></strong><span id="signGrade"></span></div><p id="signText"></p><small id="signTip"></small></div><button type="button" class="signButton" id="drawSign">领取今日道具</button><p class="signFoot">每日刷新 · 好状态持续加载中</p></section></section>
 <section class="panel" id="resultPanel"><div class="resultsHead"><div><h2>报价结果</h2></div><span class="palaceTag" id="policyFlag">政策测算</span></div>
 <div class="palaceStatus" id="palaceStatus" role="status"><div class="icon" id="palaceIcon">✦</div><div><strong id="palaceStatusTitle">报价失败</strong><small id="palaceStatusText">继续补齐条件，马上就能通关！</small></div></div>
@@ -2862,7 +2824,7 @@
        '不含项目：'+q.shipDeductionItems.map(x=>x.label).join('、')
      ]:[]),
      `优惠方案：${q.policyName||'暂无优惠方案'}`,
-     ...(q.policy?.code==='expired'?[`提示：政策已过期（截止${q.deadline||'未注明'}），仍按原优惠计算。`]:[]),
+     
      ...(q.publishedFare?['报价性质：官网公示价或用户确认团费的参考计算；非实时锁舱成交价。',...q.steps.map(line=>'计算明细：'+line),'最终价格请以产品部实时余位及正式合同确认为准。']:q.children>0?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')&&!line.startsWith('智能最优方案总价：')).map(line=>'优惠明细：'+line):[]),
      '',
      `最终价格：${amount(q.offer)}元`
@@ -2897,7 +2859,7 @@
  let drawnDay='',savedSign=load(SIGN_STORE,null);
  if(savedSign&&typeof savedSign==='object'&&savedSign.drawn===true&&typeof savedSign.day==='string')drawnDay=savedSign.day;
  const route=()=>data.find(r=>r.id===$('route').value)||data[0];
- const cabin=()=>route().cabins.find(c=>c.id===$('cabin').value)||route().cabins[0];
+ const cabin=()=>{const r=route();return r.cabins.find(c=>c.id===$('cabin').value)||defaultCabin(r)||r.cabins[0];};
  const orderedCabins=r=>(r?.cabins||[]).slice().sort((a,b)=>(a.deck||99)-(b.deck||99));
  const availableCabins=r=>orderedCabins(r).filter(c=>Number.isFinite(c.price)&&c.price>0&&!c.soldOut&&!c.waitlist&&c.note!=='soldout'&&c.note!=='waitlist');
  // 默认使用页面舱位列表最下面一个有明确价格、未售罄且非候补的舱型。
@@ -2923,7 +2885,7 @@
    const n=q.people,validPeople=Number.isInteger(n)&&n>0&&n<=100&&q.adults+q.children===n;
    const baseValid=!c.soldOut&&!c.waitlist&&Number.isFinite(c.price)&&validPeople&&q.stay==='double';
    const referenceTotal=baseValid?c.price*n:null;
-   const expired=now>r.deadline;
+   
    const lines=[];
    const heading=currency==='EUR'?'欧元船票参考 · 北极点':'美元船票参考 · 南太平洋';
    lines.push('<h3>'+heading+'</h3>');
@@ -2943,7 +2905,6 @@
        const rate=q.customer==='old'?.85:.90;
        lines.push('<p>官网欧元原价 × '+(rate*100)+'% = <span class="fxNumber">'+routeMoney(r,Math.round(referenceTotal*rate*100)/100)+'</span></p>');
      }
-     if(expired)lines.push('<p class="fxWarning">政策已过期（截止'+esc(r.deadline)+'），仍按原优惠报价。</p>');
    }
    if(currency==='EUR')lines.push('<p class="fxNote">如选择跟团服务包：另加人民币 ¥10,000/人，与欧元船票分别结算，不做跨币种合计。</p>');
    if(currency==='USD')lines.push('<p class="fxNote">银海套房SL目前候补。优惠基础为船客优惠价，不是船司官方原价；2026年11月11日起需重新确认优惠价格。</p>');
@@ -2963,8 +2924,8 @@
      $('discountTotal').textContent=routeMoney(r,Math.round(c.price*n*rate*groupRate*100)/100);
    }
    $('discountAvg').textContent='价格按'+currency+'计价，船司确认后成交';
-   $('offerBadge').textContent=c.soldOut?'已售罄':c.waitlist?'候补':expired?'政策已过期':'原币政策报价';
-   $('offerCaveat').textContent=expired?'按原优惠计算 · 政策已过期':'按政策优惠试算 · 需确认实时库存';
+   $('offerBadge').textContent=c.soldOut?'已售罄':c.waitlist?'候补':'原币政策报价';
+   $('offerCaveat').textContent='按政策优惠试算 · 需确认实时库存';
    $('miniPrice').textContent=referenceTotal!==null?routeMoney(r,Math.round(referenceTotal*(currency==='EUR'?(q.customer==='old'?.85:.90):(q.customer==='old'?.93:.95))*(currency==='USD'&&n>=4?.98:1)*100)/100):'待确认';
  }
 
@@ -3126,6 +3087,8 @@
  function render(){
    lastDisplayReady=false;
    today=P.bjToday();
+   const routeForDefault=route();
+   if(!$('cabin').value){const suggestedCabin=defaultCabin(routeForDefault);if(suggestedCabin)$('cabin').value=suggestedCabin.id;}
    const party=getPartyOptions();
    if(route().id==='c0708'&&party.adults===1&&party.children===1){atlasPromo='adult_child';$('atlasPromo').value='adult_child';}
    else if(route().id==='c0708'&&atlasPromo==='adult_child'){atlasPromo='earlybird';$('atlasPromo').value='earlybird';}
@@ -3136,15 +3099,15 @@
    const eligibleBow=['b0118','b0130'].includes(route().id)&&cabin().id==='3p';
    $('polarBowUpgradeWrap').classList.toggle('hide',!eligibleBow);
    if(!eligibleBow)$('polarBowUpgrade').checked=false;
-   const q=P.plan(route(),cabin(),num(),customer,stay,priceOverride(),today,atlasPromo,Number($('gaokaoCount').value||1),getAtlasOptions(),true,$('polarBowUpgrade').checked,{selfFlight:$('ponantSelfFlight').checked,visa:$('ponantVisaType').value,selfInsurance:$('ponantSelfInsurance').checked},$('polarAnniversaryOption').value,getShipOnlyOptions(),getPartyOptions()),r=q.route,c=q.cabin;last=q;
+   const q=P.plan(route(),cabin(),num(),customer,stay,priceOverride(),today,atlasPromo,Number($('gaokaoCount').value||1),getAtlasOptions(),true,$('polarBowUpgrade').checked,{selfFlight:$('ponantSelfFlight').checked,visa:$('ponantVisaType').value,selfInsurance:$('ponantSelfInsurance').checked},$('polarAnniversaryOption').value,getShipOnlyOptions(),getPartyOptions()),r=q.route,c=q.cabin;q.warnings=(q.warnings||[]).filter(line=>!/(政策已过期|优惠自.*起生效|优惠有效期|优惠截止|报名红包政策已过期|截止日期)/.test(line));last=q;
    closeCopy();
    $('today').textContent='WORLD 1-1 · '+P.dateCN(today);
    const offDay=P.weekendCountdown(today);
    $('palaceDays').textContent=offDay.badge;
    $('palaceCountdown').textContent=offDay.title;
    $('palaceCountdownAside').textContent=offDay.aside;
-   $('deadline').textContent=q.policy.code==='jan18porthole'?'三层舷窗立减2000元/人 · 截止日未注明':q.policy.code==='anniversary'?'周年庆名额有限 · 额满即止（未注明截止日）':q.policy.code==='latest_unconfirmed'?'专项优惠截止日期待确认':P.dateCN(r.deadline)+'（含当日）';
-   const flag=$('policyFlag');flag.textContent=q.policy.label;flag.classList.toggle('valid',q.policy.valid);flag.classList.toggle('invalid',!q.policy.valid);
+   
+   const flag=$('policyFlag');flag.textContent='政策试算';flag.classList.remove('valid','invalid');
    const cabinSummary=q.anniversaryUpgradeOnly?`${P.nameCabin(c)} → ${q.upgradeTarget}`:q.upgradeTarget?`${P.nameCabin(c)} · 免费升舱至${q.upgradeTarget}`:P.nameCabin(c);
    const staySummary=r.id==='c0708'&&q.stay==='triple'?'三/四人同舱':P.stayName(q.stay);
    $('routeOverview').innerHTML=`<b>${esc(formatRouteTitle(r))}</b><div class="underRoute">${r.departed?'行程已出发 · 报价失效 · ':''}${esc(cabinSummary)} · ${Number.isFinite(q.people)?q.people:'—'}人（成人${Number.isFinite(q.adults)?q.adults:'—'}，儿童${Number.isFinite(q.children)?q.children:'—'}） · ${customer==='old'?'老客户':'新客户'} · ${esc(staySummary)}${q.shipOnly?' · 单船票':''}</div>`;
@@ -3173,9 +3136,9 @@
    $('offerLabel').textContent=q.anniversaryUpgradeOnly?'升舱补差价':r.soldOut?'已售罄·历史价格':q.publishedFare?(ready?'官网金额参考':'已知原价小计'):'优惠价格';
    $('discountTotal').textContent=r.departed?'报价失效':noAutoResult?'请选择房型':ready?P.money(q.offer):r.soldOut&&Number.isFinite(q.standard)?P.money(q.standard):r.webCabinsVerified&&Number.isFinite(q.standard)?P.money(q.standard):r.webCabinsVerified?'原价待核算':'金额待核算';
    $('discountAvg').textContent=r.departed?'行程已出发':noAutoResult?'选择舱型后计算':ready?'平均约 '+P.money(q.offer/q.people)+'/人':Number.isFinite(q.standard)&&q.people?'原价约 '+P.money(q.standard/q.people)+'/人（未完成最终核算）':'补齐价格依据后自动出价';
-   $('offerBadge').textContent=r.departed?'报价失效':!ready?(noAutoResult?'请选择房型':r.soldOut?'已售罄':r.policyOnly?(r.webCabinsVerified?'已知金额':'房型/价格待补充'):'待核价'):q.publishedFare?(q.policy.code==='expired'?'政策已过期':q.publishedFareActive?'按政策报价':'原价参考'):q.policy.code==='jan18porthole'?'0118舷窗专享 · 原价立减':q.policy.code==='anniversary'?'周年庆活动 · 名额有限':q.policy.code==='expired'?'政策过期 · 按原优惠计算':q.policy.code==='upcoming'?'未生效 · 试算':q.policy.code==='unknown'?'日期待确认':q.policy.code==='latest_unconfirmed'?'专项优惠 · 日期待确认':q.route.hasPolicy?'优惠试算':'常规价格';
-   $('offerBadge').classList.toggle('wait',!r.departed&&(!displayReady||!displayQ.policy?.valid));$('offerBadge').classList.toggle('departed',Boolean(r.departed));
-   $('offerCaveat').textContent=r.departed?'行程已出发 · 报价失效，不再接受销售报价或预订。':ready?(q.publishedFare?(q.policy.code==='expired'?'按原政策计算 · 政策已过期':'按文件政策计算，余位以实际为准'):q.anniversaryUpgradeOnly?'仅升舱补差价，不含原合同团款':q.policy.code==='jan18porthole'?'原价减2000/人 · 不叠加折扣':q.policy.code==='anniversary'?'周年庆活动名额有限，额满即止':q.policy.code==='expired'?'按原优惠试算，报名价须重新确认':q.policyName):noAutoResult?'请先手动选择舱型，再查看对应价格和优惠。':r.soldOut?'已售罄 · 仅展示历史价格':r.policyOnly&&Number.isFinite(q.standard)?'以上仅是已知原价小计，附加费用按已录入政策计算':'请查看下方说明';
+   $('offerBadge').textContent=r.departed?'报价失效':!ready?(noAutoResult?'请选择房型':r.soldOut?'已售罄':r.policyOnly?(r.webCabinsVerified?'已知金额':'房型/价格待补充'):'待核价'):q.publishedFare?(q.publishedFareActive?'按政策报价':'原价参考'):q.policy.code==='jan18porthole'?'0118舷窗专享 · 原价立减':q.policy.code==='anniversary'?'周年庆专项':q.route.hasPolicy?'优惠试算':'常规价格';
+   $('offerBadge').classList.toggle('wait',!r.departed&&!displayReady);$('offerBadge').classList.toggle('departed',Boolean(r.departed));
+   $('offerCaveat').textContent=r.departed?'行程已出发 · 报价失效，不再接受销售报价或预订。':ready?(q.publishedFare?'按文件政策计算，余位以实际为准':q.anniversaryUpgradeOnly?'仅升舱补差价，不含原合同团款':q.policy.code==='jan18porthole'?'原价减2000/人 · 不叠加折扣':q.policy.code==='anniversary'?'周年庆专项优惠':q.policyName):noAutoResult?'系统正在选择默认舱型。':r.soldOut?'已售罄 · 仅展示历史价格':r.policyOnly&&Number.isFinite(q.standard)?'以上仅是已知原价小计，附加费用按已录入政策计算':'请查看下方说明';
    $('miniPrice').textContent=r.departed?'报价失效':noAutoResult?'请选择房型':ready?P.money(q.offer):r.policyOnly&&Number.isFinite(q.standard)?P.money(q.standard):'金额待核算';
    $('groupBanner').classList.add('hidden');
    const explanationSteps=q.steps;
@@ -3192,7 +3155,7 @@
    $('childMinus').disabled=partyNow.children<=0;$('childPlus').disabled=!Number.isInteger(partyTotal)||partyTotal>=100;
    $('priceList').innerHTML=r.cabins.slice().sort((a,b)=>(a.deck||99)-(b.deck||99)).map(c0=>`<div class="priceLine"><span>${esc(P.nameCabin(c0))}</span><strong>${c0.waitlist?'候补':Number.isFinite(c0.price)?routeMoney(r,c0.price)+'/人'+(c0.soldOut?' · 已售罄':''):'价格待确认'}${r.currency==='USD'&&Number.isFinite(c0.officialPrice)?'<small style="display:block;color:#968472;font-size:10px">船司原价 '+routeMoney(r,c0.officialPrice)+'</small>':''}</strong></div>`).join('');
    $('notes').innerHTML=r.notes.map(s=>`<li>${esc(s)}</li>`).join('');
-   $('voyagePolicyCount').textContent=r.notes.length+'条政策 · '+P.dateCN(r.deadline)+'截止';
+   $('voyagePolicyCount').textContent=r.notes.length+'条政策';
    $('voyagePolicyPreview').innerHTML=r.notes.slice(0,2).map(s=>`<p>${esc(s)}</p>`).join('');
    $('voyagePolicyDetails').querySelector('.voyagePolicyArrow').textContent=$('voyagePolicyDetails').open?'收起 ↑':'展开全部 '+r.notes.length+' 条 ↓';
    renderForeignFare(q,r,c,today);
@@ -3424,11 +3387,11 @@
 
 })();
 </script>
-<script defer src="./ganlu-policy-desk-v9.js?v=20261021-ponant1021"></script><script defer src="./ganlu-social-v1.js?v=20261202-player2"></script><script defer src="./ganlu-edicts-v8.js?v=20261202-powerup2"></script>
+<script defer src="./ganlu-social-v1.js?v=20261202-player2"></script><script defer src="./ganlu-edicts-v8.js?v=20261202-powerup2"></script>
 <script defer src="./ganlu-polar-quest-v1.js?v=20261022-completions1"></script>
 <script defer src="./ganlu-mini-banner-v1.js?v=20261026-policy-updated1"></script>
 
-<script defer src="./ganlu-south-america-v1.js?v=20261130-smart-quote-sync4"></script><script defer src="./ganlu-inventory-v1.js?v=20261202-stock4"></script>
+<script defer src="./ganlu-south-america-v1.js?v=20261202-no-expiry1"></script><script defer src="./ganlu-inventory-v1.js?v=20261202-stock4"></script>
 
 <button type="button" id="voiceOpen" class="voiceFloating" aria-controls="voicePanel" aria-expanded="false" aria-label="拖动调整位置，轻点打开语音报价助手" title="轻点语音问价 · 按住拖动位置"><span class="voiceFloatingInner" aria-hidden="true"><svg class="voiceFloatingMic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"></path></svg></span></button>
 <section id="voicePanel" class="voicePanel" role="dialog" aria-modal="false" aria-labelledby="voiceTitle" hidden>
