@@ -48,8 +48,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .field label,.fLabel{color:var(--muted)!important;font-size:13px!important;font-weight:700!important}
 .field select,.field input,.field textarea,
 .customCalcGrid input,.policyDeskInputs input,.policyDeskInputs select,
-.adminGrid input,.socialChatFields input,.socialChatFields textarea,
-.voiceInputRow input{
+.adminGrid input,.socialChatFields input,.socialChatFields textarea{
  background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important;
  border-radius:8px!important;box-shadow:none!important;font-size:14px!important;
 }
@@ -66,7 +65,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .quick button,.choices button,.destinationTab,.destinationYearBar button,
 .policyDeskTab,.socialBell,.socialDesktopBtn,.socialTabs button,
 .socialCommentToggle,.socialCommentDelete,.socialChatDelete,.socialReplyBtn,.socialReplyCancel,
-.customCalcActions button,.quoteEdictActions button,.voiceActions button{
+.customCalcActions button,.quoteEdictActions button{
  background:var(--surface)!important;color:var(--navy)!important;border:1px solid var(--border)!important;
  border-radius:8px!important;box-shadow:none!important;font-weight:700!important
 }
@@ -228,22 +227,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .polarSecondaryBtn{background:var(--surface)!important;color:var(--navy)!important;border:1px solid var(--border)!important;border-radius:8px!important;box-shadow:none!important}
 .polarAtlasName,.polarBookName,.polarQuestFoot,.polarAtlasSub,.polarBookHint{color:var(--muted)!important}
 
-/* Quote-card dialog and voice assistant */
+/* Quote-card dialog */
 .quoteEdictDialog,.copyDialog{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important;border-radius:14px!important;box-shadow:0 18px 55px rgba(14,28,42,.25)!important}
 .quoteEdictDialog::backdrop,.copyDialog::backdrop{background:rgba(16,30,45,.58)!important;backdrop-filter:blur(2px)!important}
 .quoteEdictTitle{color:var(--navy)!important;font-family:inherit!important}
 .quoteEdictHelp,.quoteEdictStatus{color:var(--muted)!important}
 .quoteEdictActions button{background:var(--surface)!important;color:var(--navy)!important;border:1px solid var(--border)!important}
 .quoteEdictActions .edictPrimary{background:var(--action-red)!important;color:var(--on-action)!important;border-color:var(--red-dark)!important}
-.voiceFloating{background:var(--action-red)!important;color:var(--on-action)!important;border:2px solid var(--surface)!important;border-radius:12px!important;box-shadow:0 4px 12px rgba(25,43,61,.22)!important}
-.voicePanel{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important;border-radius:13px!important;box-shadow:0 18px 55px rgba(14,28,42,.24)!important}
-.voiceHead{background:var(--action-blue)!important;color:var(--on-action)!important;border-bottom:1px solid #102437!important}
-.voiceHead *{color:var(--on-action)!important}
-.voiceBubble{background:var(--surface-3)!important;color:var(--ink)!important;border:1px solid var(--border)!important;border-radius:9px!important}
-.voiceBubble.fromUser{background:var(--blue-soft)!important;color:var(--ink)!important}
-.voiceBubbleText{color:inherit!important}
-.voiceInputRow button,.voiceActions button{background:var(--action-blue)!important;color:var(--on-action)!important;border:1px solid var(--navy)!important;border-radius:8px!important;box-shadow:none!important}
-
 /* Visitor banner, notifications and mobile controls */
 .ganluAdCarousel,.ganluAdSlide{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important;border-radius:9px!important;box-shadow:none!important}
 .ganluAdLabel,.ganluAdEyebrow,.ganluAdMeta{color:var(--muted)!important}
@@ -368,12 +358,12 @@ summary{min-height:44px;align-content:center}details[open]>summary{border-bottom
 .giBadge.green,.giCount.green{background:var(--green-soft)!important;color:var(--success)!important;border-color:var(--success-border)!important}.giBadge.red,.giCount.red{background:var(--red-soft)!important;color:var(--danger)!important;border-color:var(--danger-border)!important}.giBadge.yellow,.giCount.yellow{background:var(--gold-soft)!important;color:var(--warning)!important;border-color:var(--gold-border)!important}
 .giBadge.gray,.giCount.gray{background:var(--surface-3)!important;color:var(--muted)!important}
 .ganluInventory{margin-block:14px}.ganluInventory summary{font-size:14px}.giBody,.giItem,.giMetric{border-color:var(--border)!important}
-.boardForm input,.boardForm textarea,.copyDialog textarea,.voiceInputRow input,.socialCommentForm input,.socialCommentForm textarea,#atlasPromoWrap select,#gaokaoCountWrap input{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border-strong)!important;font-size:16px!important}
+.boardForm input,.boardForm textarea,.copyDialog textarea,.socialCommentForm input,.socialCommentForm textarea,#atlasPromoWrap select,#gaokaoCountWrap input{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border-strong)!important;font-size:16px!important}
 input::placeholder,textarea::placeholder{color:var(--muted)!important;opacity:1}#cabin:disabled{background:var(--surface-3)!important;color:var(--muted)!important}
 .dailySign{background:var(--gold-soft)!important;box-shadow:none!important}.signButton{color:#342b10!important;min-height:44px;font-size:14px}
 .polarQuestPill,.polarStageBadge,.polarStageIndex{color:#342b10!important}.polarChoice{font-size:16px!important;min-height:54px}.polarChoice span{color:inherit!important}
 .polarQuestHeader .polarCompleteCount{background:var(--action-blue)!important;color:#fff!important}.polarStageCard{padding:22px!important}.polarBookLocked{background:var(--surface-2)!important;color:var(--muted)!important}
-.voicePanel,.voiceBody,.voiceMessages,.voiceInputRow{background:var(--surface)!important;color:var(--ink)!important}.voiceIntro,.voiceHint,.voiceStatus{color:var(--muted)!important}.voiceFloating{opacity:1!important}.mobileBar strong{color:var(--ink)!important}.mobileBar span{color:var(--muted)!important}.mobileBar button{min-height:44px;font-size:14px}
+.mobileBar strong{color:var(--ink)!important}.mobileBar span{color:var(--muted)!important}.mobileBar button{min-height:44px;font-size:14px}
 .quoteEdictPaper{color-scheme:light}.quoteEdictPaper *{--ink:#182c42;--muted:#506176;--navy:#182c42;--surface:#fff;--surface-2:#f3f7fc;--border:#c8d4e2}
 .powerupCoinBurst{position:absolute;z-index:30;pointer-events:none;white-space:nowrap;font:900 14px/1.4 ui-monospace,monospace;background:var(--gold);color:#3b2a0a!important;text-shadow:none!important;border:2px solid #ad7917;border-radius:4px;padding:3px 7px;animation:powerupCoinRise .9s ease-out forwards}
 @keyframes powerupCoinRise{0%{opacity:0;transform:translate(-50%,0) scale(.7)}20%{opacity:1;transform:translate(-50%,-15px) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-58px) scale(1)}}
@@ -381,7 +371,7 @@ input::placeholder,textarea::placeholder{color:var(--muted)!important;opacity:1}
 @keyframes powerupFlash{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 3px var(--gold)}}
 @media(min-width:1000px){#resultPanel{position:sticky;top:20px}}
 @media(max-width:1099px){.mastInner{grid-template-columns:minmax(0,1fr) 280px!important;gap:16px}.ganluAdDesktopSlot{display:none}.ganluVisitorStatus{grid-row:1;align-self:start}.brandBlock{grid-row:1}.layout{grid-template-columns:minmax(0,1fr)!important}.quote .amount{font-size:34px!important}.powerupSkyArt{height:130px}}
-@media(max-width:720px){.wrap{padding-inline:16px}.themeBar{margin-bottom:16px;min-height:64px}.workspaceBrand{font-size:12px}.themeToggle{font-size:13px;gap:6px;padding-inline:9px}.themeTrack{display:none}.mast{padding:0 0 20px!important}.mastInner{grid-template-columns:minmax(0,1fr)!important;gap:14px}.brandBlock{grid-column:1}.ganluVisitorStatus{grid-column:1;grid-row:2;flex-direction:row!important;align-items:center!important;padding:7px 10px}.mast h1{font-size:34px!important;gap:9px}.powerupMascot{width:42px;height:42px}.brandCoin{font-size:20px}.mast .mastSubtitle{font-size:14px!important}.powerupSkyArt{width:100%;height:100px;opacity:.22!important}.countdownBox{margin-top:14px}.countdown{width:auto!important}.palaceLine{font-size:12px}.main{padding:16px 16px 100px!important}.edictDailyContent{padding-right:0;font-size:14px!important}.edictDailySeal{display:none}.edictDailyDate{font-size:11px!important}.workspaceNav{gap:4px;margin-bottom:15px}.workspaceNav a{padding:8px;font-size:13px}.workspaceNav>span{display:none}.panel{padding:18px!important}.layout{gap:16px!important}.quoteGrid{gap:10px!important}.quote{padding:15px 12px!important}.quote .amount{font-size:clamp(23px,5.9vw,32px)!important}.quote .head{font-size:14px!important}.quote .person,.quote .context{font-size:13px!important}.resultsHead{gap:6px}.panel h2{font-size:20px!important}.funTop{flex-wrap:wrap}.edictDailyTop{gap:6px}.ganluAdCarousel{display:none!important}.voiceFloating{bottom:96px!important}.powerupHud{gap:6px!important}.worldHud,.coinHud{padding-inline:7px}.socialControls{flex-wrap:wrap}}
+@media(max-width:720px){.wrap{padding-inline:16px}.themeBar{margin-bottom:16px;min-height:64px}.workspaceBrand{font-size:12px}.themeToggle{font-size:13px;gap:6px;padding-inline:9px}.themeTrack{display:none}.mast{padding:0 0 20px!important}.mastInner{grid-template-columns:minmax(0,1fr)!important;gap:14px}.brandBlock{grid-column:1}.ganluVisitorStatus{grid-column:1;grid-row:2;flex-direction:row!important;align-items:center!important;padding:7px 10px}.mast h1{font-size:34px!important;gap:9px}.powerupMascot{width:42px;height:42px}.brandCoin{font-size:20px}.mast .mastSubtitle{font-size:14px!important}.powerupSkyArt{width:100%;height:100px;opacity:.22!important}.countdownBox{margin-top:14px}.countdown{width:auto!important}.palaceLine{font-size:12px}.main{padding:16px 16px 100px!important}.edictDailyContent{padding-right:0;font-size:14px!important}.edictDailySeal{display:none}.edictDailyDate{font-size:11px!important}.workspaceNav{gap:4px;margin-bottom:15px}.workspaceNav a{padding:8px;font-size:13px}.workspaceNav>span{display:none}.panel{padding:18px!important}.layout{gap:16px!important}.quoteGrid{gap:10px!important}.quote{padding:15px 12px!important}.quote .amount{font-size:clamp(23px,5.9vw,32px)!important}.quote .head{font-size:14px!important}.quote .person,.quote .context{font-size:13px!important}.resultsHead{gap:6px}.panel h2{font-size:20px!important}.funTop{flex-wrap:wrap}.edictDailyTop{gap:6px}.ganluAdCarousel{display:none!important}.powerupHud{gap:6px!important}.worldHud,.coinHud{padding-inline:7px}.socialControls{flex-wrap:wrap}}
 @media(max-width:380px){.quoteGrid{grid-template-columns:1fr!important}.mast h1{font-size:30px!important}.brandCoin{display:none}.themeBar{gap:5px}.workspaceBrand{font-size:11px}.panel{padding:14px!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.themeBar,.workspaceNav,.powerupHud,.powerupCoinBurst{display:none!important}:root{--ink:#182c42;--navy:#182c42;--muted:#506176;--surface:#fff;--surface-2:#f3f7fc;--bg:#fff;--green-soft:#eaf7ef;--success:#17643b}#resultPanel{position:static}}
