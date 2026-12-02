@@ -196,7 +196,7 @@
    extensions.innerHTML=data.extensions.map(function(label){return '<span class="giExt">'+esc(label)+'</span>';}).join('');
    notes.innerHTML=data.notes.map(function(label){return '<div class="giNote">'+esc(label)+'</div>';}).join('');
   }
-  routeSelect.addEventListener('change',render);render();if(typeof app.refreshCabinOptions==='function')app.refreshCabinOptions();
+  routeSelect.addEventListener('change',render);render();if(typeof app.refreshCabinOptions==='function'){app.refreshCabinOptions();const cabinSelect=document.getElementById('cabin');if(cabinSelect)cabinSelect.dispatchEvent(new Event('change',{bubbles:true}));}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
