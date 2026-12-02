@@ -427,3 +427,69 @@ html body details.ponantExtras{background:var(--surface-2)!important;color:var(-
 html body details.ponantExtras summary,html body details.ponantExtras p,html body details.ponantExtras label,html body details.ponantExtras small{color:var(--ink)!important}
 html body details.ponantExtras select{background-color:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
 @media(max-width:720px){html body .polarQuestHeader{padding:16px}html body .polarQuestMeta,html body .polarProgressTrack,html body .polarChapterNav,html body .polarAtlas,html body .polarStageCard{margin-inline:12px}html body #polarQuestHeading{font-size:21px!important}}
+
+
+/* Source-specific quote data timestamps */
+html body .ganluVisitorStatus{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:center!important;gap:14px!important}
+html body .ganluDataUpdateGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px 12px!important;min-width:0!important}
+html body .ganluDataUpdateItem{display:flex!important;flex-direction:column!important;gap:1px!important;min-width:0!important;padding-left:10px!important;border-left:1px solid var(--border)!important;line-height:1.35!important}
+html body .ganluDataUpdateItem strong{font-size:11px!important;font-weight:800!important;color:var(--ink)!important}
+html body .ganluDataUpdateItem span{font-size:12px!important;font-weight:700!important;color:var(--ink)!important;font-variant-numeric:tabular-nums}
+html body .ganluDataUpdateItem small{font-size:9px!important;color:var(--muted)!important;overflow-wrap:anywhere}
+
+
+/* Quote history · local-first sales records */
+html body .quoteHistoryPanel{margin:18px 0 22px!important;padding:20px!important}
+html body .quoteHistoryHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+html body .quoteHistoryHeader h2{margin:0 0 5px!important}
+html body .quoteHistoryHeader p{margin:0!important;color:var(--muted)!important;font-size:12px!important}
+html body .quoteHistoryTools{display:flex;gap:8px;flex-wrap:wrap}
+html body .quoteHistoryTools button,html body .quoteHistoryCardActions button{background:var(--surface)!important;color:var(--navy)!important;border:1px solid var(--border-strong)!important;border-radius:8px!important;padding:8px 12px!important;font-size:12px!important;font-weight:800!important;cursor:pointer}
+html body .quoteHistoryTools .quoteHistoryClear,html body .quoteHistoryCardActions .quoteHistoryDelete{color:var(--danger)!important}
+html body .quoteHistorySubhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 10px;padding:9px 11px;border-radius:8px;background:var(--surface-2);color:var(--muted);font-size:11px}
+html body .quoteHistoryList{display:grid;grid-template-columns:1fr;gap:10px;max-height:650px;overflow:auto;padding:2px 4px 2px 0}
+html body .quoteHistoryCard{min-width:0;background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:13px 14px}
+html body .quoteHistoryCardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+html body .quoteHistoryRoute{display:flex;flex-direction:column;gap:3px;min-width:0}
+html body .quoteHistoryRoute strong{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+html body .quoteHistoryRoute small,html body .quoteHistoryPrice small{font-size:10px;color:var(--muted)}
+html body .quoteHistoryPrice{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+html body .quoteHistoryPrice strong{font-size:19px;line-height:1.25;color:var(--success);font-variant-numeric:tabular-nums}
+html body .quoteHistoryFacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+html body .quoteHistoryFacts span{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body .quoteHistoryFacts small{font-size:10px;color:var(--muted)}
+html body .quoteHistoryFacts b{font-size:11px;color:var(--ink);overflow-wrap:anywhere}
+html body .quoteHistoryCardActions{display:flex;flex-wrap:wrap;gap:7px}
+html body .quoteHistoryDetails{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+html body .quoteHistoryDetails summary{font-size:11px;color:var(--muted);cursor:pointer;font-weight:700}
+html body .quoteHistoryDetails pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--ink);font-size:11px;line-height:1.6}
+html body .quoteHistoryDetails p,html body .quoteHistoryDetails small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+html body .quoteHistoryEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:28px 12px;border:1px dashed var(--border-strong);border-radius:10px;color:var(--muted);text-align:center}
+html body .quoteHistoryEmpty span{font-size:26px}
+html body .quoteHistoryEmpty strong{font-size:14px;color:var(--ink)}
+html body .quoteHistoryEmpty p{margin:0;font-size:11px}
+html body .quoteHistoryMore{margin:0;color:var(--muted);font-size:11px;text-align:center}
+html body .quoteHistorySaveRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+html body .quoteHistorySave{background:var(--action-blue)!important;color:var(--on-action)!important;border:1px solid var(--action-blue)!important;border-radius:9px!important;padding:10px 16px!important;font-size:13px!important;font-weight:900!important;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12)!important}
+html body .quoteHistorySave:disabled{opacity:.45!important;cursor:not-allowed!important;box-shadow:none!important}
+html body .quoteHistoryStatus{font-size:11px;color:var(--muted)}
+html body .quoteHistoryStatus.isError{color:var(--danger)}
+@media(max-width:900px){
+ html body .ganluVisitorStatus{grid-template-columns:1fr!important}
+ html body .ganluDataUpdateItem:first-child{padding-left:0!important;border-left:0!important}
+ html body .quoteHistoryFacts{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ html body .ganluDataUpdateGrid{grid-template-columns:1fr!important;gap:6px!important}
+ html body .ganluDataUpdateItem{display:grid!important;grid-template-columns:112px 1fr auto;align-items:center;padding-left:0!important;border-left:0!important;border-bottom:1px solid var(--border)!important;padding-bottom:4px!important}
+ html body .quoteHistoryPanel{padding:14px!important}
+ html body .quoteHistoryHeader{flex-direction:column}
+ html body .quoteHistoryTools{width:100%}
+ html body .quoteHistoryTools button{flex:1}
+ html body .quoteHistorySubhead{font-size:10px}
+ html body .quoteHistoryFacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body .quoteHistoryPrice strong{font-size:16px}
+ html body .quoteHistorySaveRow{align-items:flex-start}
+ html body .quoteHistorySave{width:100%}
+}
+
