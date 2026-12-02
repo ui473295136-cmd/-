@@ -32,7 +32,7 @@
  const score=section.querySelector('#arcadeScore');
  const pauseButton=section.querySelector('#arcadePause');
  if(!ctx)return;
- const floor=198,blocks=[{x:220,y:106,hit:false,bump:0},{x:475,y:86,hit:false,bump:0},{x:730,y:106,hit:false,bump:0}];
+ const floor=190,blocks=[{x:220,y:106,hit:false,bump:0},{x:475,y:86,hit:false,bump:0},{x:730,y:106,hit:false,bump:0}];
  let player, mushrooms=[],collected=0,playing=false,paused=false,won=false,gameOpen=false,raf=0,last=0,keys=new Set(),finaleOpen=false;
  function playerSize(scale){return {w:spriteW*scale,h:spriteH*scale};}
  function resetGame(){
