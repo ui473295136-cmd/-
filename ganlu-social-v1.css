@@ -1,4 +1,4 @@
-/* 甘露寺·碎嘴阁：吐槽评论 / 3秒互动聊天 / 新消息提醒 */
+/* 报价全能王 · 玩家留言板与实时聊天室 */
 #socialPostsArea[hidden],#socialChatArea[hidden],#socialNoticePanel[hidden],
 .socialCommentMount[hidden],.socialBadge[hidden]{display:none!important}
 .socialControls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px}
