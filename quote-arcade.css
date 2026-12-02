@@ -41,16 +41,16 @@
 .arcadeCharacterEyes{transform-box:fill-box;transform-origin:center;transition:transform .45s ease}
 .arcadeFinale.is-looking .arcadeCharacterHead{animation:arcadeMarioLook .95s cubic-bezier(.18,.75,.22,1) both}
 .arcadeFinale.is-looking .arcadeCharacterEyes{transform:translateX(1px) scale(1.04)}
-.arcadeFinaleSpeech{position:absolute;top:30px;left:34%;width:min(470px,61vw);min-height:142px;padding:30px 64px 26px 28px;border:2px solid rgba(255,255,255,.9);border-radius:25px;background:linear-gradient(145deg,#fffefa,#fff0d6);box-shadow:0 18px 42px rgba(72,44,30,.22),inset 0 1px 0 #fff;opacity:0;transform:translateY(18px) scale(.78);transform-origin:18% 100%;z-index:4}
+.arcadeFinaleSpeech{position:absolute;top:95px;left:34%;width:min(470px,61vw);min-height:142px;padding:30px 64px 26px 28px;border:2px solid rgba(255,255,255,.9);border-radius:25px;background:linear-gradient(145deg,#fffefa,#fff0d6);box-shadow:0 18px 42px rgba(72,44,30,.22),inset 0 1px 0 #fff;opacity:0;transform:translateY(18px) scale(.78);transform-origin:18% 100%;z-index:4}
 .arcadeFinaleSpeech p{margin:0;color:#633c2d;font-size:clamp(20px,3vw,30px);font-weight:1000;line-height:1.5;letter-spacing:.015em;text-align:center;text-wrap:balance}
 .arcadeFinaleSpeechTail{position:absolute;left:42px;bottom:-17px;width:29px;height:29px;background:#fff0d6;border-right:2px solid rgba(255,255,255,.9);border-bottom:2px solid rgba(255,255,255,.9);transform:rotate(45deg);border-bottom-right-radius:5px}
-.arcadeSpeechClose{position:absolute;right:15px;top:13px;display:grid;place-items:center;width:36px;height:36px;border:1px solid #ead9c5;border-radius:50%;background:#f8e7d3;color:#76523e;font:500 29px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(73,46,30,.08);transition:transform .18s ease,background .18s ease}
+.arcadeSpeechClose{position:absolute;right:18px;top:auto;bottom:-17px;display:grid;place-items:center;width:36px;height:36px;border:1px solid #ead9c5;border-radius:50%;background:#f8e7d3;color:#76523e;font:500 29px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(73,46,30,.08);transition:transform .18s ease,background .18s ease}
 .arcadeFinale.is-speaking .arcadeFinaleSpeech{animation:arcadeSpeechPop .55s cubic-bezier(.15,.9,.25,1.25) forwards}
-.arcadeFinale.is-walking .arcadeFinaleMarioWrap{left:58%;bottom:10px}
+.arcadeFinale.is-walking .arcadeFinaleMarioWrap{left:55%;bottom:10px}
 .arcadeFinale.is-walking .arcadeCharacter{animation:arcadeMarioWalkBob .24s ease-in-out infinite alternate}
 .arcadeFinale.is-walking .arcadeLegFront{transform-box:fill-box;transform-origin:20% 10%;animation:arcadeLegWalk .24s ease-in-out infinite alternate}
 .arcadeFinale.is-walking .arcadeLegBack{transform-box:fill-box;transform-origin:80% 10%;animation:arcadeLegWalk .24s ease-in-out infinite alternate-reverse}
-.arcadeFinale.is-tapping .arcadeFinaleMarioWrap{bottom:34px}
+.arcadeFinale.is-tapping .arcadeFinaleMarioWrap{bottom:84px}
 .arcadeFinale.is-tapping .arcadeCharacter{animation:none}
 .arcadeFinale.is-tapping .arcadeRightArm{transform-box:view-box;transform-origin:154px 143px;animation:arcadeMarioTap .62s cubic-bezier(.2,.8,.2,1) forwards}
 .arcadeFinale.is-tapping .arcadeSpeechClose{animation:arcadeCloseTap .52s .12s ease-in-out forwards}
