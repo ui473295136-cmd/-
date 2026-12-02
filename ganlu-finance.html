@@ -2898,7 +2898,10 @@
  if(savedSign&&typeof savedSign==='object'&&savedSign.drawn===true&&typeof savedSign.day==='string')drawnDay=savedSign.day;
  const route=()=>data.find(r=>r.id===$('route').value)||data[0];
  const cabin=()=>route().cabins.find(c=>c.id===$('cabin').value)||route().cabins[0];
- const availableCabins=r=>(r?.cabins||[]).filter(c=>Number.isFinite(c.price)&&c.price>0&&!c.soldOut&&!c.waitlist&&c.note!=='soldout'&&c.note!=='waitlist');
+ const orderedCabins=r=>(r?.cabins||[]).slice().sort((a,b)=>(a.deck||99)-(b.deck||99));
+ const availableCabins=r=>orderedCabins(r).filter(c=>Number.isFinite(c.price)&&c.price>0&&!c.soldOut&&!c.waitlist&&c.note!=='soldout'&&c.note!=='waitlist');
+ // 默认使用页面舱位列表最下面一个有明确价格、未售罄且非候补的舱型。
+ const defaultCabin=r=>{const list=availableCabins(r);return list[list.length-1]||null;};
  const routeHasCabinOptions=r=>availableCabins(r).length>1;
  const needsCabinChoice=r=>routeHasCabinOptions(r);
  function updateCabinVisibility(r){
@@ -3096,8 +3099,10 @@
    document.querySelectorAll('[data-ship-item]').forEach(input=>input.checked=true);
    $('ponantSelfFlight').checked=false;$('ponantVisaType').value='included';$('ponantSelfInsurance').checked=false;
    ['atlasSelfSchengen','atlasSelfGreenland','atlasSelfFlight','atlasSelfInsurance'].forEach(id=>$(id).checked=false);
-   $('cabin').innerHTML='<option value="">请选择房型</option>'+r.cabins.slice().sort((a,b)=>(a.deck||99)-(b.deck||99)).map(c=>`<option value="${esc(c.id)}">${esc(P.nameCabin(c))} · ${esc(cabinPriceLabel(r,c))}</option>`).join('');
-   $('cabin').value=needsCabinChoice(r)?'':(availableCabins(r)[0]?.id||r.cabins[0]?.id||'');
+   const ordered=orderedCabins(r);
+   $('cabin').innerHTML='<option value="">请选择房型</option>'+ordered.map(c=>`<option value="${esc(c.id)}">${esc(P.nameCabin(c))} · ${esc(cabinPriceLabel(r,c))}</option>`).join('');
+   const defaultChoice=defaultCabin(r);
+   $('cabin').value=defaultChoice?.id||'';
    $('polarBowUpgrade').checked=false;updateStay();updateAtlasPromoUI();render();
  }
  function onCabin(){
@@ -3266,8 +3271,8 @@
    if(r.soldOut)return {ok:false,reason:'该航次已售罄，暂不提供可成交报价。'};
    const adults=Number(request.adults),children=Number(request.children||0),people=adults+children;
    if(!Number.isInteger(adults)||adults<1||!Number.isInteger(children)||children<0||people>100)return {ok:false,reason:'请确认成人和儿童人数（总人数为1—100人）。'};
-   const needCabin=needsCabinChoice(r),cabinId=request.cabinId||(needCabin?'':(availableCabins(r)[0]?.id||r.cabins[0]?.id||''));
-   if(needCabin&&!cabinId)return {ok:false,reason:'请先手动选择舱型，系统不会自动推荐房型。'};
+   const cabinId=request.cabinId||defaultCabin(r)?.id||'';
+   if(!cabinId)return {ok:false,reason:'该行程暂无有效舱位价格，需补充或核实。'};
    const c=r.cabins.find(x=>x.id===cabinId);
    if(!c)return {ok:false,reason:'指定的房型不属于该航次，请重新选择房型。'};
    const stay=['single','triple'].includes(request.stay)?request.stay:'double';
