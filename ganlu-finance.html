@@ -533,7 +533,8 @@
   <div class="quoteEdictStatus" role="status" id="quoteEdictStatus" aria-live="polite"></div>
 </dialog>
 <div class="mobileBar"><span>本次报价合计<strong id="miniPrice">—</strong></span><button id="jumpPrice" type="button">查看明细 ›</button></div><div id="toast" class="toast hide" role="status"></div>
-<dialog class="copyDialog" id="copyDialog" aria-labelledby="copyDialogTitle"><h3 id="copyDialogTitle">复制客户报价</h3><p>浏览器未允许自动复制。文字已选中，电脑按 Ctrl/Cmd+C；手机长按复制。</p><textarea id="manualCopy" readonly aria-label="客户版报价"></textarea><button type="button" id="closeCopy">关闭</button></dialog><script type="application/json" id="data">[
+<dialog class="copyDialog" id="copyDialog" aria-labelledby="copyDialogTitle"><h3 id="copyDialogTitle">复制客户报价</h3><p>浏览器未允许自动复制。文字已选中，电脑按 Ctrl/Cmd+C；手机长按复制。</p><textarea id="manualCopy" readonly aria-label="客户版报价"></textarea><button type="button" id="closeCopy">关闭</button></dialog><script type="application/json" id="data">
+[
   {
     "id": "a1122",
     "date": "2026-11-22",
@@ -882,7 +883,7 @@
     "date": "2027-02-02",
     "end": "2027-02-16",
     "name": "飞跃德雷克 · 南极过大年 15天",
-    "sub": "双飞半岛 · 银海奋进号",
+    "sub": "已售罄 · 报价失效",
     "policy": "2027.02.02 营销政策",
     "deadline": "2026-09-30",
     "rate": 0.95,
@@ -899,7 +900,8 @@
       "同舱第3人沙发床按原价60%，不叠加其他折扣；全团最多10人。",
       "直客可售单船票，暂停同业销售单船票。自理机票减12000元/人、自理保险减724元/人；增加智利签证700元/人、美国签证2000元/人、圣地亚哥酒店实时价。",
       "南美七国延长线完整参考原价129900元/人，各分段价格以延长线方案为准；南极商务舱差价48800元（须二次确认），南美商务舱差价按实时价减12000元计算。",
-      "同业1—5人10%、6—10人12%、11—15人15%；OTA15%；延长线90%结算。"
+      "同业1—5人10%、6—10人12%、11—15人15%；OTA15%；延长线90%结算。",
+      "航次已售罄；原报价失效，不再接受销售报价或预订。"
     ],
     "cabins": [
       {
@@ -908,7 +910,8 @@
         "name": "阳台套房 · 5层",
         "price": 179900,
         "capacity": 2,
-        "note": ""
+        "note": "航次已售罄 · 历史舱型",
+        "soldOut": true
       },
       {
         "id": "6v",
@@ -916,7 +919,8 @@
         "name": "阳台套房 · 6层",
         "price": 184900,
         "capacity": 2,
-        "note": ""
+        "note": "航次已售罄 · 历史舱型",
+        "soldOut": true
       },
       {
         "id": "78v",
@@ -924,7 +928,8 @@
         "name": "阳台套房 · 7/8层",
         "price": 189900,
         "capacity": 2,
-        "note": ""
+        "note": "航次已售罄 · 历史舱型",
+        "soldOut": true
       },
       {
         "id": "ss",
@@ -932,7 +937,8 @@
         "name": "银海套房 · 楼层待确认",
         "price": 238900,
         "capacity": 2,
-        "note": ""
+        "note": "航次已售罄 · 历史舱型",
+        "soldOut": true
       },
       {
         "id": "vs",
@@ -940,7 +946,8 @@
         "name": "卓越套房 · 楼层待确认",
         "price": 256900,
         "capacity": 2,
-        "note": ""
+        "note": "航次已售罄 · 历史舱型",
+        "soldOut": true
       },
       {
         "id": "gs",
@@ -948,7 +955,8 @@
         "name": "名家套房 · 需要候补",
         "price": null,
         "capacity": 2,
-        "note": "waitlist"
+        "note": "航次已售罄 · 历史舱型",
+        "soldOut": true
       },
       {
         "id": "ds",
@@ -956,7 +964,8 @@
         "name": "尊贵套房 · 需要候补",
         "price": null,
         "capacity": 2,
-        "note": "waitlist"
+        "note": "航次已售罄 · 历史舱型",
+        "soldOut": true
       },
       {
         "id": "os",
@@ -964,12 +973,18 @@
         "name": "主人套房 · 需要候补",
         "price": null,
         "capacity": 2,
-        "note": "waitlist"
+        "note": "航次已售罄 · 历史舱型",
+        "soldOut": true
       }
     ],
     "policySource": "2027年0202春节双飞奋进号营销政策（伊兰）.docx",
     "category": "南极",
-    "destinationGroup": "南极"
+    "destinationGroup": "南极",
+    "soldOut": true,
+    "availabilityStatus": "sold_out",
+    "pendingRequirements": [
+      "已售罄，仅供历史政策和价格参考"
+    ]
   },
   {
     "id": "c0719",
@@ -2368,7 +2383,8 @@
     },
     "webCabinsVerified": true
   }
-]</script><script>/* V7.6：现金报价按北京时间有效期计算；库存不参与金额判断。 */
+]
+</script><script>/* V7.6：现金报价按北京时间有效期计算；库存不参与金额判断。 */
 (function(root){'use strict';
  const money=n=>Number.isFinite(n)?'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2}):'—';
  const weekdayCN=s=>{const n=dayNumber(s);return Number.isFinite(n)?['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][new Date(n*86400000).getUTCDay()]:''};
