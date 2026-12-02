@@ -139,7 +139,7 @@ function quoteDialogOpen(){
  const dialog=$('quoteEdictDialog');
  try{if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}
  catch(e){dialog.setAttribute('open','');}
- $('quoteEdictStatus').textContent=q.policy.code==='expired'?'原优惠政策已过期，发给客户前请先确认价格能否适用。':'已根据当前报价条件生成图片，建议发给客户前确认舱位。';
+ $('quoteEdictStatus').textContent='已根据当前报价条件生成图片，建议发给客户前确认舱位。';
 }
 function closeQuote(){
  const dialog=$('quoteEdictDialog');
