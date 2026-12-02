@@ -1,5 +1,53 @@
-.mastSubtitle{display:flex;align-items:center;gap:18px}.marioLoop{display:inline-block;position:relative;width:96px;height:62px;flex:none}.marioLoop .powerupMascot{position:absolute!important;left:12px;bottom:0;width:28px!important;height:28px!important;margin:0!important;animation:loopMario 2.5s ease-in-out infinite!important}.loopBlock{position:absolute;left:14px;top:0;width:25px;height:25px;background:#ffd05a;border:3px solid #9c5c27;color:#77401c;font:bold 20px/20px monospace;text-align:center;animation:loopBrick 2.5s infinite}.loopMushroom{position:absolute;left:47px;top:0;font-size:24px;animation:loopPrize 2.5s infinite}@keyframes loopMario{0%,15%,65%,100%{transform:translateY(0)}35%{transform:translateY(-12px)}45%{transform:translateY(-10px)}}@keyframes loopBrick{0%,32%,50%,100%{transform:translateY(0)}38%{transform:translateY(-5px)}}@keyframes loopPrize{0%,34%{opacity:0;transform:translate(-25px,15px) scale(.5)}52%,80%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(15px,10px)}}
-.quoteArcade{margin-top:20px;position:relative;z-index:2;color:var(--ink)}.arcadeToolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--surface,#fff);border:1px solid var(--border);border-bottom:0;border-radius:14px 14px 0 0}.arcadeToolbar>div{display:flex;align-items:center;gap:14px}.arcadeToolbar b{font-size:14px;white-space:nowrap}.arcadeToolbar span{font-size:12px;color:var(--muted,#52687b)}.arcadeToolbar button{border:0;border-radius:8px;background:#dd463d;color:#fff;padding:7px 18px;font-size:13px;font-weight:700;min-width:90px}#arcadeCanvas{width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:0 0 12px 12px;image-rendering:pixelated;outline-offset:3px}#arcadeCanvas:focus-visible{outline:3px solid #e5ac39}.quoteArcade p{font-size:12px;color:var(--muted,#52687b);margin:5px 0 0}.voiceFloating,.voiceInputRow #voiceMic{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.voiceFloating.recording{background:#cf3934!important;color:white!important;box-shadow:0 0 0 8px #e94e4e33!important}.voiceFloating.recording .voiceFloatingInner{color:white;background:#cf3934}.voiceBubbleChoices{display:flex;flex-direction:column;gap:6px}.voiceBubbleChoices button{text-align:left;line-height:1.5;white-space:normal}.voiceInputRow input{min-width:0;font-size:16px!important}.voiceInputRow #voiceSend{white-space:nowrap}.voiceStatus{line-height:1.6!important}.voicePanel{max-height:calc(100dvh - 24px)}
-@media(max-width:900px),(hover:none),(pointer:coarse){.quoteArcade{display:none!important}.marioLoop{width:72px;height:54px}.mastSubtitle{gap:5px}.marioLoop .powerupMascot{width:24px!important;height:24px!important}}
-@media(prefers-reduced-motion:reduce){.marioLoop *{animation:none!important}.loopMushroom{opacity:1}.marioLoop .powerupMascot{animation:none!important}}
+/* 首页马里奥顶砖块循环动效：与标题同行，轻量展示，不影响报价操作。 */
+.mastSubtitle{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.marioLoop{display:inline-block;position:relative;width:96px;height:62px;flex:none;vertical-align:middle}
+.marioLoop .powerupMascot{position:absolute!important;left:12px;bottom:0;width:28px!important;height:28px!important;margin:0!important;z-index:2;animation:loopMario 2.5s ease-in-out infinite!important}
+.loopBlock{position:absolute;left:14px;top:0;width:25px;height:25px;background:#ffd05a;border:3px solid #9c5c27;color:#77401c;font:bold 20px/20px monospace;text-align:center;box-shadow:inset 0 0 0 2px #ffe89a;animation:loopBrick 2.5s infinite}
+.loopMushroom{position:absolute;left:47px;top:0;font-size:24px;opacity:0;animation:loopPrize 2.5s infinite}
+@keyframes loopMario{0%,15%,65%,100%{transform:translateY(0)}35%{transform:translateY(-12px)}45%{transform:translateY(-10px)}}
+@keyframes loopBrick{0%,32%,50%,100%{transform:translateY(0)}38%{transform:translateY(-5px)}}
+@keyframes loopPrize{0%,34%{opacity:0;transform:translate(-25px,15px) scale(.5)}52%,80%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(15px,10px)}}
+
+/* 导航栏内的马里奥入口与其他工作台入口保持同一规格。 */
+.workspaceNav a.navMario{border-color:transparent;color:var(--muted);background:transparent}
+.workspaceNav a.navMario:hover{background:var(--blue-soft);color:var(--ink)}
+.workspaceNav a.navMario.active{background:var(--surface);color:var(--ink);border-color:var(--border);box-shadow:0 2px 0 var(--border)}
+#quoteWorkspace,#complaintPanel,#polarQuest,#marioGamePanel{scroll-margin-top:22px}
+
+/* 游戏面板：沿用报价全能王的主题变量，支持白天/夜间模式。 */
+.quoteArcade{display:block;width:100%;margin:0 0 18px;padding:16px 18px 13px;position:relative;z-index:2;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}
+.quoteArcade[hidden]{display:none!important}
+.arcadeToolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 0 12px}
+.arcadeToolbarIntro{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.arcadeToolbarIntro b{font-size:15px;color:var(--navy);white-space:nowrap}
+.arcadeToolbarIntro span,.arcadeInstructions{font-size:12px;color:var(--muted)}
+.arcadeToolbarActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arcadeScore{font-size:12px;font-weight:850;color:var(--success);min-width:82px;text-align:right}
+.arcadeButton{min-height:35px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:750;cursor:pointer}
+.arcadeButton:hover{background:var(--blue-soft)}
+.arcadeButton.arcadePrimary{background:var(--action-blue);border-color:var(--action-blue);color:var(--on-action)}
+.arcadeButton.arcadePrimary:hover{filter:brightness(.94)}
+#arcadeCanvas{display:block;width:100%;height:auto;aspect-ratio:1000/260;border:1px solid var(--border);border-radius:10px;background:#c9ecff;image-rendering:pixelated;outline-offset:3px;touch-action:none}
+#arcadeCanvas:focus-visible{outline:3px solid #e5ac39}
+.arcadeInstructions{margin:9px 2px 0;line-height:1.7}
+.arcadeInstructions b{color:var(--ink)}
+.arcadeFinale{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(circle at 50% 35%,#fff3d2 0,#f2d5a0 42%,#704d3d 100%);animation:arcadeFinaleIn .82s cubic-bezier(.16,.88,.25,1) both}
+.arcadeFinale:before{content:"";position:absolute;inset:-8%;opacity:.7;background:linear-gradient(31deg,transparent 49.4%,rgba(76,47,35,.32) 49.6%,transparent 50%),linear-gradient(117deg,transparent 49.5%,rgba(76,47,35,.25) 49.7%,transparent 50%),linear-gradient(174deg,transparent 49.6%,rgba(76,47,35,.25) 49.8%,transparent 50%),linear-gradient(72deg,transparent 49.6%,rgba(76,47,35,.22) 49.8%,transparent 50%);transform:scale(1.4);animation:arcadeCracks .9s .2s both}
+.arcadeFinaleMushroom{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.1);font-size:min(48vw,480px);line-height:1;opacity:.19;filter:drop-shadow(0 20px 25px rgba(90,40,25,.16));animation:arcadeMushroomBurst 1.2s .1s cubic-bezier(.1,.8,.2,1) both}
+.arcadeFinaleContent{position:relative;z-index:2;width:min(760px,94vw);display:flex;flex-direction:column;align-items:center;text-align:center}
+.arcadeFinaleEyebrow{font-size:11px;font-weight:900;letter-spacing:.28em;color:#76503b;margin-bottom:8px}
+.arcadeFinaleMario{width:190px;height:190px;image-rendering:pixelated;filter:drop-shadow(0 12px 10px rgba(65,38,25,.22));animation:arcadeMarioPop .7s .35s cubic-bezier(.2,1.6,.3,1) both}
+.arcadeFinaleLook{margin:-4px 0 16px;color:#624332;font-size:13px;font-weight:800}
+.arcadeFinaleBanner{max-width:100%;padding:15px 26px;border:3px solid #fff2cf;border-radius:8px;background:linear-gradient(135deg,#c83c32,#9f2827);box-shadow:0 12px 35px rgba(68,28,25,.28);color:#fff8e9;font-size:clamp(20px,4.3vw,36px);font-weight:1000;letter-spacing:.04em;line-height:1.4;transform:rotate(-1.2deg);animation:arcadeBannerSlam .65s .55s cubic-bezier(.2,1.4,.3,1) both}
+.arcadeFinaleClose{margin-top:22px;border:1px solid rgba(92,60,41,.24);border-radius:999px;padding:10px 20px;background:#fff8e8;color:#6c4a36;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 8px 22px rgba(61,36,24,.12)}
+.arcadeNoScroll{overflow:hidden!important}
+.arcadePageShake{animation:arcadePageShake .75s ease-in-out both}
+@keyframes arcadeFinaleIn{0%{opacity:0;transform:scale(.08)}65%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+@keyframes arcadeCracks{0%{opacity:0;transform:scale(.15) rotate(-12deg)}100%{opacity:.72;transform:scale(1.4) rotate(0)}}
+@keyframes arcadeMushroomBurst{0%{transform:translate(-50%,-50%) scale(.05) rotate(-24deg)}70%{transform:translate(-50%,-50%) scale(1.3) rotate(8deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes arcadeMarioPop{0%{transform:scale(.1) rotate(-18deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes arcadeBannerSlam{0%{opacity:0;transform:translateY(-60px) rotate(-8deg) scale(.2)}100%{opacity:1;transform:translateY(0) rotate(-1.2deg) scale(1)}}
+@keyframes arcadePageShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,4px)}30%{transform:translate(6px,-5px)}45%{transform:translate(-5px,-3px)}60%{transform:translate(4px,4px)}75%{transform:translate(-2px,1px)}}
+@media(max-width:900px),(hover:none),(pointer:coarse){.quoteArcade,#marioGameTab{display:none!important}.marioLoop{width:72px;height:54px}.mastSubtitle{gap:5px}.marioLoop .powerupMascot{width:24px!important;height:24px!important}}
+@media(prefers-reduced-motion:reduce){.marioLoop *{animation:none!important}.loopMushroom{opacity:1}.marioLoop .powerupMascot{animation:none!important}.arcadeFinale,.arcadeFinale:before,.arcadeFinaleMushroom,.arcadeFinaleMario,.arcadeFinaleBanner,.arcadePageShake{animation:none!important}}
 @media print{.quoteArcade,.marioLoop{display:none!important}}
