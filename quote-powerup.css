@@ -2,9 +2,9 @@
    设计原则：深色正文 + 白色工作区 + 少量金币黄/蘑菇红/通关绿
    游戏感通过像素装饰和交互反馈体现，不用大面积彩色背景压住业务信息。 */
 :root{
- --ink:#1f2937;--ink-strong:#172b3d;--muted:#536477;--muted-2:#68788a;
+ --ink:#1f2937;--ink-strong:#172b3d;--muted:#4b5b6d;--muted-2:#596a7b;
  --navy:#1d344a;--navy-2:#29465f;--gold:#f2c34b;--gold-soft:#fff5d6;
- --red:#d94841;--red-dark:#b93430;--red-soft:#fff0ee;
+ --red:#b8322c;--red-dark:#8e2722;--red-soft:#fff0ee;
  --green:#247a4b;--green-soft:#eaf6ee;
  --bg:#f2f4f7;--surface:#fff;--surface-2:#f8fafc;--surface-3:#eef2f6;
  --border:#d6dee7;--border-strong:#aebbc9;
@@ -30,11 +30,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .countdown{background:#fff!important;border:1px solid #d9e1e8!important;box-shadow:0 3px 10px rgba(0,0,0,.12)!important;color:var(--ink)!important}
 .countdown .days{background:var(--gold)!important;color:#172b3d!important;border:1px solid #d7a62e!important;border-radius:8px!important}
 .countdown .txt,.countdown .txt b{color:#25394c!important}
-.countdown .txt span,.ganluAside{color:#536477!important}
+.countdown .txt span,.ganluAside{color:#4b5b6d!important}
 .powerupMushroom{filter:none!important}
 .powerupHud{gap:8px!important}
 .worldHud,.coinHud{background:#fff!important;border:1px solid #cbd6e0!important;color:var(--navy)!important;box-shadow:0 2px 6px rgba(0,0,0,.1)!important;border-radius:7px!important}
-.worldHud small,.coinHud small{color:#536477!important}
+.worldHud small,.coinHud small{color:#4b5b6d!important}
 .worldHud b,.coinHud b{color:var(--navy)!important}
 .powerupSoundToggle{background:#fff!important;color:var(--navy)!important;border:1px solid #c5d0dc!important;box-shadow:0 2px 5px rgba(0,0,0,.1)!important;border-radius:7px!important}
 .powerupQuestionBlock{background:var(--gold)!important;color:#172b3d!important;border:2px solid #b98316!important;box-shadow:0 2px 5px rgba(0,0,0,.12)!important;border-radius:5px!important}
@@ -123,7 +123,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .quote.secondary .head,.quote.secondary .amount,.quote.secondary .person,.quote.secondary .context{color:#1f2937!important}
 .quote .head{font-size:13px!important}
 .quote .amount{font-family:inherit!important;font-size:clamp(25px,3vw,34px)!important;font-weight:850!important;letter-spacing:-.025em!important;line-height:1.3!important}
-.quote .person,.quote .context{font-size:12px!important;color:#536477!important}
+.quote .person,.quote .context{font-size:12px!important;color:#4b5b6d!important}
 .quote .pill{background:#fff!important;color:#34465a!important;border:1px solid #c5d0dc!important;border-radius:6px!important;font-size:11px!important}
 .quote .pill.departed{background:#eef1f4!important;color:#596575!important;border-color:#cbd3dc!important}
 .copygrid{gap:9px!important}
@@ -165,7 +165,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .policyDeskKind{background:var(--green-soft)!important;color:#185c37!important}
 .policyDeskHeadline{color:#34465a!important}
 .policyDeskRow{background:#fff!important;border:1px solid var(--border)!important;border-radius:8px!important}
-.policyDeskRow strong{color:#536477!important}
+.policyDeskRow strong{color:#4b5b6d!important}
 .policyDeskRow span{color:#25394c!important;font-size:13px!important}
 .policyDeskCaution{background:#fff6df!important;border-left:4px solid #d99b1c!important;color:#704900!important}
 .policyDeskInputs label{color:#34465a!important;font-size:12px!important}
@@ -206,7 +206,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .socialChatStream{background:#f1f4f7!important;border:1px solid var(--border)!important;border-radius:9px!important}
 .socialChatBubble{background:#fff!important;color:#1f2937!important;border:1px solid #d2dbe4!important;border-radius:10px!important}
 .socialChatBubble.mine{background:#eaf2fa!important;color:#1d344a!important;border-color:#c0d1e1!important}
-.socialChatMeta,.socialChatMeta strong{color:#536477!important}
+.socialChatMeta,.socialChatMeta strong{color:#4b5b6d!important}
 .socialChatMessage{color:#1f2937!important;font-size:13px!important}
 .socialChatFields label{color:#34465a!important;font-size:12px!important}
 .socialSend,.socialCommentSubmit,.boardFormFoot button,.socialSend button{background:var(--red)!important;color:#fff!important;border:1px solid var(--red-dark)!important;border-radius:8px!important;box-shadow:none!important}
@@ -227,7 +227,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .polarProgressTrack{background:#e5ebf0!important}
 .polarProgressFill{background:#2f9960!important}
 .polarChapterNav{background:#f8fafc!important}
-.polarChapterTick{color:#536477!important}
+.polarChapterTick{color:#4b5b6d!important}
 .polarStageCard,.polarAwardPanel,.polarFinishPanel,.polarAtlas,.polarAtlasPreviewCard{background:#fff!important;color:var(--ink)!important;border-color:var(--border)!important;box-shadow:none!important}
 .polarQuestTitleRow h2,.polarQuestIntro,.polarQuestPrompt,.polarPrompt{color:var(--navy)!important}
 .polarChoice,.polarQuestOption{background:#fff!important;color:#26384b!important;border:1px solid #c5d0dc!important;border-radius:8px!important}
