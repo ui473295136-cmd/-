@@ -4,22 +4,22 @@ const $=id=>document.getElementById(id);
 const money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2});
 const fmtCN=ymd=>String(ymd||'').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1年$2月$3日');
 const messages=[
- '早安，各宫小主。今日愿订单顺利、报价准确、沟通从容。',
- '宫中小主辛苦了！今天先完成最重要的一件事，再慢慢喝口茶。',
- '奉天承运：今日多说一句“辛苦了”，好运便多一分。',
+ '早安，冒险家！今天愿订单顺利、报价准确、沟通从容。',
+ '闯关辛苦啦！先完成最重要的一件事，再给自己一点休息时间。',
+ '今日提示：多说一句“辛苦了”，团队协作值就会增加。',
  '天凉记得添衣，忙碌也要按时吃饭。今日宜互相搭把手。',
- '今日不求事事尽善，愿所有认真做事的小主都能顺顺利利。',
+ '今日不求事事尽善，愿所有认真做事的玩家都能顺顺利利。',
  '有难题先商量，有好消息记得分享。今日宜结伴前行。',
- '今日圣旨：工作有轻重缓急，健康和好心情一样重要。',
+ '今日关卡提示：工作有轻重缓急，健康和好心情一样重要。',
  '愿今日阳光进窗，消息传来皆是好消息。',
  '今日宜送福、宜点赞、宜夸夸认真努力的同事。',
- '今日福气：客户的问题都能得到清楚的回答，同事的问题都有人相帮。',
+ '今日能量：客户的问题都能得到清楚的回答，同事的问题都有人相帮。',
  '一切从容，自有章法。愿今日每一份努力都有回响。',
  '愿大家工作顺手，生活有趣，午饭有肉，奶茶少冰。',
  '昨日的事已经翻篇，今天从一杯热茶和一个好心情开始。',
- '许愿池里接福气，销售报价看政策；工作归工作，快乐也要有。',
- '宫门虽远，日子很甜。愿今日的小确幸准时抵达。',
- '又是崭新的一天，愿每位小主都被温柔以待。'
+ '留言板里收集灵感，销售报价看政策；工作归工作，快乐也要有。',
+ '每一关都有终点，愿今日的小确幸准时抵达。',
+ '又是崭新的一天，愿每位玩家都能顺利通关。'
 ];
 function bjToday(){
  const data=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -34,7 +34,7 @@ function drawDaily(){
  const seed=day.split('-').join('').split('').reduce((a,c)=>a*13+Number(c),7);
  const message=messages[seed%messages.length];
  $('edictDailyDate').textContent=fmtCN(day)+' · 北京时间';
- $('edictDailyContent').textContent='奉天承运，皇帝诏曰：'+message+'钦此。';
+ $('edictDailyContent').textContent='🎮 今日关卡提示：'+message;
 }
 function fillTextWrap(ctx,content,x,y,maxWidth,lineHeight,maxLines=99){
  let line='',count=0;
@@ -82,64 +82,55 @@ function drawQuoteBreakdown(ctx,q,y){
  return fillTextWrap(ctx,'未打折舱位原价合计：'+money(q.standard),127,y,840,51,2)+10;
 }
 function drawSeal(ctx,x,y){
- ctx.save();ctx.translate(x,y);ctx.rotate(-.13);
- ctx.lineWidth=5;ctx.strokeStyle='#a65443';ctx.globalAlpha=.75;
- ctx.strokeRect(-60,-59,120,118);ctx.strokeRect(-52,-51,104,102);
- ctx.textAlign='center';ctx.fillStyle='#a65443';
- ctx.font='bold 28px "Songti SC","STSong",serif';
- ctx.fillText('船客',0,-9);ctx.fillText('甄选',0,29);
- ctx.restore();
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#f6c945';ctx.fillRect(-66,-54,132,108);
+ ctx.strokeStyle='#20364a';ctx.lineWidth=8;ctx.strokeRect(-66,-54,132,108);
+ ctx.fillStyle='#fff2a8';ctx.fillRect(-54,-42,108,84);
+ ctx.strokeStyle='#c78a24';ctx.lineWidth=4;ctx.strokeRect(-54,-42,108,84);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#20364a';
+ ctx.font='bold 28px "Courier New",monospace';ctx.fillText('CLEAR!',0,1);ctx.restore();
 }
 let canvas,quoted;
+function drawPixelBlock(ctx,x,y,size){
+ ctx.fillStyle='#f6c945';ctx.fillRect(x,y,size,size);ctx.fillStyle='#ffeb8a';ctx.fillRect(x+6,y+6,size-12,size-12);ctx.strokeStyle='#8b5b25';ctx.lineWidth=6;ctx.strokeRect(x+3,y+3,size-6,size-6);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#8b4b1d';ctx.font='bold '+Math.floor(size*.62)+'px "Courier New",monospace';ctx.fillText('?',x+size/2,y+size/2+1);
+}
+function drawPixelCoin(ctx,x,y,size){
+ ctx.fillStyle='#d18a1c';ctx.fillRect(x+5,y,size-10,size);ctx.fillStyle='#ffd94d';ctx.fillRect(x,y+5,size,size-10);ctx.fillStyle='#fff1a6';ctx.fillRect(x+8,y+8,size-16,size-16);ctx.strokeStyle='#20364a';ctx.lineWidth=4;ctx.strokeRect(x+2,y+2,size-4,size-4);
+}
 function generateQuoteCanvas(q, forcedHeight){
- canvas=$('quoteEdictCanvas');if(!canvas)return;
- canvas.width=1080;canvas.height=forcedHeight||1280;
- const ctx=canvas.getContext('2d');
- if(!ctx)return;
- const grad=ctx.createLinearGradient(0,0,1080,canvas.height);
- grad.addColorStop(0,'#fff8e9');grad.addColorStop(.55,'#f7e9d1');grad.addColorStop(1,'#fff7e9');
- ctx.fillStyle=grad;ctx.fillRect(0,0,1080,canvas.height);
- ctx.strokeStyle='#a58a64';ctx.lineWidth=5;ctx.strokeRect(41,40,998,canvas.height-81);
- ctx.strokeStyle='#dcc6a3';ctx.lineWidth=2;ctx.strokeRect(56,56,968,canvas.height-111);
- ctx.textAlign='center';ctx.fillStyle='#94744d';ctx.font='32px "Songti SC","STSong",serif';
- ctx.fillText('船 客 旅 行 · 航 次 报 价',540,149);
- ctx.font='bold 76px "Songti SC","STSong",serif';ctx.fillStyle='#66462e';
- ctx.fillText('御 前 报 价 圣 旨',540,260);
- ctx.font='26px sans-serif';ctx.fillStyle='#937c61';ctx.fillText('CHUANKE  •  CRUISE QUOTATION',540,316);
- ctx.strokeStyle='#c9a979';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(124,350);ctx.lineTo(956,350);ctx.stroke();
-
- let y=430;
- ctx.textAlign='left';ctx.fillStyle='#66503d';ctx.font='30px "PingFang SC","Microsoft YaHei",sans-serif';
- y=fillTextWrap(ctx,'出发日期：'+fmtCN(q.route.date),127,y,830,52,2)+21;
- ctx.font='bold 37px "Songti SC","STSong",serif';
- y=fillTextWrap(ctx,'航次：'+q.route.name,127,y,830,56,3)+23;
- ctx.font='30px "PingFang SC","Microsoft YaHei",sans-serif';
- y=fillTextWrap(ctx,'舱型：'+window.ChuankePricing.nameCabin(q.cabin),127,y,830,51,3);
- y=fillTextWrap(ctx,'人数：'+q.people+'人',127,y,830,51,2)+3;
- const roomLabel=q.smartRoomLabel||window.ChuankePricing.stayName(q.stay);
- y=fillTextWrap(ctx,'入住安排：'+roomLabel,127,y,830,51,3)+7;
- if(q.smartComparedCount)y=fillTextWrap(ctx,'智能方案：已比较'+q.smartComparedCount+'种符合条件的方案',127,y,830,51,2)+5;
+ canvas=$('quoteEdictCanvas');if(!canvas)return;canvas.width=1080;canvas.height=forcedHeight||1280;
+ const ctx=canvas.getContext('2d');if(!ctx)return;ctx.imageSmoothingEnabled=false;
+ ctx.fillStyle='#79d5f6';ctx.fillRect(0,0,1080,canvas.height);ctx.fillStyle='#fff';
+ [[90,80,150,28],[120,52,92,28],[720,96,142,28],[752,68,88,28]].forEach(a=>ctx.fillRect(a[0],a[1],a[2],a[3]));
+ ctx.fillStyle='#a6e8ff';ctx.fillRect(0,150,1080,36);
+ ctx.fillStyle='#8dd86b';[[0,canvas.height-115,220,115],[220,canvas.height-86,260,86],[480,canvas.height-120,260,120],[740,canvas.height-84,340,84]].forEach(a=>ctx.fillRect(a[0],a[1],a[2],a[3]));
+ ctx.fillStyle='#36a953';ctx.fillRect(0,canvas.height-32,1080,32);
+ ctx.strokeStyle='#20364a';ctx.lineWidth=14;ctx.strokeRect(28,28,1024,canvas.height-56);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(46,46,988,canvas.height-92);
+ ctx.fillStyle='#e9443b';ctx.fillRect(48,48,984,18);drawPixelBlock(ctx,82,88,58);drawPixelBlock(ctx,940,88,58);drawPixelCoin(ctx,520,92,48);
+ ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#20364a';ctx.font='bold 28px "Courier New",monospace';ctx.fillText('WORLD 1-1  ·  CHUANKE QUOTATION',540,194);
+ ctx.font='bold 76px "Microsoft YaHei",sans-serif';ctx.fillStyle='#e9443b';ctx.fillText('报价全能王',540,282);
+ ctx.font='bold 28px "Courier New",monospace';ctx.fillStyle='#20364a';ctx.fillText('CUSTOMER QUOTE CLEAR CARD',540,332);ctx.fillStyle='#20364a';ctx.fillRect(120,358,840,8);
+ let y=430;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#20364a';ctx.font='bold 30px "Microsoft YaHei",sans-serif';
+ y=fillTextWrap(ctx,'出发日期：'+fmtCN(q.route.date),127,y,830,52,2)+16;ctx.font='bold 36px "Microsoft YaHei",sans-serif';
+ y=fillTextWrap(ctx,'航次：'+q.route.name,127,y,830,56,3)+16;ctx.font='29px "Microsoft YaHei",sans-serif';
+ y=fillTextWrap(ctx,'舱型：'+window.ChuankePricing.nameCabin(q.cabin),127,y,830,51,3);y=fillTextWrap(ctx,'人数：'+q.people+'人',127,y,830,51,2)+2;
+ const roomLabel=q.smartRoomLabel||window.ChuankePricing.stayName(q.stay);y=fillTextWrap(ctx,'入住安排：'+roomLabel,127,y,830,51,3)+4;
+ if(q.smartComparedCount)y=fillTextWrap(ctx,'智能方案：已比较'+q.smartComparedCount+'种符合条件的方案',127,y,830,51,2)+3;
  y=fillTextWrap(ctx,'报价政策：'+q.policyName,127,y,830,51,3)+12;
- ctx.fillStyle='#f1e0c5';ctx.fillRect(120,y,840,210);
- ctx.fillStyle='#97734e';ctx.font='29px "Songti SC","STSong",serif';ctx.fillText(q.southAmericaBreakdown?'南极＋南美组合最终价':q.smartMode?'智能最优成交价':'按优惠条款试算合计',151,y+50);
- ctx.fillStyle='#864e2c';ctx.font='bold 68px "PingFang SC",sans-serif';ctx.fillText(money(q.offer),148,y+133);
- ctx.textAlign='right';ctx.fillStyle='#766149';ctx.font='25px sans-serif';ctx.fillText('约 '+money(q.offer/q.people)+' / 人',922,y+134);
- y+=264;ctx.textAlign='left';ctx.fillStyle='#715842';ctx.font='30px "PingFang SC",sans-serif';
- y=drawQuoteBreakdown(ctx,q,y);
-
- // Share card intentionally omits the policy-expiry date and warning callout.
- // Keep the small, permanent no-lock-price statement at the bottom.
- const neededHeight=Math.max(1280,Math.ceil(y+205));
- if(neededHeight>canvas.height){generateQuoteCanvas(q,neededHeight);return;}
- drawSeal(ctx,866,canvas.height-157);
- ctx.fillStyle='#8f7d67';ctx.font='23px "PingFang SC",sans-serif';
- ctx.fillText('本单为计算工具生成的试算凭证，不构成船司保留舱位或锁价承诺。',122,canvas.height-112);
- ctx.fillText('生成日期：'+fmtCN(bjToday())+'  ·  船客旅行',122,canvas.height-68);
+ ctx.fillStyle='#ffd95a';ctx.fillRect(104,y,872,206);ctx.strokeStyle='#20364a';ctx.lineWidth=8;ctx.strokeRect(104,y,872,206);
+ ctx.fillStyle='#20364a';ctx.font='bold 29px "Microsoft YaHei",sans-serif';ctx.fillText(q.southAmericaBreakdown?'南极＋南美组合最终价':q.smartMode?'智能最优成交价':'按优惠条款试算合计',142,y+48);
+ ctx.fillStyle='#1d3448';ctx.font='bold 68px "Microsoft YaHei",sans-serif';ctx.fillText(money(q.offer),142,y+132);
+ ctx.textAlign='right';ctx.fillStyle='#1d3448';ctx.font='bold 25px "Microsoft YaHei",sans-serif';ctx.fillText('约 '+money(q.offer/q.people)+' / 人',940,y+132);
+ y+=260;ctx.textAlign='left';ctx.fillStyle='#20364a';ctx.font='28px "Microsoft YaHei",sans-serif';y=drawQuoteBreakdown(ctx,q,y);
+ const neededHeight=Math.max(1280,Math.ceil(y+205));if(neededHeight>canvas.height){generateQuoteCanvas(q,neededHeight);return;}
+ drawSeal(ctx,866,canvas.height-157);ctx.fillStyle='#20364a';ctx.font='bold 22px "Microsoft YaHei",sans-serif';
+ ctx.fillText('本单为计算工具生成的试算凭证，不构成船司保留舱位或锁价承诺。',122,canvas.height-112);ctx.fillText('生成日期：'+fmtCN(bjToday())+'  ·  报价全能王',122,canvas.height-68);
 }
 function quoteDialogOpen(){
  const q=getQuote();
  if(!q){
-   alert('请先确认人数、航次和舱型，确保左侧可计算报价后再生成圣旨。');
+   alert('请先确认人数、航次和舱型，确保左侧可计算报价后再生成关卡提示。');
    return;
  }
  quoted=q;
@@ -160,14 +151,14 @@ async function blobOfCanvas(){
    canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('生成图片失败')),'image/png');
  });
 }
-function imageName(){return '船客报价圣旨_'+bjToday()+'.png'}
+function imageName(){return '船客报价通关卡_'+bjToday()+'.png'}
 async function downloadImage(){
  if(!quoted)return;
  const blob=await blobOfCanvas();
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=imageName();
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
- $('quoteEdictStatus').textContent='报价圣旨图片已生成。如果在微信内打开，请长按图片或使用浏览器保存。';
+ $('quoteEdictStatus').textContent='报价通关卡图片已生成。如果在微信内打开，请长按图片或使用浏览器保存。';
 }
 async function copyImage(){
  const blob=await blobOfCanvas();
@@ -181,7 +172,7 @@ async function copyImage(){
 async function shareImage(){
  const blob=await blobOfCanvas(),file=new File([blob],imageName(),{type:'image/png'});
  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'船客旅行 · 报价圣旨'});
+   await navigator.share({files:[file],title:'船客旅行 · 报价通关卡'});
    $('quoteEdictStatus').textContent='已调起系统分享菜单。';
  }else await downloadImage();
 }
