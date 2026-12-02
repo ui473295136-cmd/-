@@ -63,7 +63,7 @@
    const note=document.createElement('p');note.className='quoteHistoryMore';note.textContent='当前显示最近30条；导出CSV可保存全部 '+records.length+' 条。';list.appendChild(note);
   }
  }
- function saveCurrent(){
+ function saveCurrent(trigger='manual',silent=false){
   const app=window.ChuankeApp;
   const q=app?.getResult?.();
   if(!q||q.status!=='ready'||!Number.isFinite(q.offer)){
@@ -106,11 +106,18 @@
    quoteText,
    formState
   };
+  const signature=[record.routeId,record.cabinId,record.adults,record.children,record.customerType,record.stay,record.offer,record.policyVersion,record.priceVersion,record.inventoryVersion].join('|');
+  record.signature=signature;record.saveTrigger=trigger;
   const records=read();
+  const previous=records[0];
+  if(previous?.signature===signature&&Date.now()-(Date.parse(previous.savedAt)||0)<60000){
+   if(!silent)setStatus('相同条件的报价刚刚已保存，无需重复记录。');
+   return;
+  }
   records.unshift(record);
   if(!write(records))return;
   render();
-  setStatus('已保存本次报价。记录仅保存在当前浏览器。');
+  if(!silent)setStatus('已保存本次报价。记录仅保存在当前浏览器。');
  }
  async function copyText(value){
   if(!value)return false;
@@ -145,7 +152,9 @@
  }
  function init(){
   const save=$('saveQuoteRecord'),list=$('quoteHistoryList');
-  if(save)save.addEventListener('click',saveCurrent);
+  if(save)save.addEventListener('click',()=>saveCurrent('manual',false));
+  $('copyCustomer')?.addEventListener('click',()=>saveCurrent('copy-customer-quote',true));
+  $('openQuoteEdict')?.addEventListener('click',()=>saveCurrent('quote-card',true));
   $('quoteHistoryExport')?.addEventListener('click',exportCSV);
   $('quoteHistoryClear')?.addEventListener('click',()=>{
    const records=read();if(!records.length){setStatus('当前没有报价记录。');return;}
