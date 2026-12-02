@@ -524,3 +524,7 @@ html body .ganluDataUpdateItem small{grid-column:1/-1!important;font-size:7px!im
  html body .ganluDataUpdateItem{grid-template-columns:90px auto!important}
 }
 
+
+/* Sold-out future sailings: neutral grey, distinct from departed */
+html body .quote .pill.soldout{background:#ededed!important;border-color:#d5d5d5!important;color:#777!important}
+#route option.soldOutOption{color:#999;background:#f0f0f0}
