@@ -69,7 +69,7 @@
    business:[],extensions:['A：0人','B：0人','C：0人'],
    notes:['5层、6层贵宾阳台套房为2间阳台可合并1套房，余舱原表记为“—”，不计入总舱位95间。']
   },
-  e0220:{total:1,totalSlots:10,sold:9,intent:0,actualGuests:17,
+  e0227:{total:1,totalSlots:10,sold:9,intent:0,actualGuests:17,
    cabins:[
     ['一层阳台房（21—25㎡）',1,'site1',6,5,0,'',10],
     ['二层阳台房（23㎡）',0,'site2',2,2,0,'',3],
