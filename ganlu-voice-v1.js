@@ -325,7 +325,7 @@
    shouldAutoSend=true;stopRequested=true;
    if(recognition&&!recognitionEnded){
      try{recognition.stop();}catch(e){finalizeVoice();}
-   }else finalizeVoice();
+   }else if(recognition&&recognitionEnded)finalizeVoice();
  }
  function finalizeVoice(){
    const text=(liveTranscript||$('voiceText')?.value||'').trim();
@@ -342,7 +342,6 @@
      scheduleOverlayHide(3600);
    }
  }
- function recognitionHints(){
  function recognitionHints(){
    const hints=new Map();
    const add=(phrase,boost=3)=>{
@@ -415,6 +414,7 @@
  function startVoice(){
    const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!Engine){
+     recognition=null;liveTranscript='';recognitionEnded=true;shouldAutoSend=false;
      status('当前浏览器不支持语音识别，请使用支持语音识别的浏览器。');
      showOverlay('暂不支持语音识别','当前浏览器不支持语音识别，请使用最新版 Chrome 或 Edge。');
      scheduleOverlayHide(5000);
