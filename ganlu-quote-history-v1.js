@@ -4,9 +4,10 @@
  const STORE='ganlu-quote-history-v1';
  const MAX_RECORDS=100;
  const money=(value,currency)=>{
-  if(!Number.isFinite(Number(value)))return '待确认';
+  if(value===null||value===undefined||value==='')return '待确认';
+  const amount=Number(value);if(!Number.isFinite(amount))return '待确认';
   const symbol=currency==='USD'?'US$':currency==='EUR'?'€':'¥';
-  return symbol+Number(value).toLocaleString('zh-CN',{maximumFractionDigits:2});
+  return (amount<0?'-':'')+symbol+Math.abs(amount).toLocaleString('zh-CN',{maximumFractionDigits:2});
  };
  const timeLabel=value=>{
   if(!value)return '未登记';
@@ -42,7 +43,7 @@
   list.innerHTML=records.slice(0,30).map(record=>{
    const people=(Number(record.adults)||0)+'成人 · '+(Number(record.children)||0)+'儿童';
    const date=record.routeDate?esc(record.routeDate)+' · ':'';
-   const diff=Number.isFinite(Number(record.delta))?money(record.delta,record.currency):'—';
+   const diff=record.delta!==null&&record.delta!==undefined&&Number.isFinite(Number(record.delta))?money(record.delta,record.currency):'—';
    const versions='政策 '+esc(record.policyVersion||'未登记')+' · 价格 '+esc(record.priceVersion||'未登记')+' · 库存 '+esc(record.inventoryVersion||'未登记');
    return '<article class="quoteHistoryCard" data-record-id="'+esc(record.id)+'">'+
     '<div class="quoteHistoryCardHead"><div class="quoteHistoryRoute"><strong>'+date+esc(record.routeName||'未命名航次')+'</strong><small>保存于 '+esc(timeLabel(record.savedAt))+'</small></div><div class="quoteHistoryPrice"><small>当时报价</small><strong>'+esc(money(record.offer,record.currency))+'</strong></div></div>'+
