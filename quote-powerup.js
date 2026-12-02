@@ -1,12 +1,11 @@
 (function(){
  'use strict';
  const $=id=>document.getElementById(id),reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const COIN_STORE='quote-powerup-device-coins-v2';
- let coins=0,audio=null,soundOn=false,lastSignature='',rewardTimer;
+ const COIN_STORE='quote-powerup-device-coins-v3';
+ let coins=0,audio=null,soundOn=false;
  function readWallet(){try{const w=JSON.parse(localStorage.getItem(COIN_STORE)||'null');return w&&Number.isSafeInteger(w.coins)&&w.coins>=0?w:null;}catch{return null;}}
  const wallet=readWallet();
- if(wallet){coins=wallet.coins;lastSignature=wallet.signature||'';}
- else try{coins=Math.max(0,Math.floor(Number(sessionStorage.getItem('quote-powerup-coins-v1'))||0));localStorage.setItem(COIN_STORE,JSON.stringify({coins,signature:''}));sessionStorage.removeItem('quote-powerup-coins-v1');}catch{}
+ if(wallet)coins=wallet.coins;
  function renderCoins(){const el=$('powerupCoinCount');if(el)el.textContent=String(coins).padStart(3,'0')}
  function coinBurst(target,label){
   if(!target||reduced)return;
@@ -29,24 +28,26 @@
    });
   }catch(e){}
  }
- async function reward(signature){
-  if(!signature)return;
+ async function rewardCopiedQuote(targetButton){
+  const signature=quoteSignature();
+  if(!signature)return false;
   const award=()=>{
    const current=readWallet();if(current){coins=current.coins;renderCoins();}
-   if(signature===(current?.signature||lastSignature))return;
-   lastSignature=signature;coins++;renderCoins();
-   try{localStorage.setItem(COIN_STORE,JSON.stringify({coins,signature}));}catch{}
-   const target=$('palaceStatus')||$('resultPanel');coinBurst(target,'+1 COIN');
+   coins++;renderCoins();
+   try{localStorage.setItem(COIN_STORE,JSON.stringify({coins,updatedAt:Date.now()}));}catch{}
+   const target=targetButton||$('palaceStatus')||$('resultPanel');
+   coinBurst(target,'+1 COIN');
    target?.classList.add('powerupFlash');setTimeout(()=>target?.classList.remove('powerupFlash'),520);beep();
+   return true;
   };
-  if(navigator.locks)await navigator.locks.request(COIN_STORE,award);else award();
+  if(navigator.locks)return await navigator.locks.request(COIN_STORE,award);
+  return award();
  }
  function quoteSignature(){
   try{const q=window.ChuankeApp?.getResult?.();if(!q||q.status!=='ready'||!Number.isFinite(q.offer)||q.offer<=0)return '';
    return JSON.stringify([q.route?.id,q.cabin?.id,q.adults,q.children,q.customer,q.stay,q.offer,q.policyName,q.standard,q.shipOnly,q.upgradeTarget,q.southAmericaBreakdown?.plan,q.steps]);
   }catch(e){return '';}
  }
- function queueSuccess(){clearTimeout(rewardTimer);rewardTimer=setTimeout(()=>{const signature=quoteSignature();if(signature&&signature!==lastSignature)reward(signature);},450);}
  function initTheme(){
   const toggle=$('themeToggle'),label=$('themeLabel'),icon=$('themeIcon');
   if(!toggle)return;
@@ -65,14 +66,11 @@
  function init(){
   initTheme();
   renderCoins();
-  // Only deliberate quote edits can earn coins; initial/background rendering never does.
-  lastSignature=quoteSignature()||lastSignature;
-  const form=document.querySelector('.leftPanel .form');
-  form?.addEventListener('input',queueSuccess);form?.addEventListener('change',queueSuccess);
-  form?.addEventListener('click',e=>{if(e.target.closest('#destinationTabs button,#destinationYears button,button[data-people],#minus,#plus,#childMinus,#childPlus,#customerType button,#stayType button'))queueSuccess();});
-  window.addEventListener('ganlu:voice-quote-success',e=>{const q=e.detail;if(q?.ok&&Number.isFinite(q.offer)&&q.offer>0)reward(JSON.stringify(['voice',q.routeId,q.cabin,q.adults,q.children,q.customer,q.stay,q.offer,q.policy]));});
-  window.addEventListener('storage',e=>{if(e.key===COIN_STORE||e.key===null){const w=readWallet();coins=w?.coins||0;lastSignature=w?.signature||'';renderCoins();}});
-  const coinHud=$('powerupCoinCount')?.closest('.coinHud');if(coinHud)coinHud.title='报价成功 +1 · 当前设备浏览器累计 · 重复同一报价不叠加';
+  // 只在报价状态有效且客户报价确实复制成功后发放金币。
+  try{localStorage.removeItem('quote-powerup-device-coins-v2');sessionStorage.removeItem('quote-powerup-coins-v1');}catch{}
+  if(!readWallet())try{localStorage.setItem(COIN_STORE,JSON.stringify({coins:0}));}catch{}
+  window.addEventListener('storage',e=>{if(e.key===COIN_STORE||e.key===null){const w=readWallet();coins=w?.coins||0;renderCoins();}});
+  const coinHud=$('powerupCoinCount')?.closest('.coinHud');if(coinHud)coinHud.title='每次有效报价复制成功 +1 金币 · 当前设备浏览器累计';
   const sound=$('powerupSoundToggle');
   if(sound)sound.addEventListener('click',()=>{
    soundOn=!soundOn;sound.setAttribute('aria-pressed',String(soundOn));sound.textContent=soundOn?'🔊 音效开启':'🔇 音效关闭';
@@ -91,11 +89,10 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip&&!tip.hidden){tip.hidden=true;tipButton.setAttribute('aria-expanded','false');tipButton.focus()}});
   document.addEventListener('click',e=>{
    const button=e.target.closest('button');if(!button||button.disabled)return;
-   if(['copyCustomer','openQuoteEdict','drawSign','voiceOpen','jumpPrice'].includes(button.id)){
+   if(['copyCustomer','openQuoteEdict','drawSign','jumpPrice','futureTripsTab'].includes(button.id)){
     button.classList.remove('powerupJump');void button.offsetWidth;button.classList.add('powerupJump');
     setTimeout(()=>button.classList.remove('powerupJump'),420);
    }
-   if(button.id==='copyCustomer'&&window.ChuankeApp?.getResult?.()?.status==='ready')coinBurst(button,'SHARE!');
   });
   const route=$('route'),cabin=$('cabin');
   [route,cabin].forEach(el=>el?.addEventListener('change',()=>{
@@ -106,5 +103,5 @@
   $('drawSign')?.addEventListener('click',()=>coinBurst($('drawSign'),'POWER UP!'));
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
- window.QuotePowerup={getCoins:()=>coins,renderCoins,beep};
+ window.QuotePowerup={getCoins:()=>coins,renderCoins,beep,rewardCopiedQuote};
 })();
