@@ -18,13 +18,13 @@
  if(!desktop.matches)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const spriteW=64,spriteH=78,W=1000,H=260,floor=220;
+ const spriteW=52,spriteH=70,W=1000,H=260,floor=220;
  const blocks=[{x:230,y:124,w:36,h:34,hit:false,bump:0},{x:470,y:124,w:36,h:34,hit:false,bump:0},{x:710,y:124,w:36,h:34,hit:false,bump:0}];
  let player=null,mushrooms=[],collected=0,gameOpen=false,playing=false,paused=false,won=false,raf=0,last=0,keys=new Set(),finale=null,finaleTimers=[];
  function sizeFor(scale){return {w:spriteW*scale,h:spriteH*scale};}
  function resetGame(){
-   const scale=.58,size=sizeFor(scale);
-   player={x:36,y:floor-size.h,w:size.w,h:size.h,scale,vy:0,ground:true,facing:1};
+   const scale=.68,size=sizeFor(scale);
+   player={x:36,y:floor-size.h,w:size.w,h:size.h,scale,scaleTarget:scale,vy:0,ground:true,facing:1};
    mushrooms=[];collected=0;paused=false;won=false;keys.clear();
    blocks.forEach(b=>{b.hit=false;b.bump=0;});
    scoreText('蘑菇 0 / 3');pauseButton.textContent='暂停游戏';
@@ -32,73 +32,75 @@
  }
  const score=$('arcadeScore'),pauseButton=$('arcadePause'),resetButton=$('arcadeReset');
  function scoreText(s){if(score)score.textContent=s;}
- function drawMario(x,y,scale,facing=1,crouch=false){
-   const moving=keys.has('left')||keys.has('right');
-   const phase=moving?Math.sin(performance.now()/78)*.22:0;
+ function drawMario(p){
+   const t=performance.now()/1000;
+   const running=(keys.has('left')||keys.has('right'))&&p.ground;
+   const jumping=!p.ground&&p.vy<0;
+   const falling=!p.ground&&p.vy>=0;
+   const cycle=running?Math.sin(t*14):0;
+   const bob=running?Math.abs(Math.sin(t*14))*2.1:(jumping?-1.8:falling?1.2:Math.sin(t*3)*.55);
+   const crouch=keys.has('down')&&p.ground;
    ctx.save();
-   ctx.translate(Math.round(x),Math.round(y));
-   if(facing<0){ctx.translate(spriteW*scale,0);ctx.scale(-1,1);}
-   ctx.scale(scale,scale);
-   if(crouch){ctx.translate(0,13);ctx.scale(1,.84);}
+   ctx.translate(Math.round(p.x),Math.round(p.y+bob));
+   if(p.facing<0){ctx.translate(spriteW*p.scale,0);ctx.scale(-1,1);}
+   ctx.scale(p.scale,p.scale);
+   if(crouch){ctx.translate(0,9);ctx.scale(1,.86);}
    ctx.lineJoin='round';ctx.lineCap='round';
 
-   // Shoes and legs: a small, smooth cartoon character rather than pixel tiles.
-   ctx.save();ctx.translate(25,58);ctx.rotate(phase);
-   ctx.fillStyle='#2457a7';ctx.beginPath();ctx.roundRect(-7,-4,15,15,5);ctx.fill();
-   ctx.fillStyle='#663a2b';ctx.beginPath();ctx.ellipse(-1,12,12,6,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#f4c48d';ctx.beginPath();ctx.ellipse(1,10,8,2,0,0,Math.PI*2);ctx.fill();
-   ctx.restore();
-   ctx.save();ctx.translate(42,58);ctx.rotate(-phase);
-   ctx.fillStyle='#2457a7';ctx.beginPath();ctx.roundRect(-7,-4,15,15,5);ctx.fill();
-   ctx.fillStyle='#663a2b';ctx.beginPath();ctx.ellipse(1,12,12,6,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#f4c48d';ctx.beginPath();ctx.ellipse(3,10,8,2,0,0,Math.PI*2);ctx.fill();
-   ctx.restore();
+   // Classic Mario boots and articulated legs.
+   const leftLeg=running?cycle*.66:(jumping?-.48:falling?.3:0);
+   const rightLeg=running?-cycle*.66:(jumping?.48:falling?-.25:0);
+   function leg(x,angle){
+     ctx.save();ctx.translate(x,49);ctx.rotate(angle);
+     ctx.fillStyle='#2459a9';ctx.beginPath();ctx.roundRect(-5,-3,11,13,3);ctx.fill();
+     ctx.fillStyle='#633a2c';ctx.beginPath();ctx.ellipse(0,10,9,5,0,0,Math.PI*2);ctx.fill();
+     ctx.fillStyle='#8b5740';ctx.beginPath();ctx.ellipse(1,8,6,2,0,0,Math.PI*2);ctx.fill();
+     ctx.restore();
+   }
+   leg(21,leftLeg);leg(34,rightLeg);
 
-   // Red shirt and blue overalls.
-   ctx.fillStyle='#e33b32';ctx.beginPath();ctx.moveTo(18,32);ctx.quadraticCurveTo(31,25,46,33);ctx.lineTo(53,52);ctx.quadraticCurveTo(48,59,43,55);ctx.lineTo(40,46);ctx.lineTo(40,66);ctx.quadraticCurveTo(32,72,22,66);ctx.lineTo(23,46);ctx.lineTo(17,55);ctx.quadraticCurveTo(10,58,8,52);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#245db5';ctx.beginPath();ctx.moveTo(19,43);ctx.quadraticCurveTo(31,38,45,43);ctx.lineTo(47,65);ctx.quadraticCurveTo(33,73,19,65);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#3779d1';ctx.beginPath();ctx.roundRect(20,36,8,20,4);ctx.roundRect(37,36,8,20,4);ctx.fill();
-   ctx.fillStyle='#f6d36c';ctx.beginPath();ctx.arc(24,48,2.5,0,Math.PI*2);ctx.arc(41,48,2.5,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='#183e7c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(21,60);ctx.lineTo(45,60);ctx.stroke();
+   // Red shirt and blue dungarees.
+   ctx.fillStyle='#e43c32';ctx.beginPath();ctx.moveTo(15,30);ctx.quadraticCurveTo(25,25,38,30);ctx.lineTo(45,49);ctx.quadraticCurveTo(41,54,36,51);ctx.lineTo(34,43);ctx.lineTo(34,57);ctx.quadraticCurveTo(26,62,18,57);ctx.lineTo(18,43);ctx.lineTo(13,51);ctx.quadraticCurveTo(8,53,7,48);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#2360b9';ctx.beginPath();ctx.moveTo(16,39);ctx.quadraticCurveTo(26,35,37,39);ctx.lineTo(40,56);ctx.quadraticCurveTo(27,63,14,56);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#4387dc';ctx.beginPath();ctx.roundRect(17,34,7,17,3);ctx.roundRect(32,34,7,17,3);ctx.fill();
+   ctx.fillStyle='#ffd66d';ctx.beginPath();ctx.arc(20.5,46,2,0,Math.PI*2);ctx.arc(35.5,46,2,0,Math.PI*2);ctx.fill();
 
-   // Arms and white cartoon gloves.
-   ctx.save();ctx.translate(15,40);ctx.rotate(-phase*.55-.12);
-   ctx.fillStyle='#e33b32';ctx.beginPath();ctx.roundRect(-7,-5,12,19,5);ctx.fill();
-   ctx.fillStyle='#f4c48d';ctx.beginPath();ctx.roundRect(-5,10,9,11,4);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-1,23,7,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='#d8dce4';ctx.lineWidth=1;ctx.stroke();
-   ctx.restore();
-   ctx.save();ctx.translate(48,40);ctx.rotate(phase*.55+.12);
-   ctx.fillStyle='#e33b32';ctx.beginPath();ctx.roundRect(-1,-5,12,19,5);ctx.fill();
-   ctx.fillStyle='#f4c48d';ctx.beginPath();ctx.roundRect(2,10,9,11,4);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(7,23,7,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='#d8dce4';ctx.lineWidth=1;ctx.stroke();
-   ctx.restore();
+   // Arms swing opposite to the legs while running; both lift on a jump.
+   const leftArm=running?-cycle*.7:(jumping?-.92:falling?.28:Math.sin(t*2)*.035);
+   const rightArm=running?cycle*.7:(jumping?.92:falling?-.28:-Math.sin(t*2)*.035);
+   function arm(x,angle,side){
+     ctx.save();ctx.translate(x,35);ctx.rotate(angle);
+     ctx.fillStyle='#e43c32';ctx.beginPath();ctx.roundRect(side<0?-9:-1,-2,10,16,4);ctx.fill();
+     ctx.fillStyle='#f4c28b';ctx.beginPath();ctx.roundRect(side<0?-8:0,10,9,8,3);ctx.fill();
+     ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(side<0?-4:5,21,6,6,0,0,Math.PI*2);ctx.fill();
+     ctx.strokeStyle='#d8dce4';ctx.lineWidth=.8;ctx.stroke();
+     ctx.restore();
+   }
+   arm(14,leftArm,-1);arm(39,rightArm,1);
 
-   // Head, hair, face and expressive features.
-   ctx.fillStyle='#633b2e';ctx.beginPath();ctx.arc(32,23,18,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#f5c895';ctx.beginPath();ctx.ellipse(33,24,15,17,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#633b2e';ctx.beginPath();ctx.arc(18,24,6,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(27,21,3.2,5,0,0,Math.PI*2);ctx.ellipse(38,21,3.2,5,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#24252a';ctx.beginPath();ctx.arc(28,22,1.8,0,Math.PI*2);ctx.arc(39,22,1.8,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#e9a96e';ctx.beginPath();ctx.ellipse(43,29,5,4,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#f1ad83';ctx.beginPath();ctx.arc(44,30,5,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#513127';ctx.beginPath();ctx.moveTo(21,29);ctx.quadraticCurveTo(24,26,29,29);ctx.quadraticCurveTo(33,26,37,29);ctx.quadraticCurveTo(41,27,44,30);ctx.quadraticCurveTo(41,38,33,36);ctx.quadraticCurveTo(24,38,21,29);ctx.fill();
-   ctx.strokeStyle='#9d4d3d';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(35,35,4,0.15,1.8);ctx.stroke();
+   // Face, ears, nose and signature thick moustache.
+   ctx.fillStyle='#663d2f';ctx.beginPath();ctx.arc(26,22,17,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f5c995';ctx.beginPath();ctx.ellipse(27,24,14,16,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#d99a68';ctx.beginPath();ctx.ellipse(13,25,4,6,0,0,Math.PI*2);ctx.ellipse(40,25,4,6,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(22,21,2.8,4.4,0,0,Math.PI*2);ctx.ellipse(32,21,2.8,4.4,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#263344';ctx.beginPath();ctx.arc(23,22,1.55,0,Math.PI*2);ctx.arc(33,22,1.55,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f0b07e';ctx.beginPath();ctx.ellipse(38,29,5,4,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#563329';ctx.beginPath();ctx.moveTo(18,29);ctx.quadraticCurveTo(22,25,27,29);ctx.quadraticCurveTo(31,25,35,29);ctx.quadraticCurveTo(40,27,42,31);ctx.quadraticCurveTo(38,39,30,36);ctx.quadraticCurveTo(21,39,18,29);ctx.fill();
 
-   // Red cap with a small white emblem.
-   ctx.fillStyle='#a92728';ctx.beginPath();ctx.moveTo(14,13);ctx.quadraticCurveTo(14,-2,31,-3);ctx.quadraticCurveTo(48,-3,51,12);ctx.lineTo(48,16);ctx.lineTo(18,17);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#e8443b';ctx.beginPath();ctx.ellipse(33,12,21,5,0,Math.PI,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(33,8,5.2,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#d73832';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',33,8.5);
+   // Iconic red cap with the M badge.
+   ctx.fillStyle='#a82c2b';ctx.beginPath();ctx.moveTo(10,15);ctx.quadraticCurveTo(10,-2,26,-3);ctx.quadraticCurveTo(43,-3,45,14);ctx.lineTo(41,18);ctx.lineTo(14,18);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#ed493e';ctx.beginPath();ctx.ellipse(27,14,19,5,0,Math.PI,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff5e8';ctx.beginPath();ctx.arc(27,9,5.2,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#d73531';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',27,9.5);
    ctx.restore();
  }
  function drawMushroom(x,y){
-   ctx.save();ctx.translate(Math.round(x),Math.round(y));
-   ctx.fillStyle='#fff0d2';ctx.fillRect(7,12,14,12);
-   ctx.fillStyle='#e84539';ctx.fillRect(0,7,28,10);ctx.fillRect(5,1,18,8);
-   ctx.fillStyle='#fff';ctx.fillRect(6,4,5,5);ctx.fillRect(19,9,5,5);
-   ctx.fillStyle='#4a382e';ctx.fillRect(10,18,2,4);ctx.fillRect(17,18,2,4);
+   ctx.save();ctx.translate(x,y);
+   ctx.fillStyle='#f7e5c8';ctx.beginPath();ctx.roundRect(8,12,13,13,4);ctx.fill();
+   ctx.fillStyle='#d9b996';ctx.beginPath();ctx.roundRect(11,19,7,5,2);ctx.fill();
+   ctx.fillStyle='#d93d35';ctx.beginPath();ctx.moveTo(1,13);ctx.bezierCurveTo(-1,3,6,-1,14,-1);ctx.bezierCurveTo(23,-1,30,4,28,13);ctx.quadraticCurveTo(14,18,1,13);ctx.fill();
+   ctx.fillStyle='#fff8ec';ctx.beginPath();ctx.ellipse(8,7,3.4,4.2,-.25,0,Math.PI*2);ctx.ellipse(21,9,3,3.6,.25,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#5c3c31';ctx.beginPath();ctx.ellipse(11,21,1.2,2,0,0,Math.PI*2);ctx.ellipse(19,21,1.2,2,0,0,Math.PI*2);ctx.fill();
    ctx.restore();
  }
  function drawBlock(b){
@@ -121,7 +123,7 @@
    ctx.fillStyle='#8e5b38';for(let x=0;x<W;x+=32)ctx.fillRect(x,floor+20,27,2);
    blocks.forEach(drawBlock);
    mushrooms.forEach(m=>{if(!m.taken)drawMushroom(m.x,m.y);});
-   if(player)drawMario(player.x,player.y,player.scale,player.facing,keys.has('down'),false);
+   if(player)drawMario(player);
    if(paused&&gameOpen){
      ctx.fillStyle='rgba(18,34,52,.72)';ctx.fillRect(0,0,W,H);
      ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 25px sans-serif';ctx.fillText('已暂停 · 点击继续游戏',W/2,132);ctx.textAlign='left';
@@ -134,9 +136,7 @@
    if(m.taken||won)return;
    m.taken=true;collected++;
    const feet=player.y+player.h;
-   player.scale=.58+collected*.13;
-   const size=sizeFor(player.scale);player.w=size.w;player.h=size.h;
-   player.y=Math.min(floor-player.h,feet-player.h);
+   player.scaleTarget=.68+collected*.12;
    scoreText('蘑菇 '+collected+' / 3');
    if(collected>=3){
      won=true;playing=false;paused=false;keys.clear();
@@ -148,6 +148,10 @@
    if(!playing||paused||won)return;
    const dir=(keys.has('right')?1:0)-(keys.has('left')?1:0);
    if(dir){player.x=Math.max(0,Math.min(W-player.w,player.x+dir*300*dt));player.facing=dir;}
+   const feetBeforeGrowth=player.y+player.h;
+   player.scale+=(player.scaleTarget-player.scale)*Math.min(1,dt*9);
+   const grownSize=sizeFor(player.scale);player.w=grownSize.w;player.h=grownSize.h;
+   player.y=Math.min(floor-player.h,feetBeforeGrowth-player.h);
    const oldTop=player.y;
    player.vy+=1120*dt;
    player.y+=player.vy*dt;
@@ -302,18 +306,18 @@
     </div>`;
    document.body.appendChild(finale);
 
-   finaleLater(()=>finale?.classList.add('is-looking'),450);
-   finaleLater(()=>finale?.classList.add('is-speaking'),1120);
-   finaleLater(()=>finale?.classList.add('is-walking'),2900);
-   finaleLater(()=>finale?.classList.add('is-tapping'),4150);
+   finaleLater(()=>finale?.classList.add('is-looking'),520);
+   finaleLater(()=>finale?.classList.add('is-speaking'),1600);
+   finaleLater(()=>finale?.classList.add('is-walking'),3950);
+   finaleLater(()=>finale?.classList.add('is-tapping'),5550);
    finaleLater(()=>{
      if(!finale)return;
      finale.classList.add('is-closing');
      finaleLater(()=>{
        clearFinale();
        if(gameOpen)startGame();
-     },520);
-   },4750);
+     },560);
+   },6450);
  }
  function actionFor(key){
    const k=String(key).toLowerCase();
