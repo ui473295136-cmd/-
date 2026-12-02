@@ -135,13 +135,25 @@
  function collect(m){
    if(m.taken||won)return;
    m.taken=true;collected++;
-   const feet=player.y+player.h;
-   player.scaleTarget=.68+collected*.12;
+   player.scaleTarget=.68+collected*.14;
    scoreText('蘑菇 '+collected+' / 3');
    if(collected>=3){
      won=true;playing=false;paused=false;keys.clear();
      if(raf)cancelAnimationFrame(raf);raf=0;
-     scoreText('通关成功！');pauseButton.textContent='再玩一次';draw();showFinale();
+     scoreText('通关成功！');pauseButton.textContent='再玩一次';
+     // Let the final power-up visibly grow Mario before the full-screen victory scene.
+     const fromScale=player.scale,finalScale=Math.max(player.scaleTarget,1.28);
+     const feet=player.y+player.h,started=performance.now(),duration=560;
+     function finalGrow(now){
+       const progress=Math.min(1,(now-started)/duration);
+       const eased=1-Math.pow(1-progress,3);
+       player.scale=fromScale+(finalScale-fromScale)*eased;
+       const size=sizeFor(player.scale);player.w=size.w;player.h=size.h;player.y=feet-player.h;
+       draw();
+       if(progress<1)requestAnimationFrame(finalGrow);
+       else showFinale();
+     }
+     requestAnimationFrame(finalGrow);
    }
  }
  function update(dt){
