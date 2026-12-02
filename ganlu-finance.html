@@ -180,48 +180,7 @@
 .quoteMathFold>summary,.quoteIssuesFold>summary{cursor:pointer;font-weight:680;font-size:12px;color:#79634f;padding:10px 0}
 .quoteMathFold[open]>summary,.quoteIssuesFold[open]>summary{border-bottom:1px solid #eee2d0;margin-bottom:10px}
 .quoteIssuesFold>.issues{margin:8px 0 12px}
-/* Siri-like quote assistant · compact mobile-first */
-.voiceFloating{position:fixed;z-index:92;right:16px;bottom:max(22px,env(safe-area-inset-bottom));left:auto;top:auto;display:grid;place-items:center;width:58px;height:58px;min-width:58px;min-height:58px;padding:0;border:1px solid rgba(255,255,255,.48);border-radius:50%;background:rgba(53,58,65,.64);-webkit-backdrop-filter:blur(15px) saturate(1.2);backdrop-filter:blur(15px) saturate(1.2);box-shadow:0 6px 22px rgba(36,38,43,.17),inset 0 0 0 1px rgba(255,255,255,.12);color:#fff;opacity:.72;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .22s ease,background .22s ease,box-shadow .22s ease,transform .15s ease}
-.voiceFloating:hover,.voiceFloating:focus-visible,.voiceFloating.voiceActive{opacity:.96;background:rgba(60,66,75,.81);box-shadow:0 8px 26px rgba(36,38,43,.25),inset 0 0 0 1px rgba(255,255,255,.17)}
-.voiceFloating.dragging{opacity:.94;cursor:grabbing;transition:none;box-shadow:0 12px 32px rgba(36,38,43,.30);transform:scale(1.045)}
-.voiceFloatingInner{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 3px rgba(255,255,255,.20)}
-.voiceFloatingMic{color:#fff;opacity:.97;pointer-events:none}
-.voiceFloating:focus-visible,.voicePanel button:focus-visible,.voicePanel input:focus-visible{outline:3px solid #c19e6d;outline-offset:2px}
-.voicePanel[hidden]{display:none!important}
-.voicePanel{position:fixed;z-index:91;bottom:max(70px,calc(env(safe-area-inset-bottom) + 58px));right:18px;width:min(410px,calc(100vw - 28px));height:min(560px,calc(100dvh - 95px));min-height:310px;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#fffcf7;border:1px solid #d9c4a6;box-shadow:0 25px 75px rgba(46,34,22,.27);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.voiceHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:linear-gradient(120deg,#68503e,#8e7152);color:#fff}
-.voiceHead strong{display:block;font-size:15px;line-height:1.3}
-.voiceHead small{display:block;color:#efe3d0;font-size:10px;margin-top:3px}
-.voiceHead button{font-size:27px;line-height:1;color:#fff;background:none;border:0;cursor:pointer;width:34px;height:34px}
-.voiceMessages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:11px;padding:13px 13px 20px;background:radial-gradient(circle at top,#fffaf0,#f8f2e9);overscroll-behavior:contain}
-.voiceBubble{max-width:96%;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e8ddcc;color:#514437;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
-.voiceBubble.fromUser{align-self:flex-end;max-width:88%;background:#eee1ce;border-color:#dec7a5}
-.voiceBubble.fromBot{align-self:flex-start}
-.voiceBubbleText{white-space:pre-wrap;user-select:text}
-.voiceBubbleActions,.voiceBubbleChoices{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.voiceBubbleActions button,.voiceBubbleChoices button{border:1px solid #d9c4a4;border-radius:8px;background:#fffaf2;color:#71543a;font-size:11px;padding:6px 8px;cursor:pointer}
-.voiceBottom{padding:10px 12px 12px;background:#fff;border-top:1px solid #e5d6bf}
-.voiceInputRow{display:flex;align-items:center;gap:6px}
-.voiceInputRow input{min-width:0;flex:1;height:40px;border:1px solid #decdb4;border-radius:9px;font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:0 9px;color:#493a2c;background:#fffdf9}
-.voiceInputRow button{height:40px;border-radius:9px;border:1px solid #d9c5a7;background:#f7f0e4;font-size:12px;color:#57422f;padding:0 10px;cursor:pointer;white-space:nowrap}
-.voiceInputRow #voiceMic{width:41px;padding:0;font-size:19px}
-.voiceInputRow #voiceMic.recording{border-color:#c56e60;background:#fce9e6;box-shadow:0 0 0 4px rgba(197,110,96,.12);animation:voicePulse 1.2s ease-in-out infinite}
-.voiceInputRow #voiceSend{background:#826449;color:#fff;border-color:#826449;font-weight:700}
-.voiceAlternatives[hidden]{display:none!important}
-.voiceAlternatives{display:flex;flex-direction:column;gap:5px;max-height:116px;overflow:auto;margin-top:8px;padding:7px 8px;border:1px solid #eadcc8;border-radius:9px;background:#fffaf2}
-.voiceAltLabel{font-size:10px;color:#927b60;font-weight:650}
-.voiceAltChoice{max-width:100%;overflow-wrap:anywhere;text-align:left;border:1px solid #e6d7c1;border-radius:7px;padding:6px 8px;background:#fff;color:#69533e;font-size:11px;line-height:1.45;cursor:pointer}
-.voiceAltChoice.selected{border-color:#947451;background:#f0e5d4;color:#4c3928}
-.voiceInputRow #voiceSend{padding:0 11px;font-size:11px}
-.voiceActions{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#77614e;margin-top:9px}
-.voiceActions label{display:flex;align-items:center;gap:4px}
-.voiceActions input{accent-color:#8c7459}
-.voiceActions button{font:inherit;background:transparent;border:0;color:#805d3d;text-decoration:underline;cursor:pointer;padding:0}
-.voiceStatus{font-size:10px;color:#91806c;line-height:1.45;margin-top:5px;min-height:15px}
-@keyframes voicePulse{50%{box-shadow:0 0 0 7px rgba(197,110,96,.03)}}
-@media(max-width:520px){.voiceFloating{right:12px;bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;min-width:54px;min-height:54px}.voicePanel{right:8px;width:calc(100vw - 16px);bottom:max(62px,calc(env(safe-area-inset-bottom) + 55px));height:min(570px,calc(100dvh - 87px));border-radius:14px}}
-@media(prefers-reduced-motion:reduce){.voiceInputRow #voiceMic.recording{animation:none}}
-.palaceStatus.departed{background:linear-gradient(110deg,#f1f1f1,#fafafa);border-color:#d9d9d9;color:#777}.palaceStatus.departed strong,.palaceStatus.departed small{color:#777}.palaceStatus.departed .icon{background:#e5e5e5;color:#777;box-shadow:none}.quote .pill.departed{background:#ededed;border-color:#d5d5d5;color:#777}#route option.departedOption{color:#999;background:#f0f0f0}</style><link rel="stylesheet" href="./ganlu-social-v1.css?v=20261022-compact3"><link rel="stylesheet" href="./ganlu-edicts-v8.css?v=20261021-v8c"><link rel="stylesheet" href="./ganlu-polar-quest-v1.css?v=20261022-completions1"><link rel="stylesheet" href="./ganlu-mini-banner-v1.css?v=20261022-desktop-position2"><link rel="stylesheet" href="./quote-powerup.css?v=20261202-hold-quest-v3"><link rel="stylesheet" href="./quote-arcade.css?v=20261202-mario-tab-v6"></head><body>
+.palaceStatus.departed{background:linear-gradient(110deg,#f1f1f1,#fafafa);border-color:#d9d9d9;color:#777}.palaceStatus.departed strong,.palaceStatus.departed small{color:#777}.palaceStatus.departed .icon{background:#e5e5e5;color:#777;box-shadow:none}.quote .pill.departed{background:#ededed;border-color:#d5d5d5;color:#777}#route option.departedOption{color:#999;background:#f0f0f0}</style><link rel="stylesheet" href="./ganlu-social-v1.css?v=20261022-compact3"><link rel="stylesheet" href="./ganlu-edicts-v8.css?v=20261021-v8c"><link rel="stylesheet" href="./ganlu-polar-quest-v1.css?v=20261022-completions1"><link rel="stylesheet" href="./ganlu-mini-banner-v1.css?v=20261022-desktop-position2"><link rel="stylesheet" href="./quote-powerup.css?v=20261202-quote-clean-v4"><link rel="stylesheet" href="./quote-arcade.css?v=20261202-mario-tab-v6"></head><body>
 <header class="mast">
 <div class="wrap themeBar"><a class="workspaceBrand" href="#quoteWorkspace"><span aria-hidden="true">▣</span> 船客旅行 · 报价工作台</a><button id="themeToggle" class="themeToggle" type="button" aria-label="切换到夜间模式" aria-pressed="false"><span id="themeIcon" aria-hidden="true">☀</span><span id="themeLabel">白天模式</span><span class="themeTrack" aria-hidden="true"><i></i></span></button></div>
 <svg class="powerupSkyArt" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -3462,17 +3421,5 @@
 
 <script defer src="./ganlu-south-america-v1.js?v=20261202-simple-quote-v4"></script><script defer src="./ganlu-inventory-v1.js?v=20261202-stock6-default-sync2"></script><script defer src="./ganlu-quote-history-v1.js?v=20261202-simple-quote-v4"></script>
 
-<button type="button" id="voiceOpen" class="voiceFloating" aria-controls="voicePanel" aria-expanded="false" aria-label="长按说话，轻点打开文字报价" title="长按说话 · 松开转文字 · 轻点打开"><span class="voiceFloatingInner" aria-hidden="true"><svg class="voiceFloatingMic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"></path></svg></span></button>
-<section id="voicePanel" class="voicePanel" role="dialog" aria-modal="false" aria-labelledby="voiceTitle" hidden>
- <div class="voiceHead"><div><strong id="voiceTitle">🍄 报价全能王 · 智能问价助手</strong><small>长按说话 · 关键词找航次 · 核算真实价格</small></div><button type="button" id="voiceClose" aria-label="关闭报价助手">×</button></div>
- <div id="voiceMessages" class="voiceMessages" role="log" aria-live="polite" aria-relevant="additions"><div class="voiceBubble fromBot"><div class="voiceBubbleText">长按麦克风说话，松开转成文字；也可以直接输入：
-“春节南极 2人 五层海景”
-“0118 1人 四层海景 加南美7国”
-匹配到多个航次时，点选后继续报价。</div></div></div>
- <div class="voiceBottom"><div class="voiceInputRow"><input id="voiceText" type="text" autocomplete="off" enterkeyhint="send" placeholder="例如：春节南极 2人 五层海景 老客" aria-label="输入或校对航次报价问题"><button type="button" id="voiceMic" aria-label="开始语音输入" title="长按说话，松开转文字；也可点击录音">🎤</button><button type="button" id="voiceSend" aria-label="确认文字并发送报价">计算报价</button></div>
- <div id="voiceAlternatives" class="voiceAlternatives" hidden></div>
- <div class="voiceActions"><label><input id="voiceSpeak" type="checkbox"> 语音播报结果</label><button type="button" id="voiceCopy">复制上次客户报价</button></div>
- <div id="voiceStatus" class="voiceStatus">长按悬浮麦克风说话，松开转文字；核对后点“计算报价”</div></div>
-</section>
-<script defer src="./ganlu-voice-v1.js?v=20261202-mobile-hold-v5"></script><script defer src="./quote-powerup.js?v=20261202-hold-quest-v3"></script>
+<script defer src="./quote-powerup.js?v=20261202-hold-quest-v3"></script>
 <script defer src="./quote-arcade.js?v=20261202-mario-tab-v6"></script></body></html>
