@@ -24,8 +24,54 @@
  const caption=c=>window.ChuankePricing?.nameCabin?.(c)||c.name;
  const cash=n=>'¥'+Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2});
  const state={routeId:null,adults:null,children:0,soloAdults:0,cabinId:'',customer:'new',stay:'double',extensionId:''};
- let recognition=null,listening=false,lastReply=null, speak=false,starting=false,stopRequested=false,pendingText='';
+ let recognition=null,listening=false,lastReply=null,speak=false,starting=false,stopRequested=false,pendingText='';
+ let liveTranscript='',shouldAutoSend=false,recognitionEnded=false,overlayTimer=null;
  const status=s=>{const el=$('voiceStatus');if(el)el.textContent=s;};
+ function ensureOverlay(){
+   let overlay=$('voiceOverlay');
+   if(overlay)return overlay;
+   overlay=document.createElement('div');
+   overlay.id='voiceOverlay';
+   overlay.className='voiceOverlay';
+   overlay.hidden=true;
+   overlay.innerHTML='<div class="voiceGlass" role="status" aria-live="polite"><div class="voiceOverlayTop"><span class="voiceListeningDot"></span><span id="voiceOverlayStatus">准备开始</span><button type="button" id="voiceOverlayClose" aria-label="关闭语音助手">×</button></div><div id="voiceOverlayTranscript" class="voiceOverlayTranscript">按住麦克风开始说话</div><div id="voiceOverlayActions" class="voiceOverlayActions"></div><div class="voiceOverlayHint">松开麦克风，自动转文字并发送</div></div>';
+   document.body.appendChild(overlay);
+   $('voiceOverlayClose').addEventListener('click',hideOverlay);
+   return overlay;
+ }
+ function hideOverlay(){
+   clearTimeout(overlayTimer);
+   const overlay=$('voiceOverlay');
+   if(overlay)overlay.hidden=true;
+   document.documentElement.classList.remove('voiceOverlayOpen');
+ }
+ function showOverlay(label,text,choices=[],copyValue=null){
+   clearTimeout(overlayTimer);
+   const overlay=ensureOverlay();
+   overlay.hidden=false;
+   document.documentElement.classList.add('voiceOverlayOpen');
+   $('voiceOverlayStatus').textContent=label||'语音助手';
+   $('voiceOverlayTranscript').textContent=text||'正在识别你的语音…';
+   const actions=$('voiceOverlayActions');
+   actions.replaceChildren();
+   if(copyValue){
+     const copy=document.createElement('button');
+     copy.type='button';copy.className='voiceOverlayCopy';copy.textContent='复制客户版报价';
+     copy.addEventListener('click',()=>copyText(copyValue));
+     actions.appendChild(copy);
+   }
+   (choices||[]).forEach(item=>{
+     const button=document.createElement('button');
+     button.type='button';button.className='voiceOverlayChoice';button.textContent=item.label;
+     button.addEventListener('click',()=>submit(item.query,item.selection||{}));
+     actions.appendChild(button);
+   });
+   return overlay;
+ }
+ function scheduleOverlayHide(delay){
+   clearTimeout(overlayTimer);
+   overlayTimer=setTimeout(()=>hideOverlay(),delay);
+ }
  function keywordMatches(t,pool){
    const groups=[['南极','南级','南及'],['北极','北级'],['南美','南美洲'],['七国','7国'],['加拉帕戈斯','加帕','加拉帕'],['南乔治亚','南乔'],['海神','seaventure'],['银海','silversea'],['庞洛','ponant'],['阿特拉斯','atlas','环球领航'],['冰岛'],['法罗'],['大溪地'],['春节'],['亚马逊'],['英国','大不列颠']];
    const compact=t.toLowerCase().replace(/\s/g,'');
@@ -188,13 +234,19 @@
  async function copyText(content){
    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(content);status('已复制客户报价');return;}}
    catch(e){}
-   const field=$('voiceText');field.value=content;field.focus();field.select();
-   try{document.execCommand('copy');status('已复制客户报价');}catch(e){status('可在输入框中手动复制报价。');}
+   const field=document.createElement('textarea');
+   field.value=content;field.setAttribute('readonly','');
+   field.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;';
+   document.body.appendChild(field);field.select();
+   try{document.execCommand('copy');status('已复制客户报价');}catch(e){status('复制失败，请使用浏览器复制功能。');}
+   field.remove();
  }
  function reply(content,quote=null,choices=[]){
    lastReply=quote;
    if(!quote)status('请根据上方提示补充或选择报价条件');
    message('bot',content,quote?.shortText||null,choices);
+   showOverlay(quote?'报价已核算':'语音助手',content,choices,quote?.shortText||null);
+   if(choices.length===0)scheduleOverlayHide(quote?6500:4800);
    if(speak&&window.speechSynthesis){
      const text=content.slice(0,210).replace(/[【】·¥]/g,' ');
      window.speechSynthesis.cancel();
@@ -207,6 +259,7 @@
    pendingText='';
    $('voiceText').value='';
    message('user',text);
+   showOverlay('已识别 · 正在核算', '你说：'+text);
    status('正在匹配航次、人数和房型…');
    if(/帮助|怎么用|怎么问|示例/.test(text)){reply('你可以说：“三个成人报名1204，四层海景房多少钱？有什么优惠？”\n也可以继续说“换成五层海景房”或“两大一小”。');return;}
    const routeCheck=selection.routeId?{route:routes().find(r=>r.id===selection.routeId),specified:true}:routeFromText(text);
@@ -262,95 +315,34 @@
    window.dispatchEvent(new CustomEvent('ganlu:voice-quote-success',{detail:{...q,customer:state.customer,cabinId:state.cabinId}}));
    status('报价已按现有航次价格及政策核算');
  }
- const FLOAT_STORE='ganlu-voice-dot-position-v1';
- const clamp=(x,min,max)=>Math.min(Math.max(x,min),Math.max(min,max));
- let touchState=null,ignoreFloatClickUntil=0;
- const viewport=()=>({width:Math.max(320,window.innerWidth||document.documentElement.clientWidth||320),height:Math.max(300,window.innerHeight||document.documentElement.clientHeight||300)});
- function floatBounds(button){
-   const v=viewport(),width=button.offsetWidth||56,height=button.offsetHeight||56;
-   return {v,width,height,minX:10,maxX:Math.max(10,v.width-width-10),minY:Math.min(72,Math.max(12,v.height-height-24)),maxY:Math.max(12,v.height-height-22)};
- }
- function placeFloat(button,x,y){
-   const b=floatBounds(button);
-   button.style.right='auto';button.style.bottom='auto';
-   button.style.left=clamp(x,b.minX,b.maxX)+'px';
-   button.style.top=clamp(y,b.minY,b.maxY)+'px';
- }
- function rememberFloat(button){
-   const b=floatBounds(button),r=button.getBoundingClientRect();
-   const side=r.left+r.width/2<b.v.width/2?'left':'right';
-   const fraction=(clamp(r.top,b.minY,b.maxY)-b.minY)/Math.max(1,b.maxY-b.minY);
-   try{localStorage.setItem(FLOAT_STORE,JSON.stringify({side,y:Number(fraction.toFixed(4))}));}catch(e){}
- }
- function restoreFloat(button){
-   let saved=null;
-   try{saved=JSON.parse(localStorage.getItem(FLOAT_STORE)||'null');}catch(e){}
-   if(!saved||!['left','right'].includes(saved.side)||!Number.isFinite(saved.y))return false;
-   const b=floatBounds(button),y=b.minY+clamp(saved.y,0,1)*(b.maxY-b.minY);
-   placeFloat(button,saved.side==='left'?b.minX:b.maxX,y);
-   return true;
- }
- function snapFloat(button){
-   const b=floatBounds(button),r=button.getBoundingClientRect(),toLeft=(r.left+r.width/2)<b.v.width/2;
-   placeFloat(button,toLeft?b.minX:b.maxX,r.top);
-   rememberFloat(button);
- }
- function positionVoicePanel(){
-   const panel=$('voicePanel'),button=$('voiceOpen');
-   if(panel.hidden)return;
-   const v=viewport(),r=button.getBoundingClientRect();
-   const pw=panel.offsetWidth||Math.min(410,v.width-28),ph=panel.offsetHeight||Math.min(560,v.height-95);
-   panel.style.right='auto';panel.style.bottom='auto';
-   if(v.width<=580){
-     panel.style.left=Math.max(8,(v.width-pw)/2)+'px';
-   }else{
-     const side=r.left+r.width/2<v.width/2?'left':'right';
-     const candidate=side==='left'?r.right+13:r.left-pw-13;
-     panel.style.left=clamp(candidate,12,Math.max(12,v.width-pw-12))+'px';
-   }
-   const above=r.top-12,below=v.height-r.bottom-12;
-   let top;
-   if(above>=ph+10)top=r.top-ph-10;
-   else if(below>=ph+10)top=r.bottom+10;
-   else top=r.top+r.height/2-ph/2;
-   panel.style.top=clamp(top,12,Math.max(12,v.height-ph-12))+'px';
- }
- function bindHold(button,floating){
-   let held=false,timer=null,ignoreUntil=0;
-   button.addEventListener('contextmenu',e=>e.preventDefault());
-   button.addEventListener('pointerdown',e=>{
-     if(e.button!==0||!e.isPrimary)return;
-     held=false;try{button.setPointerCapture(e.pointerId);}catch{}
-     timer=setTimeout(()=>{held=true;ignoreUntil=Date.now()+1200;setOpen(true,false);startVoice(false);},280);
-   });
-   function release(e){
-     clearTimeout(timer);
-     if(held){ignoreUntil=Date.now()+900;stopVoice(e.type==='pointercancel');held=false;}
-   }
-   button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);
-   button.addEventListener('lostpointercapture',release);
-   button.addEventListener('click',e=>{if(Date.now()<ignoreUntil){e.preventDefault();return;}if(floating)setOpen($('voicePanel').hidden);else startVoice(true);});
-   window.addEventListener('blur',()=>{clearTimeout(timer);if(held){held=false;stopVoice(true);}});
- }
  function stopVoice(cancel=false){
-   stopRequested=true;
-   if(recognition&&listening){if(cancel)recognition.abort();else recognition.stop();}
+   if(cancel){
+     shouldAutoSend=false;stopRequested=true;
+     try{recognition?.abort();}catch(e){}
+     hideOverlay();
+     return;
+   }
+   shouldAutoSend=true;stopRequested=true;
+   if(recognition&&!recognitionEnded){
+     try{recognition.stop();}catch(e){finalizeVoice();}
+   }else finalizeVoice();
  }
- function initFloatingDot(button){
-   restoreFloat(button);bindHold(button,true);
-   window.addEventListener('resize',()=>{restoreFloat(button);if(!$('voicePanel').hidden)positionVoicePanel();});
+ function finalizeVoice(){
+   const text=(liveTranscript||$('voiceText')?.value||'').trim();
+   shouldAutoSend=false;recognitionEnded=true;starting=false;listening=false;
+   $('voiceOpen')?.classList.remove('recording');
+   if(text){
+     $('voiceText').value=text;
+     status('语音已转文字，正在自动发送…');
+     showOverlay('识别完成 · 正在发送',text);
+     submit(text);
+   }else{
+     status('没有识别到清晰语音，请再按住麦克风说一次。');
+     showOverlay('没有听清','没有识别到清晰语音，请再按住麦克风说一次。');
+     scheduleOverlayHide(3600);
+   }
  }
- function setOpen(visible,focus=true){
-   const panel=$('voicePanel'),button=$('voiceOpen');
-   panel.hidden=!visible;
-   button.setAttribute('aria-expanded',String(visible));
-   button.classList.toggle('voiceActive',visible);
-   if(visible){
-     positionVoicePanel();
-     if(focus&&window.innerWidth>640)$('voiceText').focus();
-     status('长按麦克风说话，松开转文字；也可直接输入关键词');
-   }else {stopVoice(true);}
- }
+ function recognitionHints(){
  function recognitionHints(){
    const hints=new Map();
    const add=(phrase,boost=3)=>{
@@ -420,21 +412,31 @@
      wrap.appendChild(b);
    });
  }
- function startVoice(toggle=true){
+ function startVoice(){
    const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
-   if(!Engine){status('当前浏览器不支持语音识别，请使用 Chrome / Edge，或直接输入文字。');return;}
-   if(listening||starting){if(toggle)stopVoice();return;}
-   stopRequested=false;starting=true;
+   if(!Engine){
+     status('当前浏览器不支持语音识别，请使用支持语音识别的浏览器。');
+     showOverlay('暂不支持语音识别','当前浏览器不支持语音识别，请使用最新版 Chrome 或 Edge。');
+     scheduleOverlayHide(5000);
+     return;
+   }
+   if(listening||starting)return;
+   stopRequested=false;shouldAutoSend=false;recognitionEnded=false;liveTranscript='';
+   starting=true;
+   $('voiceText').value='';
+   showOverlay('正在聆听 · 松开自动发送','正在识别你的语音…');
    try{
-     recognition=new Engine();recognition.lang='zh-CN';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=5;
-     const hasContextHints=applyRecognitionHints(recognition);
-     let finalTranscript='';
-     $('voiceText').value='';
-     showRecognitionOptions([]);
-     recognition.onstart=()=>{starting=false;listening=true;if(stopRequested){recognition.stop();return;}$('voiceMic').classList.add('recording');$('voiceOpen').classList.add('recording');status('正在听… 松开转成文字，核对后计算报价');};
+     recognition=new Engine();
+     recognition.lang='zh-CN';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=5;
+     applyRecognitionHints(recognition);
+     recognition.onstart=()=>{
+       starting=false;listening=true;
+       $('voiceOpen')?.classList.add('recording');
+       if(stopRequested){try{recognition.stop();}catch(e){}}
+       else showOverlay('正在聆听 · 松开自动发送',liveTranscript||'正在识别你的语音…');
+     };
      recognition.onresult=e=>{
        const segments=[];
-       let finalIndex=-1;
        for(let i=0;i<e.results.length;i++){
          const result=e.results[i],options=[];
          for(let j=0;j<result.length;j++){
@@ -442,46 +444,73 @@
            options.push({text:String(alt.transcript||'').trim(),confidence:alt.confidence||0});
          }
          options.sort((a,b)=>recognitionScore(b.text,b.confidence)-recognitionScore(a.text,a.confidence));
-         segments.push({options,isFinal:result.isFinal});
-         if(result.isFinal)finalIndex=i;
+         segments.push(options[0]?.text||'');
        }
-       const selected=segments.map(x=>x.options[0]?.text||'');
-       const words=selected.join('');
-       $('voiceText').value=words;
-       if(finalIndex>=0){
-         finalTranscript=words;
-         const segment=segments[finalIndex],prefix=selected.slice(0,finalIndex).join(''),suffix=selected.slice(finalIndex+1).join('');
-         const candidates=(segment?.options||[]).map(x=>prefix+x.text+suffix).filter(Boolean);
-         showRecognitionOptions(candidates);
-       }
+       liveTranscript=segments.join('').trim();
+       $('voiceText').value=liveTranscript;
+       showOverlay('正在聆听 · 松开自动发送',liveTranscript||'正在识别你的语音…');
      };
      recognition.onerror=e=>{
-       status(e.error==='not-allowed'?'麦克风权限被拒绝，可在浏览器地址栏允许后重试。':e.error==='no-speech'?'没有听到清晰语音，请靠近麦克风再说一次。':'识别失败（'+e.error+'），也可以直接输入文字。');
+       const msg=e.error==='not-allowed'?'麦克风权限被拒绝，请在浏览器设置中允许使用麦克风。':e.error==='no-speech'?'没有听到清晰语音，请靠近麦克风再说一次。':'语音识别失败（'+e.error+'），请稍后重试。';
+       shouldAutoSend=false;recognitionEnded=true;starting=false;listening=false;
+       $('voiceOpen')?.classList.remove('recording');
+       status(msg);showOverlay('语音识别未完成',msg);scheduleOverlayHide(4200);
      };
      recognition.onend=()=>{
-       starting=false;listening=false;$('voiceMic').classList.remove('recording');$('voiceOpen').classList.remove('recording');
-       const text=finalTranscript.trim()||$('voiceText').value.trim();
-       if(text){
-         $('voiceText').value=text;
-         status('识别完成。请核对航次、人数和房型，必要时选择候选文字或直接修改，再点击“计算报价”。');
-       }else if(!$('voiceStatus').textContent.includes('失败')&&!$('voiceStatus').textContent.includes('拒绝')&&!$('voiceStatus').textContent.includes('没有听到'))status('没有识别到文字，请再试一次或直接输入。');
+       starting=false;listening=false;recognitionEnded=true;
+       $('voiceOpen')?.classList.remove('recording');
+       if(shouldAutoSend)finalizeVoice();
+       else if(liveTranscript)showOverlay('已识别 · 松开麦克风发送',liveTranscript);
      };
      recognition.start();
-   }catch(e){starting=false;listening=false;status('无法启动语音识别，请检查麦克风权限或改用文字输入。');}
+   }catch(e){
+     starting=false;listening=false;recognitionEnded=true;shouldAutoSend=false;
+     $('voiceOpen')?.classList.remove('recording');
+     const msg='无法启动语音识别，请检查麦克风权限。';
+     status(msg);showOverlay('麦克风启动失败',msg);scheduleOverlayHide(4200);
+   }
  }
  function init(){
    const btn=$('voiceOpen'),panel=$('voicePanel');
    if(!btn||!panel)return;
-   initFloatingDot(btn);
-   $('voiceClose').addEventListener('click',()=>setOpen(false));
-   bindHold($('voiceMic'),false);
-   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setOpen(false);btn.focus();}});
-   $('voiceSend').addEventListener('click',()=>{showRecognitionOptions([]);submit($('voiceText').value);});
-   $('voiceText').addEventListener('input',()=>{showRecognitionOptions([]);});
-   $('voiceText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit(e.currentTarget.value);}});
-   $('voiceSpeak').addEventListener('change',e=>{speak=Boolean(e.target.checked);if(!speak)window.speechSynthesis?.cancel();});
-   $('voiceCopy').addEventListener('click',()=>{if(lastReply?.shortText)copyText(lastReply.shortText);else status('请先查询一次报价');});
+   const style=document.createElement('style');
+   style.id='ganlu-mobile-voice-style';
+   style.textContent='#voicePanel{display:none!important}#voiceOpen{display:none!important;position:fixed!important;right:18px!important;left:auto!important;top:auto!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;width:60px!important;height:60px!important;z-index:10000!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;box-shadow:0 10px 28px rgba(45,31,22,.25)!important}#voiceOpen.recording{transform:scale(1.1);box-shadow:0 0 0 10px rgba(185,73,54,.18),0 10px 28px rgba(45,31,22,.25)!important;animation:ganluVoicePulse 1s ease-in-out infinite alternate}.voiceOverlay{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:24px 18px;background:rgba(28,31,39,.18);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);pointer-events:none}.voiceOverlay[hidden]{display:none!important}.voiceGlass{width:min(460px,92vw);max-height:min(76vh,680px);overflow:auto;padding:22px 20px 18px;border:1px solid rgba(255,255,255,.58);border-radius:25px;background:rgba(255,252,246,.92);box-shadow:0 24px 80px rgba(22,27,35,.2);color:#4a3a30;pointer-events:auto;text-align:center}.voiceOverlayTop{display:flex;align-items:center;justify-content:center;gap:9px;color:#806b57;font-size:13px;font-weight:700}.voiceListeningDot{width:9px;height:9px;border-radius:50%;background:#b85d4b;box-shadow:0 0 0 5px rgba(184,93,75,.12)}.voiceOverlayTop button{position:absolute;margin-left:min(390px,78vw);width:30px;height:30px;border:0;border-radius:50%;background:#eee5d9;color:#765f4b;font-size:22px;line-height:1}.voiceOverlayTranscript{margin:24px 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(18px,5vw,24px);font-weight:700;line-height:1.65;color:#46382f}.voiceOverlayActions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.voiceOverlayActions button{max-width:100%;border:1px solid #d8c5aa;border-radius:12px;background:#fffaf1;color:#72563f;padding:9px 13px;font-size:13px;font-weight:700}.voiceOverlayActions .voiceOverlayCopy{background:#765943;color:#fff8ee;border-color:#765943}.voiceOverlayHint{margin-top:18px;color:#9a8875;font-size:11px}.voiceOverlayOpen{overflow:hidden!important}@keyframes ganluVoicePulse{from{box-shadow:0 0 0 5px rgba(185,73,54,.12),0 10px 28px rgba(45,31,22,.25)}to{box-shadow:0 0 0 13px rgba(185,73,54,.03),0 10px 28px rgba(45,31,22,.25)}}@media(max-width:767px){#voiceOpen{display:grid!important}}@media(min-width:768px){#voiceOpen{display:none!important}.voiceOverlay{display:none!important}}';
+   document.head.appendChild(style);
+   panel.hidden=true;panel.setAttribute('aria-hidden','true');
+   const mobile=window.matchMedia('(max-width: 767px)');
+   function applyDeviceMode(){
+     if(mobile.matches){btn.style.display='grid';btn.title='按住说话 · 松开自动发送';btn.setAttribute('aria-label','按住说话，松开自动发送');}
+     else{btn.style.display='none';stopVoice(true);panel.hidden=true;hideOverlay();}
+   }
+   let pressed=false,ignoreClickUntil=0;
+   function release(cancel){
+     if(!pressed)return;
+     pressed=false;
+     btn.classList.remove('recording');
+     stopVoice(Boolean(cancel));
+   }
+   btn.addEventListener('contextmenu',e=>e.preventDefault());
+   btn.addEventListener('dragstart',e=>e.preventDefault());
+   btn.addEventListener('pointerdown',e=>{
+     if(!mobile.matches||!e.isPrimary||e.button!==0)return;
+     e.preventDefault();
+     pressed=true;ignoreClickUntil=Date.now()+1100;
+     try{btn.setPointerCapture(e.pointerId);}catch(e){}
+     startVoice();
+   });
+   btn.addEventListener('pointerup',e=>{e.preventDefault();release(false);});
+   btn.addEventListener('pointercancel',()=>release(true));
+   btn.addEventListener('lostpointercapture',()=>release(true));
+   btn.addEventListener('click',e=>{
+     if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation();}
+   });
+   window.addEventListener('blur',()=>release(true));
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)release(true);});
+   mobile.addEventListener?.('change',applyDeviceMode);
+   applyDeviceMode();
  }
+
  window.GanluVoice={parseRoute:routeFromText,parseParty:partyFromText,parseCabin:cabinFromText,ask:submit};
  init();
 })();
