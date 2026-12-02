@@ -151,7 +151,7 @@ async function blobOfCanvas(){
    canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('生成图片失败')),'image/png');
  });
 }
-function imageName(){return '船客报价通关卡_'+bjToday()+'.png'}
+function imageName(){return '报价全能王_报价通关卡_'+bjToday()+'.png'}
 async function downloadImage(){
  if(!quoted)return;
  const blob=await blobOfCanvas();
@@ -172,7 +172,7 @@ async function copyImage(){
 async function shareImage(){
  const blob=await blobOfCanvas(),file=new File([blob],imageName(),{type:'image/png'});
  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'船客旅行 · 报价通关卡'});
+   await navigator.share({files:[file],title:'报价全能王 · 报价通关卡'});
    $('quoteEdictStatus').textContent='已调起系统分享菜单。';
  }else await downloadImage();
 }
