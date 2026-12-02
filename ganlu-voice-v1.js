@@ -1,4 +1,4 @@
-/* 甘露寺·财务部：语音/文字自然语言报价入口。报价只来自页面现有计价引擎。 */
+/* 报价全能王：语音/文字自然语言报价入口。报价只来自页面现有计价引擎。 */
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
