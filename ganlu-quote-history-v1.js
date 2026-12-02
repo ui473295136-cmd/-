@@ -31,6 +31,19 @@
   });
  };
  const meta=()=>window.GanluDataMeta||{};
+ function customerSnapshot(record){
+  if(record.customerTemplateVersion===2)return record.quoteText||'';
+  const n=Number(record.people);if(!Number.isInteger(n)||n<1||!Number.isFinite(Number(record.offer)))return '';
+  if(/仅升舱补差价/.test(record.quoteText||''))return '';
+  const extName=String(record.routeName||'').match(/＋南美延长线[^（]*（([^）]+)）/);
+  const oldOriginal=String(record.quoteText||'').match(/^原价：(\d+(?:\.\d+)?)元\/人/m);
+  const original=extName?Number(record.standard)/n:oldOriginal?Number(oldOriginal[1]):Number(record.standard)/n;
+  if(!Number.isFinite(original))return '';
+  const route={name:record.routeName,date:record.routeDate};
+  const q={status:'ready',route,cabin:{name:record.cabinName},people:n,price:original,standard:original*n,offer:Number(record.offer)};
+  if(extName){q.route.name=q.route.name.split('＋南美延长线')[0]+'＋南美'+extName[1].split('、').length+'国';}
+  return window.ChuankePricing.formatCustomerQuote(q);
+ }
  function render(){
   const list=$('quoteHistoryList'),summary=$('quoteHistorySummary');
   if(!list||!summary)return;
@@ -56,7 +69,7 @@
      '<span class="quoteHistoryPolicy"><small>政策版本</small><b>'+esc(record.policyVersion||'未登记')+'</b></span>'+
     '</div>'+
     '<div class="quoteHistoryCardActions"><button type="button" data-action="load" data-id="'+esc(record.id)+'">按原条件重算</button><button type="button" data-action="copy" data-id="'+esc(record.id)+'">复制当时报价</button><button type="button" class="quoteHistoryDelete" data-action="delete" data-id="'+esc(record.id)+'">删除</button></div>'+
-    '<details class="quoteHistoryDetails"><summary>查看报价文本与完整数据版本</summary><pre>'+esc(record.quoteText||'未保存客户报价文本')+'</pre><p>'+versions+'</p><small>政策更新时间：'+esc(timeLabel(record.policyUpdatedAt))+' · 价格更新时间：'+esc(timeLabel(record.priceUpdatedAt))+' · 库存更新时间：'+esc(timeLabel(record.inventoryUpdatedAt))+'</small></details>'+
+    '<details class="quoteHistoryDetails"><summary>查看报价文本与完整数据版本</summary><pre>'+esc(customerSnapshot(record)||'此历史记录不能生成完整行程报价，请重新核算')+'</pre><p>'+versions+'</p><small>政策更新时间：'+esc(timeLabel(record.policyUpdatedAt))+' · 价格更新时间：'+esc(timeLabel(record.priceUpdatedAt))+' · 库存更新时间：'+esc(timeLabel(record.inventoryUpdatedAt))+'</small></details>'+
    '</article>';
   }).join('');
   if(records.length>30){
@@ -104,6 +117,7 @@
    priceUpdatedAt:versions.prices?.updatedAt||null,
    inventoryUpdatedAt:versions.inventory?.updatedAt||null,
    quoteText,
+   customerTemplateVersion:2,
    formState
   };
   const signature=[record.routeId,record.cabinId,record.adults,record.children,record.customerType,record.stay,record.offer,record.policyVersion,record.priceVersion,record.inventoryVersion].join('|');
@@ -171,7 +185,7 @@
     write(records.filter(item=>item.id!==record.id));render();setStatus('已删除这条报价记录。');return;
    }
    if(action==='copy'){
-    const ok=await copyText(record.quoteText);
+    const ok=await copyText(customerSnapshot(record));
     setStatus(ok?'已复制当时报价文本。':'复制失败，请展开记录手动复制。',!ok);return;
    }
    if(action==='load'){

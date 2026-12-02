@@ -1,8 +1,12 @@
 (function(){
  'use strict';
  const $=id=>document.getElementById(id),reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- let coins=0,audio=null,soundOn=false,lastSignature='';
- try{coins=Math.max(0,Number(sessionStorage.getItem('quote-powerup-coins-v1'))||0)}catch(e){}
+ const COIN_STORE='quote-powerup-device-coins-v2';
+ let coins=0,audio=null,soundOn=false,lastSignature='',rewardTimer;
+ function readWallet(){try{const w=JSON.parse(localStorage.getItem(COIN_STORE)||'null');return w&&Number.isSafeInteger(w.coins)&&w.coins>=0?w:null;}catch{return null;}}
+ const wallet=readWallet();
+ if(wallet){coins=wallet.coins;lastSignature=wallet.signature||'';}
+ else try{coins=Math.max(0,Math.floor(Number(sessionStorage.getItem('quote-powerup-coins-v1'))||0));localStorage.setItem(COIN_STORE,JSON.stringify({coins,signature:''}));sessionStorage.removeItem('quote-powerup-coins-v1');}catch{}
  function renderCoins(){const el=$('powerupCoinCount');if(el)el.textContent=String(coins).padStart(3,'0')}
  function coinBurst(target,label){
   if(!target||reduced)return;
@@ -25,20 +29,24 @@
    });
   }catch(e){}
  }
- function reward(){
-  coins++;renderCoins();try{sessionStorage.setItem('quote-powerup-coins-v1',String(coins))}catch(e){}
-  const target=$('palaceStatus')||$('resultPanel');coinBurst(target,'+1 COIN');
-  target?.classList.add('powerupFlash');setTimeout(()=>target?.classList.remove('powerupFlash'),520);beep();
+ async function reward(signature){
+  if(!signature)return;
+  const award=()=>{
+   const current=readWallet();if(current){coins=current.coins;renderCoins();}
+   if(signature===(current?.signature||lastSignature))return;
+   lastSignature=signature;coins++;renderCoins();
+   try{localStorage.setItem(COIN_STORE,JSON.stringify({coins,signature}));}catch{}
+   const target=$('palaceStatus')||$('resultPanel');coinBurst(target,'+1 COIN');
+   target?.classList.add('powerupFlash');setTimeout(()=>target?.classList.remove('powerupFlash'),520);beep();
+  };
+  if(navigator.locks)await navigator.locks.request(COIN_STORE,award);else award();
  }
  function quoteSignature(){
-  try{const q=window.ChuankeApp?.getResult?.();if(!q||q.status!=='ready'||!Number.isFinite(q.offer))return '';
-   return [q.route?.id,q.cabin?.id,q.people,q.offer,q.stay].join('|');
-  }catch(e){return ''}
+  try{const q=window.ChuankeApp?.getResult?.();if(!q||q.status!=='ready'||!Number.isFinite(q.offer)||q.offer<=0)return '';
+   return JSON.stringify([q.route?.id,q.cabin?.id,q.adults,q.children,q.customer,q.stay,q.offer,q.policyName,q.standard,q.shipOnly,q.upgradeTarget,q.southAmericaBreakdown?.plan,q.steps]);
+  }catch(e){return '';}
  }
- function checkSuccess(){
-  const status=$('palaceStatus');if(!status||!status.classList.contains('success'))return;
-  const sig=quoteSignature();if(sig&&sig!==lastSignature){lastSignature=sig;reward()}
- }
+ function queueSuccess(){clearTimeout(rewardTimer);rewardTimer=setTimeout(()=>{const signature=quoteSignature();if(signature&&signature!==lastSignature)reward(signature);},450);}
  function initTheme(){
   const toggle=$('themeToggle'),label=$('themeLabel'),icon=$('themeIcon');
   if(!toggle)return;
@@ -57,8 +65,14 @@
  function init(){
   initTheme();
   renderCoins();
-  const status=$('palaceStatus');
-  if(status){lastSignature=quoteSignature();new MutationObserver(checkSuccess).observe(status,{attributes:true,childList:true,subtree:true,attributeFilter:['class']})}
+  // Only deliberate quote edits can earn coins; initial/background rendering never does.
+  lastSignature=quoteSignature()||lastSignature;
+  const form=document.querySelector('.leftPanel .form');
+  form?.addEventListener('input',queueSuccess);form?.addEventListener('change',queueSuccess);
+  form?.addEventListener('click',e=>{if(e.target.closest('#destinationTabs button,#destinationYears button,button[data-people],#minus,#plus,#childMinus,#childPlus,#customerType button,#stayType button'))queueSuccess();});
+  window.addEventListener('ganlu:voice-quote-success',e=>{const q=e.detail;if(q?.ok&&Number.isFinite(q.offer)&&q.offer>0)reward(JSON.stringify(['voice',q.routeId,q.cabin,q.adults,q.children,q.customer,q.stay,q.offer,q.policy]));});
+  window.addEventListener('storage',e=>{if(e.key===COIN_STORE||e.key===null){const w=readWallet();coins=w?.coins||0;lastSignature=w?.signature||'';renderCoins();}});
+  const coinHud=$('powerupCoinCount')?.closest('.coinHud');if(coinHud)coinHud.title='报价成功 +1 · 当前设备浏览器累计 · 重复同一报价不叠加';
   const sound=$('powerupSoundToggle');
   if(sound)sound.addEventListener('click',()=>{
    soundOn=!soundOn;sound.setAttribute('aria-pressed',String(soundOn));sound.textContent=soundOn?'🔊 音效开启':'🔇 音效关闭';

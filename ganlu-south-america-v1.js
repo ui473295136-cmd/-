@@ -150,25 +150,12 @@ function init(){
   const edict=$('openQuoteEdict');if(edict)edict.disabled=block||!q||q.status!=='ready';
  }
  P.customerText=function(q){
-  const basic=rawText(q),ext=selected();
-  if(!ext)return basic;
+  if(q?.southAmericaBreakdown)return rawText(q);
+  const ext=selected();
+  if(!ext||q?.route?.id!==$('route').value)return rawText(q);
   const calc=calculate(q,ext);
-  if(!basic||!Number.isFinite(calc.total))return '';
-  const lines=basic.split('\n'),at=lines.findIndex(s=>s.startsWith('最终价格：'));
-  if(at<0)return '';
-  return lines.slice(0,at).concat([
-   '南极适用政策：'+(q.policyName||'待确认'),
-   ...(Array.isArray(q.steps)?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')).map(line=>'南极优惠明细：'+line):[]),
-   '南极原价：'+exact(q.standard)+'元',
-   ...(q.standard>q.offer?['南极优惠：减免'+exact(q.standard-q.offer)+'元']:q.standard===q.offer?['南极优惠：无额外减免']:['南极额外费用/调整：增加'+exact(q.offer-q.standard)+'元']),
-   '南极优惠价：'+exact(q.offer)+'元',
-   '南美延长线：方案'+ext.id+'（'+ext.duration+'，'+ext.period+'；'+ext.countries+'）',
-   '南美延长线原价：'+exact(ext.price)+'元/人 × '+q.people+'人 = '+exact(calc.extensionOriginalTotal)+'元',
-   '南美优惠（统一95折）：减免'+exact(calc.extensionDiscount)+'元',
-   '南美延长线折后价：'+exact(calc.extensionUnitPrice)+'元/人 × '+q.people+'人 = '+exact(calc.extensionTotal)+'元',
-   '组合计算：南极优惠价 '+exact(q.offer)+'元 + 南美延长线折后价 '+exact(calc.extensionTotal)+'元 = '+exact(calc.total)+'元',
-   '最终价格：'+exact(calc.total)+'元'
-  ]).join('\n');
+  if(!Number.isFinite(calc.total))return '';
+  return rawText({...q,offer:calc.total,standard:q.standard+calc.extensionOriginalTotal,southAmericaBreakdown:{countries:ext.countries,extensionOriginalTotal:calc.extensionOriginalTotal}});
  };
  // 报价圣旨使用组合总价，保留主行程单独报价及不叠加折扣的说明。
  app.getResult=function(){

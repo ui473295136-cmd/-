@@ -221,7 +221,7 @@
 @keyframes voicePulse{50%{box-shadow:0 0 0 7px rgba(197,110,96,.03)}}
 @media(max-width:520px){.voiceFloating{right:12px;bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;min-width:54px;min-height:54px}.voicePanel{right:8px;width:calc(100vw - 16px);bottom:max(62px,calc(env(safe-area-inset-bottom) + 55px));height:min(570px,calc(100dvh - 87px));border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.voiceInputRow #voiceMic.recording{animation:none}}
-.palaceStatus.departed{background:linear-gradient(110deg,#f1f1f1,#fafafa);border-color:#d9d9d9;color:#777}.palaceStatus.departed strong,.palaceStatus.departed small{color:#777}.palaceStatus.departed .icon{background:#e5e5e5;color:#777;box-shadow:none}.quote .pill.departed{background:#ededed;border-color:#d5d5d5;color:#777}#route option.departedOption{color:#999;background:#f0f0f0}</style><link rel="stylesheet" href="./ganlu-social-v1.css?v=20261022-compact3"><link rel="stylesheet" href="./ganlu-edicts-v8.css?v=20261021-v8c"><link rel="stylesheet" href="./ganlu-polar-quest-v1.css?v=20261022-completions1"><link rel="stylesheet" href="./ganlu-mini-banner-v1.css?v=20261022-desktop-position2"><link rel="stylesheet" href="./quote-powerup.css?v=20261202-history5"></head><body>
+.palaceStatus.departed{background:linear-gradient(110deg,#f1f1f1,#fafafa);border-color:#d9d9d9;color:#777}.palaceStatus.departed strong,.palaceStatus.departed small{color:#777}.palaceStatus.departed .icon{background:#e5e5e5;color:#777;box-shadow:none}.quote .pill.departed{background:#ededed;border-color:#d5d5d5;color:#777}#route option.departedOption{color:#999;background:#f0f0f0}</style><link rel="stylesheet" href="./ganlu-social-v1.css?v=20261022-compact3"><link rel="stylesheet" href="./ganlu-edicts-v8.css?v=20261021-v8c"><link rel="stylesheet" href="./ganlu-polar-quest-v1.css?v=20261022-completions1"><link rel="stylesheet" href="./ganlu-mini-banner-v1.css?v=20261022-desktop-position2"><link rel="stylesheet" href="./quote-powerup.css?v=20261202-hold-quest-v3"><link rel="stylesheet" href="./quote-arcade.css?v=20261202-v3"></head><body>
 <header class="mast">
 <div class="wrap themeBar"><a class="workspaceBrand" href="#quoteWorkspace"><span aria-hidden="true">▣</span> 船客旅行 · 报价工作台</a><button id="themeToggle" class="themeToggle" type="button" aria-label="切换到夜间模式" aria-pressed="false"><span id="themeIcon" aria-hidden="true">☀</span><span id="themeLabel">白天模式</span><span class="themeTrack" aria-hidden="true"><i></i></span></button></div>
 <svg class="powerupSkyArt" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -245,12 +245,12 @@
    <div class="powerupTipPanel" id="powerupTipPanel" hidden>报价通关提示：先核对人数、航次、舱型、入住方式和余舱。报价可算，不等于锁舱。</div>
   </div>
  </div>
- <aside class="ganluVisitorStatus" aria-label="网站访客人数及报价数据更新时间"><div class="ganluVisitorPrimary"><span class="ganluVisitorDot" aria-hidden="true"></span>本站已有 <strong id="ganluVisitCount">—</strong> 位访客</div><details class="ganluDataUpdateFold"><summary>报价数据更新时间</summary><div class="ganluVisitorLatest ganluDataUpdateGrid" id="ganluVisitLatest" aria-live="polite"><span>库存更新时间：读取中…</span><span>船票价格更新时间：读取中…</span><span>优惠政策更新时间：读取中…</span></div></details></aside>
+ <aside class="ganluVisitorStatus" aria-label="网站访客人数"><div class="ganluVisitorPrimary"><span class="ganluVisitorDot" aria-hidden="true"></span>本站已有 <strong id="ganluVisitCount">—</strong> 位访客</div></aside>
  <div class="ganluAdDesktopSlot" id="ganluAdDesktopSlot" aria-label="桌面广告展示区"></div>
 </div>
 </header>
 <main class="wrap main">
-<section class="edictDaily" id="edictDaily" aria-label="今日关卡提示"><div class="edictDailyTop"><strong class="edictDailyLabel">⭐ 今日关卡提示</strong><span class="edictDailyDate" id="edictDailyDate">北京时间</span></div><p class="edictDailyContent" id="edictDailyContent">今日任务：把价格算清楚，把优惠讲明白！</p><span class="edictDailySeal">+100 COINS</span></section>
+<section class="edictDaily" id="edictDaily" aria-label="今日关卡提示"><div class="edictDailyTop"><strong class="edictDailyLabel">⭐ 今日关卡提示</strong><span class="edictDailyDate" id="edictDailyDate">北京时间</span></div><p class="edictDailyContent" id="edictDailyContent">今日任务：把价格算清楚，把优惠讲明白！</p><span class="edictDailySeal">认真报价 · 稳稳通关</span></section>
 
 
 <nav class="workspaceNav" aria-label="页面导航"><a href="#quoteWorkspace" class="navQuote">▣ 报价工作台</a><a href="#quoteHistory">🧾 报价历史</a><a href="#complaintPanel">🍄 玩家留言板</a><a href="#polarQuest">⚑ 极地闯关</a><span>选好条件，即时出价</span></nav>
@@ -266,7 +266,7 @@
   <details class="voyageCabinPrices"><summary>查看本航次全部房型原价</summary><div id="priceList"></div></details>
  </details>
 </section>
-<div class="field" id="cabinField"><label for="cabin">② 楼层 · 房型（可不选）</label><select id="cabin"></select><p class="smallinfo">默认选择舱位列表最末一档有价舱型；你也可以手动切换其他房型。</p></div>
+<div class="field" id="cabinField"><label for="cabin">② 楼层 · 房型（可不选）</label><select id="cabin"></select><p class="smallinfo">默认选择有余舱且可报价的最低价房型；你也可以手动切换。</p></div>
 <div class="field hide polarBowUpgradeWrap" id="polarBowUpgradeWrap">
   <label><input id="polarBowUpgrade" type="checkbox">按原价免费升5层船头海景（0118与立减2000二选一）</label>
   <small>0118默认3层舷窗每人立减2000，不打折；选中本项则改按原价免费升5层船头，不叠加减2000。0130保持原价免费升舱。实际房号由产品部确认。</small>
@@ -2815,36 +2815,24 @@
    return q;
  }
  function customerText(q){
-   if(!q||q.status!=='ready'||!Number.isFinite(q.offer))return '';
+   if(!q||q.status!=='ready'||!Number.isFinite(q.offer)||!Number.isInteger(q.people)||q.people<1||q.anniversaryUpgradeOnly)return '';
    const {route:r,cabin:c,people:n}=q;
-   const amount=v=>v.toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:2});
-   if(q.anniversaryUpgradeOnly)return [
-     '【船客旅行 · 航次报价】',
-     '航次：'+r.date+' '+r.name,
-     '舱型：4层海景房 → 5层海景房（优先选舱）',
-     '人数：'+n+'人',
-     '原价：已报名4层海景房合同价（保持不变）',
-     '优惠方案：船客二十五周年庆B · 升舱补差价2500元/人',
-     '',
-     '最终价格：'+amount(q.offer)+'元（仅升舱补差价，不含原合同团款）'
-   ].join('\n');
+   if(!r||!c)return '';
+   const amount=v=>Number(v).toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:2});
+   const ext=q.southAmericaBreakdown;
+   const countries=ext?String(ext.countries||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean):[];
+   let title=String(r.name||'').split('＋南美延长线')[0].replace(/\s*·\s*/g,' · ').replace(/\s*·?\s*\d{1,2}月\d{1,2}日(?:（售罄）)?$/,'').trim();
+   if(!/\d+天$/.test(title)){const days=dayNumber(r.end)-dayNumber(r.date)+1;if(Number.isFinite(days)&&days>0&&days<180)title+=' '+days+'天';}
+   const original=ext?Number.isFinite(q.price)?q.price+ext.extensionOriginalTotal/n:q.standard/n:Number.isFinite(q.price)?q.price:q.standard/n;
+   if(!Number.isFinite(original))return '';
    return [
      '【船客旅行 · 航次报价】',
-     `航次：${r.date} ${r.name}`,
-     `舱型：${nameCabin(c)}${q.upgradeTarget?' → '+q.upgradeTarget:''}`,
-     `人数：${n}人${q.children>0?`（成人${q.adults}人，儿童${q.children}人）`:''}`,
-     `入住方式：${stayName(q.stay)}`,
-     `原价：${amount(q.price)}元/人`,
-     ...(q.shipOnly?[
-       '报价类型：单船票（不含所选接待服务）',
-       '折前减免：'+amount(q.shipDeductionPerPerson)+'元/人',
-       '不含项目：'+q.shipDeductionItems.map(x=>x.label).join('、')
-     ]:[]),
-     `优惠方案：${q.policyName||'暂无优惠方案'}`,
-     
-     ...(q.publishedFare?['报价性质：官网公示价或用户确认团费的参考计算；非实时锁舱成交价。',...q.steps.map(line=>'计算明细：'+line),'最终价格请以产品部实时余位及正式合同确认为准。']:q.children>0?q.steps.filter(line=>!line.startsWith('基础原价：')&&!line.startsWith('本次报价合计：')&&!line.startsWith('智能最优方案总价：')).map(line=>'优惠明细：'+line):[]),
-     '',
-     `最终价格：${amount(q.offer)}元`
+     '航次：'+r.date+' '+title+(ext?'＋南美'+countries.length+'国':''),
+     ...(ext?['']:[]),
+     '舱型：'+nameCabin(c).replace(/^楼层待确认\s*/,''),
+     '人数：'+n+'人',
+     '原价：'+amount(original)+'元/人',
+     '最终报价：'+amount(q.offer/n)+'元/人'
    ].join('\n');
  }
  const signs=[
@@ -2862,7 +2850,7 @@
    ['超级跳跃','沟通加速','先听懂客人最在意的点，再给方案，沟通会更顺。','宜：先问需求；忌：一上来讲全套。']
  ];
  function dailySign(today){const index=((dayNumber(today)-dayNumber(GANLU_ANCHOR))%signs.length+signs.length)%signs.length;const s=signs[index];return s?{index,title:s[0],grade:s[1],text:s[2],tip:s[3]}:null;}
- root.ChuankePricing={money,dateCN,weekdayCN,bjToday,dayNumber,daysInGanlu,weekendCountdown,policyState,nameCabin,isFixedTriple,hasThirdBed,stayName,plan,customerText,dailySign};
+ root.ChuankePricing={money,dateCN,weekdayCN,bjToday,dayNumber,daysInGanlu,weekendCountdown,policyState,nameCabin,isFixedTriple,hasThirdBed,stayName,plan,customerText,formatCustomerQuote:customerText,dailySign};
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>(function(){'use strict';
  const P=window.ChuankePricing,$=id=>document.getElementById(id);
@@ -3260,6 +3248,7 @@
  function voiceQuote(request){
    const r=data.find(x=>x.id===request?.routeId);
    if(!r)return {ok:false,reason:'没有匹配到航次，请提供出发日期，例如1204或0118。'};
+   if(r.departed)return {ok:false,reason:'该航次已经出发，不再提供可成交报价。'};
    if(r.soldOut)return {ok:false,reason:'该航次已售罄，暂不提供可成交报价。'};
    const adults=Number(request.adults),children=Number(request.children||0),people=adults+children;
    if(!Number.isInteger(adults)||adults<1||!Number.isInteger(children)||children<0||people>100)return {ok:false,reason:'请确认成人和儿童人数（总人数为1—100人）。'};
@@ -3267,19 +3256,24 @@
    if(!cabinId)return {ok:false,reason:'该行程暂无有效舱位价格，需补充或核实。'};
    const c=r.cabins.find(x=>x.id===cabinId);
    if(!c)return {ok:false,reason:'指定的房型不属于该航次，请重新选择房型。'};
+   const remaining=window.GanluInventory?.getCabinRemaining?.(r.id,c.id);
+   if(c.soldOut||c.waitlist||(remaining!==null&&remaining!==undefined&&remaining<=0))return {ok:false,reason:'该房型已售罄或候补，请选择其他房型。'};
    const stay=['single','triple'].includes(request.stay)?request.stay:'double';
    const chosenCustomer=request.customer==='old'?'old':'new';
    if(['USD','EUR'].includes(r.currency))return {ok:false,reason:'该航次为外币报价，请使用页面外币参考模块核价。'};
    const q=P.plan(r,c,people,chosenCustomer,stay,null,today,request.atlasPromo||'earlybird',Number(request.gaokaoCount||1),request.atlasOptions||{},true,request.polarBowUpgrade===true,{selfFlight:request.ponantSelfFlight===true,visa:request.ponantVisa||'included',selfInsurance:request.ponantSelfInsurance===true},request.anniversaryOption||'none',request.shipOnlyOptions||{},{adults,children});
    if(q.status!=='ready'||!Number.isFinite(q.offer))return {ok:false,reason:q.statusReason||'当前所选入住方式缺少明确计价依据，请核对航次政策。'};
-   const formatTotal=x=>Number(x).toLocaleString('zh-CN',{useGrouping:false,maximumFractionDigits:2});
-   const roommateNote=stay==='double'&&people%2!==0?'\n拼住说明：当前人数为奇数，其中1位旅客需要安排与其他客人同舱。':'';
-   const overview='【船客旅行 · 航次报价】\n航次：'+formatRouteTitle(r).replace(/^\d{4}\.\d{2}\.\d{2}·/,r.date+' ').replace(/·/g,' · ').replace(/-(\d+)天$/,' $1天')+
-     '\n人数：'+people+'人（成人'+adults+'人，儿童'+children+'人）'+
-     '\n舱型：'+P.nameCabin(c)+'\n入住方式：'+P.stayName(stay)+roommateNote+
-     '\n最终价格：'+formatTotal(q.offer)+'元\n每人价格：'+(q.offer/people).toFixed(2)+'元'+
-     '\n适用优惠：'+(q.policyName||'按当前航次已录入政策计算');
-   return {ok:true,routeId:r.id,title:formatRouteTitle(r),cabin:P.nameCabin(c),room:P.stayName(stay),stay,adults,children,people,offer:q.offer,perPerson:(q.offer/people).toFixed(2),policy:q.policyName||'按当前航次已录入政策计算',expired:q.policy?.code==='expired',warnings:q.warnings||[],mode:'manual',shortText:typeof P.customerText==='function'?P.customerText(q):overview,overview};
+   let quoted=q;
+   if(request.extensionId){
+     const extension=window.ChuankeSouthAmerica?.options?.[r.id]?.find(x=>x.id===request.extensionId);
+     if(!extension)return {ok:false,reason:'没有找到对应的南美延长线。'};
+     const calc=window.ChuankeSouthAmerica.calculate(q,extension);
+     if(!Number.isFinite(calc.total))return {ok:false,reason:calc.reason};
+     quoted={...q,offer:calc.total,standard:q.standard+calc.extensionOriginalTotal,southAmericaBreakdown:{countries:extension.countries,extensionOriginalTotal:calc.extensionOriginalTotal}};
+   }
+   const overview=P.formatCustomerQuote(quoted);
+   if(!overview)return {ok:false,reason:'当前结果仅为补差价或资料不完整，不能生成完整行程报价。'};
+   return {ok:true,routeId:r.id,title:formatRouteTitle(r),cabin:P.nameCabin(c),room:P.stayName(stay),stay,adults,children,people,offer:quoted.offer,perPerson:(quoted.offer/people).toFixed(2),policy:q.policyName||'',mode:'manual',shortText:overview,overview};
  }
  function captureQuoteState(){
   const fields={};
@@ -3452,20 +3446,23 @@
 
 })();
 </script>
-<script defer src="./ganlu-social-v1.js?v=20261202-player2"></script><script defer src="./ganlu-edicts-v8.js?v=20261202-no-expiry1"></script>
+<script defer src="./ganlu-social-v1.js?v=20261202-player2"></script><script defer src="./ganlu-edicts-v8.js?v=20261202-simple-quote-v4"></script>
 <script defer src="./ganlu-polar-quest-v1.js?v=20261022-completions1"></script>
-<script defer src="./ganlu-data-meta-v1.js?v=20261202-data-meta1"></script><script defer src="./ganlu-mini-banner-v1.js?v=20261202-data-timestamps2"></script>
+<script defer src="./ganlu-data-meta-v1.js?v=20261202-data-meta1"></script><script defer src="./ganlu-mini-banner-v1.js?v=20261202-hold-quest-v3"></script>
 
-<script defer src="./ganlu-south-america-v1.js?v=20261202-no-expiry1"></script><script defer src="./ganlu-inventory-v1.js?v=20261202-stock6-default-sync2"></script><script defer src="./ganlu-quote-history-v1.js?v=20261202-history3"></script>
+<script defer src="./ganlu-south-america-v1.js?v=20261202-simple-quote-v4"></script><script defer src="./ganlu-inventory-v1.js?v=20261202-stock6-default-sync2"></script><script defer src="./ganlu-quote-history-v1.js?v=20261202-simple-quote-v4"></script>
 
-<button type="button" id="voiceOpen" class="voiceFloating" aria-controls="voicePanel" aria-expanded="false" aria-label="拖动调整位置，轻点打开语音报价助手" title="轻点语音问价 · 按住拖动位置"><span class="voiceFloatingInner" aria-hidden="true"><svg class="voiceFloatingMic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"></path></svg></span></button>
+<button type="button" id="voiceOpen" class="voiceFloating" aria-controls="voicePanel" aria-expanded="false" aria-label="长按说话，轻点打开文字报价" title="长按说话 · 松开转文字 · 轻点打开"><span class="voiceFloatingInner" aria-hidden="true"><svg class="voiceFloatingMic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"></path></svg></span></button>
 <section id="voicePanel" class="voicePanel" role="dialog" aria-modal="false" aria-labelledby="voiceTitle" hidden>
- <div class="voiceHead"><div><strong id="voiceTitle">🍄 报价全能王 · 智能问价助手</strong><small>说话 / 打字 · 自动核算真实报价</small></div><button type="button" id="voiceClose" aria-label="关闭报价助手">×</button></div>
- <div id="voiceMessages" class="voiceMessages" role="log" aria-live="polite" aria-relevant="additions"><div class="voiceBubble fromBot"><div class="voiceBubbleText">你好！可以问我：\n“三位成人报名1204，四层多少钱？有什么优惠？”\n\n我会根据航次、人数和房型调用网站现有的报价政策。</div></div></div>
- <div class="voiceBottom"><div class="voiceInputRow"><input id="voiceText" type="text" autocomplete="off" enterkeyhint="send" placeholder="识别后可修改：3人报名1204四层多少钱" aria-label="输入或校对航次报价问题"><button type="button" id="voiceMic" aria-label="开始语音输入" title="点击开始语音识别，再核对文字">🎤</button><button type="button" id="voiceSend" aria-label="确认文字并发送报价">发送报价</button></div>
+ <div class="voiceHead"><div><strong id="voiceTitle">🍄 报价全能王 · 智能问价助手</strong><small>长按说话 · 关键词找航次 · 核算真实价格</small></div><button type="button" id="voiceClose" aria-label="关闭报价助手">×</button></div>
+ <div id="voiceMessages" class="voiceMessages" role="log" aria-live="polite" aria-relevant="additions"><div class="voiceBubble fromBot"><div class="voiceBubbleText">长按麦克风说话，松开转成文字；也可以直接输入：
+“春节南极 2人 五层海景”
+“0118 1人 四层海景 加南美7国”
+匹配到多个航次时，点选后继续报价。</div></div></div>
+ <div class="voiceBottom"><div class="voiceInputRow"><input id="voiceText" type="text" autocomplete="off" enterkeyhint="send" placeholder="例如：春节南极 2人 五层海景 老客" aria-label="输入或校对航次报价问题"><button type="button" id="voiceMic" aria-label="开始语音输入" title="长按说话，松开转文字；也可点击录音">🎤</button><button type="button" id="voiceSend" aria-label="确认文字并发送报价">计算报价</button></div>
  <div id="voiceAlternatives" class="voiceAlternatives" hidden></div>
  <div class="voiceActions"><label><input id="voiceSpeak" type="checkbox"> 语音播报结果</label><button type="button" id="voiceCopy">复制上次客户报价</button></div>
- <div id="voiceStatus" class="voiceStatus">识别功能由浏览器提供，无法使用时可直接打字</div></div>
+ <div id="voiceStatus" class="voiceStatus">长按悬浮麦克风说话，松开转文字；核对后点“计算报价”</div></div>
 </section>
-<script defer src="./ganlu-voice-v1.js?v=20261113-voice-accuracy-v2"></script><script defer src="./quote-powerup.js?v=20261202-daynight-v1"></script>
-</body></html>
+<script defer src="./ganlu-voice-v1.js?v=20261202-hold-quest-v3"></script><script defer src="./quote-powerup.js?v=20261202-hold-quest-v3"></script>
+<script defer src="./quote-arcade.js?v=20261202-v3"></script></body></html>

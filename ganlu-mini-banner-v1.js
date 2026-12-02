@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const API='https://wpfqcztbxxarsrruuuce.supabase.co/functions/v1/ganlu-site-visitors';
 const count=$('ganluVisitCount'),latest=$('ganluVisitLatest');
-if(count&&latest){
+if(count){
   // 数据时间来自独立数据版本清单，不会被网页样式或功能改版时间覆盖。
   function beijingLabel(value){
     const date=new Date(value);
@@ -15,6 +15,7 @@ if(count&&latest){
     return parts.year+'/'+parts.month+'/'+parts.day+' '+parts.hour+':'+parts.minute;
   }
   function renderDataUpdatedAt(){
+    if(!latest)return;
     const meta=window.GanluDataMeta||{};
     const items=[['库存',meta.inventory],['船票价格',meta.prices],['优惠政策',meta.policies]];
     latest.replaceChildren();

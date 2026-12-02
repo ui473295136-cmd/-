@@ -54,33 +54,6 @@ function getQuote(){
  if(quote?.southAmericaBreakdown&&Number.isFinite(quote.southAmericaBreakdown.combinedOffer)&&Math.abs(Number(quote.offer)-Number(quote.southAmericaBreakdown.combinedOffer))>0.01)return null;
  return quote?.status==='ready'&&Number.isFinite(quote.offer)?quote:null;
 }
-function drawQuoteBreakdown(ctx,q,y){
- const d=q.southAmericaBreakdown;
- if(d){
-   const line=t=>{y=fillTextWrap(ctx,t,127,y,840,51,4)+5;};
-   line('组合未优惠原价合计：'+money(q.standard));
-   line('南极适用政策：'+(d.antarcticPolicyName||'待确认'));
-   (Array.isArray(d.antarcticPolicySteps)?d.antarcticPolicySteps:[]).forEach(detail=>line('南极优惠明细：'+detail));
-   line('南极原价：'+(Number.isFinite(d.antarcticOriginalTotal)?money(d.antarcticOriginalTotal):'待确认'));
-   if(Number.isFinite(d.antarcticDiscount)&&d.antarcticDiscount>0)line('南极优惠：减免'+money(d.antarcticDiscount));
-   else if(Number.isFinite(d.antarcticDiscount)&&d.antarcticDiscount<0)line('南极额外费用/调整：增加'+money(-d.antarcticDiscount));
-   else line('南极优惠：无额外减免');
-   line('南极优惠价：'+money(d.antarcticOffer));
-   line('南美延长线原价：'+money(d.extensionOriginalTotal));
-   line('南美优惠（95折）：减免'+money(d.extensionDiscount));
-   line('南美延长线折后价：'+money(d.extensionOffer));
-   line('组合计算：南极优惠价 + 南美延长线折后价');
-   line(money(d.antarcticOffer)+' + '+money(d.extensionOffer)+' = '+money(d.combinedOffer));
-   return y+5;
- }
- const details=Array.isArray(q.steps)?q.steps.filter(item=>!/^本次报价合计：|^智能最优方案总价：/.test(String(item))):[];
- if(details.length){
-   y=fillTextWrap(ctx,'报价计算明细：',127,y,840,51,2)+6;
-   details.forEach(detail=>{y=fillTextWrap(ctx,String(detail),127,y,840,51,6)+4;});
-   return y+5;
- }
- return fillTextWrap(ctx,'未打折舱位原价合计：'+money(q.standard),127,y,840,51,2)+10;
-}
 function drawSeal(ctx,x,y){
  ctx.save();ctx.translate(x,y);
  ctx.fillStyle='#f6c945';ctx.fillRect(-66,-54,132,108);
@@ -90,7 +63,7 @@ function drawSeal(ctx,x,y){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#20364a';
  ctx.font='bold 28px "Courier New",monospace';ctx.fillText('CLEAR!',0,1);ctx.restore();
 }
-let canvas,quoted;
+let canvas,quoted,quotedText;
 function drawPixelBlock(ctx,x,y,size){
  ctx.fillStyle='#f6c945';ctx.fillRect(x,y,size,size);ctx.fillStyle='#ffeb8a';ctx.fillRect(x+6,y+6,size-12,size-12);ctx.strokeStyle='#8b5b25';ctx.lineWidth=6;ctx.strokeRect(x+3,y+3,size-6,size-6);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#8b4b1d';ctx.font='bold '+Math.floor(size*.62)+'px "Courier New",monospace';ctx.fillText('?',x+size/2,y+size/2+1);
@@ -98,42 +71,31 @@ function drawPixelBlock(ctx,x,y,size){
 function drawPixelCoin(ctx,x,y,size){
  ctx.fillStyle='#d18a1c';ctx.fillRect(x+5,y,size-10,size);ctx.fillStyle='#ffd94d';ctx.fillRect(x,y+5,size,size-10);ctx.fillStyle='#fff1a6';ctx.fillRect(x+8,y+8,size-16,size-16);ctx.strokeStyle='#20364a';ctx.lineWidth=4;ctx.strokeRect(x+2,y+2,size-4,size-4);
 }
-function generateQuoteCanvas(q, forcedHeight){
- canvas=$('quoteEdictCanvas');if(!canvas)return;canvas.width=1080;canvas.height=forcedHeight||1280;
- const ctx=canvas.getContext('2d');if(!ctx)return;ctx.imageSmoothingEnabled=false;
- ctx.fillStyle='#79d5f6';ctx.fillRect(0,0,1080,canvas.height);ctx.fillStyle='#fff';
- [[90,80,150,28],[120,52,92,28],[720,96,142,28],[752,68,88,28]].forEach(a=>ctx.fillRect(a[0],a[1],a[2],a[3]));
- ctx.fillStyle='#a6e8ff';ctx.fillRect(0,150,1080,36);
- ctx.fillStyle='#8dd86b';[[0,canvas.height-115,220,115],[220,canvas.height-86,260,86],[480,canvas.height-120,260,120],[740,canvas.height-84,340,84]].forEach(a=>ctx.fillRect(a[0],a[1],a[2],a[3]));
- ctx.fillStyle='#36a953';ctx.fillRect(0,canvas.height-32,1080,32);
- ctx.strokeStyle='#20364a';ctx.lineWidth=14;ctx.strokeRect(28,28,1024,canvas.height-56);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(46,46,988,canvas.height-92);
- ctx.fillStyle='#e9443b';ctx.fillRect(48,48,984,18);drawPixelBlock(ctx,82,88,58);drawPixelBlock(ctx,940,88,58);drawPixelCoin(ctx,520,92,48);
- ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#20364a';ctx.font='bold 28px "Courier New",monospace';ctx.fillText('WORLD 1-1  ·  CHUANKE QUOTATION',540,194);
- ctx.font='bold 76px "Microsoft YaHei",sans-serif';ctx.fillStyle='#e9443b';ctx.fillText('报价全能王',540,282);
- ctx.font='bold 28px "Courier New",monospace';ctx.fillStyle='#20364a';ctx.fillText('CUSTOMER QUOTE CLEAR CARD',540,332);ctx.fillStyle='#20364a';ctx.fillRect(120,358,840,8);
- let y=430;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#20364a';ctx.font='bold 30px "Microsoft YaHei",sans-serif';
- y=fillTextWrap(ctx,'出发日期：'+fmtCN(q.route.date),127,y,830,52,2)+16;ctx.font='bold 36px "Microsoft YaHei",sans-serif';
- y=fillTextWrap(ctx,'航次：'+q.route.name,127,y,830,56,3)+16;ctx.font='29px "Microsoft YaHei",sans-serif';
- y=fillTextWrap(ctx,'舱型：'+window.ChuankePricing.nameCabin(q.cabin),127,y,830,51,3);y=fillTextWrap(ctx,'人数：'+q.people+'人',127,y,830,51,2)+2;
- const roomLabel=q.smartRoomLabel||window.ChuankePricing.stayName(q.stay);y=fillTextWrap(ctx,'入住安排：'+roomLabel,127,y,830,51,3)+4;
- if(q.smartComparedCount)y=fillTextWrap(ctx,'智能方案：已比较'+q.smartComparedCount+'种符合条件的方案',127,y,830,51,2)+3;
- y=fillTextWrap(ctx,'报价政策：'+q.policyName,127,y,830,51,3)+12;
- ctx.fillStyle='#ffd95a';ctx.fillRect(104,y,872,206);ctx.strokeStyle='#20364a';ctx.lineWidth=8;ctx.strokeRect(104,y,872,206);
- ctx.fillStyle='#20364a';ctx.font='bold 29px "Microsoft YaHei",sans-serif';ctx.fillText(q.southAmericaBreakdown?'南极＋南美组合最终价':q.smartMode?'智能最优成交价':'按优惠条款试算合计',142,y+48);
- ctx.fillStyle='#1d3448';ctx.font='bold 68px "Microsoft YaHei",sans-serif';ctx.fillText(money(q.offer),142,y+132);
- ctx.textAlign='right';ctx.fillStyle='#1d3448';ctx.font='bold 25px "Microsoft YaHei",sans-serif';ctx.fillText('约 '+money(q.offer/q.people)+' / 人',940,y+132);
- y+=260;ctx.textAlign='left';ctx.fillStyle='#20364a';ctx.font='28px "Microsoft YaHei",sans-serif';y=drawQuoteBreakdown(ctx,q,y);
- const neededHeight=Math.max(1280,Math.ceil(y+205));if(neededHeight>canvas.height){generateQuoteCanvas(q,neededHeight);return;}
- drawSeal(ctx,866,canvas.height-157);ctx.fillStyle='#20364a';ctx.font='bold 22px "Microsoft YaHei",sans-serif';
- ctx.fillText('本单为计算工具生成的试算凭证，不构成船司保留舱位或锁价承诺。',122,canvas.height-112);ctx.fillText('生成日期：'+fmtCN(bjToday())+'  ·  报价全能王',122,canvas.height-68);
+function generateQuoteCanvas(q){
+ const text=window.ChuankePricing.formatCustomerQuote(q);if(!text)throw Error('当前结果不能生成完整行程报价');
+ canvas=$('quoteEdictCanvas');if(!canvas)return;canvas.width=1080;canvas.height=1100;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.fillStyle='#e5f3ff';ctx.fillRect(0,0,1080,1100);ctx.fillStyle='#fff';ctx.fillRect(60,60,960,980);
+ ctx.fillStyle='#df4c43';ctx.fillRect(60,60,960,14);ctx.strokeStyle='#243c51';ctx.lineWidth=4;ctx.strokeRect(60,60,960,980);
+ ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#243c51';ctx.font='bold 46px "Microsoft YaHei",sans-serif';
+ ctx.fillText('【船客旅行 · 航次报价】',108,170);
+ ctx.fillStyle='#e2eaf0';ctx.fillRect(108,208,864,3);
+ let y=286;const lines=text.split('\n').slice(1).filter(Boolean);
+ lines.forEach(line=>{
+  const final=line.startsWith('最终报价：');
+  if(final){y+=26;ctx.fillStyle='#fff0bd';ctx.fillRect(92,y-56,896,118);}
+  ctx.fillStyle=final?'#b2352e':'#243c51';ctx.font=(final?'bold 44':'36')+'px "Microsoft YaHei",sans-serif';
+  y=fillTextWrap(ctx,line,112,y,850,58)+34;
+ });
 }
+
 function quoteDialogOpen(){
  const q=getQuote();
  if(!q){
    alert('请先确认人数、航次和舱型，确保左侧可计算报价后再生成关卡提示。');
    return;
  }
- quoted=q;
+ quoted=q;quotedText=window.ChuankePricing.formatCustomerQuote(q);
  try{generateQuoteCanvas(q);}
  catch(e){$('quoteEdictStatus').textContent='生成图片失败，请先检查报价条件或更换浏览器。';return;}
  const dialog=$('quoteEdictDialog');
@@ -177,7 +139,7 @@ async function shareImage(){
  }else await downloadImage();
 }
 async function copyText(){
- const t=window.ChuankeApp?.copyText?.()||'';
+ const t=quotedText||'';
  if(!t){$('quoteEdictStatus').textContent='报价尚不可复制，请检查计算条件。';return;}
  if(navigator.clipboard&&window.isSecureContext){
    await navigator.clipboard.writeText(t);

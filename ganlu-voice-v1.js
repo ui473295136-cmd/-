@@ -23,11 +23,25 @@
  const routes=()=>host()?.getData?.()||[];
  const caption=c=>window.ChuankePricing?.nameCabin?.(c)||c.name;
  const cash=n=>'¥'+Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2});
- const state={routeId:null,adults:null,children:0,soloAdults:0,cabinId:'',customer:'new'};
- let recognition=null,listening=false,lastReply=null, speak=false;
+ const state={routeId:null,adults:null,children:0,soloAdults:0,cabinId:'',customer:'new',stay:'double',extensionId:''};
+ let recognition=null,listening=false,lastReply=null, speak=false,starting=false,stopRequested=false,pendingText='';
  const status=s=>{const el=$('voiceStatus');if(el)el.textContent=s;};
+ function keywordMatches(t,pool){
+   const groups=[['南极','南级','南及'],['北极','北级'],['南美','南美洲'],['七国','7国'],['加拉帕戈斯','加帕','加拉帕'],['南乔治亚','南乔'],['海神','seaventure'],['银海','silversea'],['庞洛','ponant'],['阿特拉斯','atlas','环球领航'],['冰岛'],['法罗'],['大溪地'],['春节'],['亚马逊'],['英国','大不列颠']];
+   const compact=t.toLowerCase().replace(/\s/g,'');
+   const terms=groups.filter(g=>g.some(k=>compact.includes(k)));
+   let matches=pool.filter(r=>{const name=JSON.stringify([r.name,r.ship,r.title]).toLowerCase();return terms.every(g=>g.some(k=>name.includes(k)));});
+   if(!terms.length){
+     matches=pool.filter(r=>{const name=String(r.name).replace(/\s/g,'');return name.length>2&&compact.includes(name.toLowerCase());});
+     if(!matches.length){
+       const tokens=compact.replace(/(?:多少钱|报价|报名|新客|老客|成人|儿童|海景|阳台|套房|舷窗|[零一二两三四五六七八九十\d]+[人位层楼])/g,' ').split(/[\s，。,.？?]+/).filter(x=>x.length>=3);
+       matches=pool.filter(r=>tokens.some(k=>String(r.name).toLowerCase().includes(k)));
+     }
+   }
+   return {specified:terms.length>0||matches.length>0,matches};
+ }
  function routeFromText(raw){
-   const t=raw.replace(/\s+/g,' ').replace(/０/g,'0');
+   const t=raw.normalize('NFKC').replace(/\s+/g,' ').replace(/海景放|海景坊/g,'海景房').replace(/老克/g,'老客');
    let date=null,year=null;
    let m=t.match(/(20\d{2})[年.\-/](\d{1,2})[月.\-/](\d{1,2})/);
    if(m){year=Number(m[1]);date=String(m[2]).padStart(2,'0')+String(m[3]).padStart(2,'0');}
@@ -56,14 +70,18 @@
      const matches=routes().filter(r=>r.date.slice(5).replace('-','')===date&&(!year||Number(r.date.slice(0,4))===year));
      if(matches.length===1)return {route:matches[0],specified:true};
      if(matches.length>1){
-       const narrowed=matches.filter(r=>(/南美|七国/.test(t)?/南美|七国/.test(r.name):/加拉帕戈斯|加帕/.test(t)?/加拉帕戈斯|厄瓜多尔/.test(r.name):/南极/.test(t)?/南极/.test(r.name):true));
+       const keyword=keywordMatches(t,matches);
+       const narrowed=keyword.specified?keyword.matches:matches;
        if(narrowed.length===1)return {route:narrowed[0],specified:true};
        return {ambiguous:narrowed.length?narrowed:matches,specified:true};
      }
      return {missing:date,specified:true};
    }
-   const hit=routes().filter(r=>t.includes(r.name.replace(/\s+/g,''))||(t.includes('南美七国')&&/南美七国/.test(r.name)));
-   if(hit.length===1)return {route:hit[0],specified:true};
+   if(/加南美|[+＋]南美|南美延长|延长线|只要南极/.test(t)&&state.routeId&&window.ChuankeSouthAmerica?.options?.[state.routeId])return {route:routes().find(r=>r.id===state.routeId),specified:false};
+   const found=keywordMatches(t,routes());
+   if(found.matches.length===1)return {route:found.matches[0],specified:true};
+   if(found.matches.length>1)return {ambiguous:found.matches,specified:true};
+   if(found.specified)return {missing:'这些关键词',specified:true};
    return {route:routes().find(r=>r.id===state.routeId)||null,specified:false};
  }
  function partyFromText(text){
@@ -128,7 +146,7 @@
  }
  function cabinFromText(r,t){
    const choose=[...r.cabins||[]];
-   if(/不选房型|自动推荐|最便宜的|最低价|随便什么房型/.test(t))return {selected:'',specified:true};
+   if(/不选房型|自动推荐|最便宜|最低价|随便什么房型/.test(t))return {selected:'',specified:true};
    const floor=floorFromText(t),kind=/三人|三床|三人间/.test(t)?'triple':/舷窗/.test(t)?'porthole':/法式阳台/.test(t)?'french':/豪华阳台/.test(t)?'deluxeBalcony':/阳台/.test(t)?'balcony':/海景/.test(t)?'ocean':/套房/.test(t)?'suite':null;
    if(floor===null&&kind===null)return {specified:false};
    let found=choose.filter(c=>{
@@ -143,7 +161,7 @@
      return true;
    });
    if(!found.length)return {notFound:true,floor,kind,specified:true};
-   const available=found.filter(c=>!c.soldOut&&!c.waitlist&&Number.isFinite(c.price));
+   const available=found.filter(c=>{const stock=window.GanluInventory?.getCabinRemaining?.(r.id,c.id);return !c.soldOut&&!c.waitlist&&Number.isFinite(c.price)&&(stock==null||stock>0);});
    if(available.length===1)return {selected:available[0].id,specified:true};
    if(available.length>1)return {ambiguous:available.slice(0,6),floor,kind,specified:true};
    return {unavailable:found,specified:true};
@@ -160,7 +178,7 @@
      const actions=document.createElement('div');actions.className='voiceBubbleChoices';
      suggestions.forEach(item=>{
        const b=document.createElement('button');b.type='button';b.textContent=item.label;
-       b.addEventListener('click',()=>submit(item.query));actions.appendChild(b);
+       b.addEventListener('click',()=>submit(item.query,item.selection||{}));actions.appendChild(b);
      });
      node.appendChild(actions);
    }
@@ -175,6 +193,7 @@
  }
  function reply(content,quote=null,choices=[]){
    lastReply=quote;
+   if(!quote)status('请根据上方提示补充或选择报价条件');
    message('bot',content,quote?.shortText||null,choices);
    if(speak&&window.speechSynthesis){
      const text=content.slice(0,210).replace(/[【】·¥]/g,' ');
@@ -182,20 +201,25 @@
      const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1;window.speechSynthesis.speak(u);
    }
  }
- function submit(raw){
-   const text=String(raw||'').trim();if(!text)return;
+ function submit(raw,selection={}){
+   let text=String(raw||'').trim();if(!text)return;
+   if(pendingText&&!selection.routeId)text=pendingText+' '+text;
+   pendingText='';
    $('voiceText').value='';
    message('user',text);
+   status('正在匹配航次、人数和房型…');
    if(/帮助|怎么用|怎么问|示例/.test(text)){reply('你可以说：“三个成人报名1204，四层海景房多少钱？有什么优惠？”\n也可以继续说“换成五层海景房”或“两大一小”。');return;}
-   const routeCheck=routeFromText(text);
+   const routeCheck=selection.routeId?{route:routes().find(r=>r.id===selection.routeId),specified:true}:routeFromText(text);
    if(routeCheck.missing){reply('没有找到 '+routeCheck.missing+' 的航次，请核对出发日期。');return;}
    if(routeCheck.ambiguous){
-     reply('这个日期对应多个航次，请说明目的地或航次名称。',null,routeCheck.ambiguous.map(r=>({label:r.date+' · '+r.name,query:r.date+' '+r.name})));
+     pendingText=text;
+     reply('找到多个相关航次，请选一个（人数和房型会保留）：',null,routeCheck.ambiguous.map(r=>({label:r.date+' · '+r.name+(r.soldOut?' · 已售罄':''),query:text,selection:{routeId:r.id}})));
      return;
    }
    const r=routeCheck.route;
    if(!r){reply('请先告诉我航次，例如“1204南极”或“2027年1月18日”。');return;}
-   if(state.routeId!==r.id){state.cabinId='';state.soloAdults=0;}
+   if(state.routeId!==r.id){state.cabinId='';state.soloAdults=0;state.stay='double';state.extensionId='';}
+   if(r.soldOut||r.departed){reply('该航次已售罄或已出发，请选择其他航次。');return;}
    state.routeId=r.id;
    const customer=/老客|老客户|复购|老会员/.test(text)?'old':/新客|新客户|首次报名/.test(text)?'new':state.customer;
    state.customer=customer;
@@ -207,18 +231,35 @@
      else if(/拼住|双人入住|两人一间/.test(text))state.soloAdults=0;
    }else if(party.soloAdults!==null)state.soloAdults=party.soloAdults;
    if(state.adults===null){reply('收到航次：'+r.date+' '+r.name+'。\n请问几位成人、几位儿童？');return;}
-   const cabin=cabinFromText(r,text);
+   const cabin=selection.cabinId?{selected:selection.cabinId,specified:true}:cabinFromText(r,text);
    if(cabin.notFound){reply('这条航次没有找到对应楼层或房型，请重新描述房型，或者说“自动推荐”。');return;}
    if(cabin.unavailable){reply('所说的房型当前是售罄、候补或价格待确认状态。请换一个房型。');return;}
    if(cabin.ambiguous){
-     reply('你说的“'+(cabin.floor??'当前')+'层”有多个房型，价格不同，请选择具体房型：',null,cabin.ambiguous.map(c=>({label:caption(c)+' '+cash(c.price)+'/人',query:caption(c)})));
+     reply('你说的“'+(cabin.floor??'当前')+'层”有多个房型，价格不同，请选择具体房型：',null,cabin.ambiguous.map(c=>({label:caption(c)+' '+cash(c.price)+'/人',query:text,selection:{routeId:r.id,cabinId:c.id}})));
      return;
    }
    if(cabin.specified)state.cabinId=cabin.selected;
-   const q=host()?.voiceQuote?.({routeId:r.id,adults:state.adults,children:state.children,soloAdults:state.soloAdults,cabinId:state.cabinId,customer:state.customer});
+   if(/单人入住|单住|独住|单间/.test(text))state.stay='single';
+   if(/拼住|双人入住|两人一间/.test(text))state.stay='double';
+   if(/三人入住|三人一间/.test(text))state.stay='triple';
+   if(state.soloAdults>0&&state.soloAdults<state.adults){reply('这组客人包含部分单住，请在报价工作台分房计算，避免漏算单房差。');return;}
+   const extensions=window.ChuankeSouthAmerica?.options?.[r.id]||[];
+   const wantsExtension=/加南美|[+＋]南美|南美延长|南美[一二两三四五六七八九十\d]+国|延长线/.test(text);
+   if(/不加南美|不要南美|取消南美|只要南极/.test(text))state.extensionId='';
+   else if(selection.extensionId)state.extensionId=selection.extensionId;
+   else if(wantsExtension){
+     const number=text.match(/南美([一二两三四五六七八九十\d]+)国/),plan=text.match(/(?:南美|延长线).*?方案\s*([ABCabc])/);
+     const count=number?cnNum(number[1]):null;
+     const found=extensions.filter(x=>(!plan||x.id===plan[1].toUpperCase())&&(!count||x.countries.split('、').length===count));
+     if(found.length===1)state.extensionId=found[0].id;
+     else if(found.length>1){reply('请选择南美延长线，人数和舱型已保留：',null,found.map(x=>({label:'方案'+x.id+' · '+x.countries,query:text,selection:{routeId:r.id,extensionId:x.id,cabinId:state.cabinId}})));return;}
+     else {reply('没有匹配的南美延长线，请在报价工作台选择可用方案。');return;}
+   }
+   const q=host()?.voiceQuote?.({routeId:r.id,adults:state.adults,children:state.children,soloAdults:state.soloAdults,cabinId:state.cabinId,customer:state.customer,stay:state.stay,extensionId:state.extensionId});
    if(!q){reply('报价组件尚未加载完成，请刷新网页后再试。');return;}
    if(!q.ok){reply(q.reason+'\n你可以修改人数、改选房型，或说“自动推荐”。');return;}
    reply(q.overview,q);
+   window.dispatchEvent(new CustomEvent('ganlu:voice-quote-success',{detail:{...q,customer:state.customer,cabinId:state.cabinId}}));
    status('报价已按现有航次价格及政策核算');
  }
  const FLOAT_STORE='ganlu-voice-dot-position-v1';
@@ -274,68 +315,41 @@
    else top=r.top+r.height/2-ph/2;
    panel.style.top=clamp(top,12,Math.max(12,v.height-ph-12))+'px';
  }
- function initFloatingDot(button){
-   restoreFloat(button);
+ function bindHold(button,floating){
+   let held=false,timer=null,ignoreUntil=0;
+   button.addEventListener('contextmenu',e=>e.preventDefault());
    button.addEventListener('pointerdown',e=>{
-     if(e.pointerType==='mouse'&&e.button!==0)return;
-     // A fresh tap after a drag must work immediately; only the drag-generated click is ignored.
-     ignoreFloatClickUntil=0;
-     const r=button.getBoundingClientRect();
-     touchState={pointerId:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,dragged:false};
-     try{button.setPointerCapture(e.pointerId);}catch(err){}
+     if(e.button!==0||!e.isPrimary)return;
+     held=false;try{button.setPointerCapture(e.pointerId);}catch{}
+     timer=setTimeout(()=>{held=true;ignoreUntil=Date.now()+1200;setOpen(true,false);startVoice(false);},280);
    });
-   button.addEventListener('pointermove',e=>{
-     const p=touchState;
-     if(!p||p.pointerId!==e.pointerId)return;
-     const dx=e.clientX-p.x,dy=e.clientY-p.y;
-     if(!p.dragged&&Math.hypot(dx,dy)<=6)return;
-     p.dragged=true;
-     button.classList.add('dragging');
-     placeFloat(button,p.left+dx,p.top+dy);
-     if(!$('voicePanel').hidden)positionVoicePanel();
-     if(e.cancelable)e.preventDefault();
-   });
-   const finish=e=>{
-     if(!touchState||touchState.pointerId!==e.pointerId)return;
-     const dragged=touchState.dragged;touchState=null;
-     button.classList.remove('dragging');
-     try{if(button.hasPointerCapture?.(e.pointerId))button.releasePointerCapture(e.pointerId);}catch(err){}
-     if(dragged){
-       snapFloat(button);
-       ignoreFloatClickUntil=Date.now()+550;
-       if(!$('voicePanel').hidden)positionVoicePanel();
-     }
-   };
-   button.addEventListener('pointerup',finish);
-   button.addEventListener('pointercancel',finish);
-   button.addEventListener('keydown',e=>{
-     if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
-     e.preventDefault();
-     const r=button.getBoundingClientRect();
-     const dx=e.key==='ArrowLeft'?-20:e.key==='ArrowRight'?20:0;
-     const dy=e.key==='ArrowUp'?-20:e.key==='ArrowDown'?20:0;
-     placeFloat(button,r.left+dx,r.top+dy);
-     snapFloat(button);
-     if(!$('voicePanel').hidden)positionVoicePanel();
-   });
-   window.addEventListener('resize',()=>{
-     if(!restoreFloat(button)){
-       const b=floatBounds(button),r=button.getBoundingClientRect();
-       placeFloat(button,r.left<b.v.width/2?b.minX:b.maxX,r.top);
-     }
-     if(!$('voicePanel').hidden)positionVoicePanel();
-   });
+   function release(e){
+     clearTimeout(timer);
+     if(held){ignoreUntil=Date.now()+900;stopVoice(e.type==='pointercancel');held=false;}
+   }
+   button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);
+   button.addEventListener('lostpointercapture',release);
+   button.addEventListener('click',e=>{if(Date.now()<ignoreUntil){e.preventDefault();return;}if(floating)setOpen($('voicePanel').hidden);else startVoice(true);});
+   window.addEventListener('blur',()=>{clearTimeout(timer);if(held){held=false;stopVoice(true);}});
  }
- function setOpen(visible){
+ function stopVoice(cancel=false){
+   stopRequested=true;
+   if(recognition&&listening){if(cancel)recognition.abort();else recognition.stop();}
+ }
+ function initFloatingDot(button){
+   restoreFloat(button);bindHold(button,true);
+   window.addEventListener('resize',()=>{restoreFloat(button);if(!$('voicePanel').hidden)positionVoicePanel();});
+ }
+ function setOpen(visible,focus=true){
    const panel=$('voicePanel'),button=$('voiceOpen');
    panel.hidden=!visible;
    button.setAttribute('aria-expanded',String(visible));
    button.classList.toggle('voiceActive',visible);
    if(visible){
      positionVoicePanel();
-     if(window.innerWidth>640)$('voiceText').focus();
-     status('输入文字或点击麦克风，说出航次和人数');
-   }else if(listening&&recognition){recognition.stop();}
+     if(focus&&window.innerWidth>640)$('voiceText').focus();
+     status('长按麦克风说话，松开转文字；也可直接输入关键词');
+   }else {stopVoice(true);}
  }
  function recognitionHints(){
    const hints=new Map();
@@ -406,17 +420,18 @@
      wrap.appendChild(b);
    });
  }
- function startVoice(){
+ function startVoice(toggle=true){
    const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!Engine){status('当前浏览器不支持语音识别，请使用 Chrome / Edge，或直接输入文字。');return;}
-   if(listening){recognition?.stop();return;}
+   if(listening||starting){if(toggle)stopVoice();return;}
+   stopRequested=false;starting=true;
    try{
      recognition=new Engine();recognition.lang='zh-CN';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=5;
      const hasContextHints=applyRecognitionHints(recognition);
      let finalTranscript='';
      $('voiceText').value='';
      showRecognitionOptions([]);
-     recognition.onstart=()=>{listening=true;$('voiceMic').classList.add('recording');status(hasContextHints?'已加载航次、船名和舱型词库辅助识别，请开始说话…':'当前浏览器不支持专业词库辅助识别；仍可使用多候选和人工校对，建议升级 Chrome / Edge。请开始说话…');};
+     recognition.onstart=()=>{starting=false;listening=true;if(stopRequested){recognition.stop();return;}$('voiceMic').classList.add('recording');$('voiceOpen').classList.add('recording');status('正在听… 松开转成文字，核对后计算报价');};
      recognition.onresult=e=>{
        const segments=[];
        let finalIndex=-1;
@@ -444,23 +459,23 @@
        status(e.error==='not-allowed'?'麦克风权限被拒绝，可在浏览器地址栏允许后重试。':e.error==='no-speech'?'没有听到清晰语音，请靠近麦克风再说一次。':'识别失败（'+e.error+'），也可以直接输入文字。');
      };
      recognition.onend=()=>{
-       listening=false;$('voiceMic').classList.remove('recording');
+       starting=false;listening=false;$('voiceMic').classList.remove('recording');$('voiceOpen').classList.remove('recording');
        const text=finalTranscript.trim()||$('voiceText').value.trim();
        if(text){
          $('voiceText').value=text;
-         status('识别完成。请核对航次、人数和房型，必要时选择候选文字或直接修改，再点击“发送报价”。');
+         status('识别完成。请核对航次、人数和房型，必要时选择候选文字或直接修改，再点击“计算报价”。');
        }else if(!$('voiceStatus').textContent.includes('失败')&&!$('voiceStatus').textContent.includes('拒绝')&&!$('voiceStatus').textContent.includes('没有听到'))status('没有识别到文字，请再试一次或直接输入。');
      };
      recognition.start();
-   }catch(e){status('无法启动语音识别，请检查麦克风权限或改用文字输入。');}
+   }catch(e){starting=false;listening=false;status('无法启动语音识别，请检查麦克风权限或改用文字输入。');}
  }
  function init(){
    const btn=$('voiceOpen'),panel=$('voicePanel');
    if(!btn||!panel)return;
    initFloatingDot(btn);
-   btn.addEventListener('click',e=>{if(Date.now()<ignoreFloatClickUntil){e.preventDefault();return;}setOpen(panel.hidden);});
    $('voiceClose').addEventListener('click',()=>setOpen(false));
-   $('voiceMic').addEventListener('click',startVoice);
+   bindHold($('voiceMic'),false);
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setOpen(false);btn.focus();}});
    $('voiceSend').addEventListener('click',()=>{showRecognitionOptions([]);submit($('voiceText').value);});
    $('voiceText').addEventListener('input',()=>{showRecognitionOptions([]);});
    $('voiceText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit(e.currentTarget.value);}});
