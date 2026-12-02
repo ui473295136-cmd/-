@@ -39,7 +39,23 @@
   const status=$('palaceStatus');if(!status||!status.classList.contains('success'))return;
   const sig=quoteSignature();if(sig&&sig!==lastSignature){lastSignature=sig;reward()}
  }
+ function initTheme(){
+  const toggle=$('themeToggle'),label=$('themeLabel'),icon=$('themeIcon');
+  if(!toggle)return;
+  const system=window.matchMedia('(prefers-color-scheme: dark)');
+  function apply(theme){
+   const dark=theme==='dark';document.documentElement.dataset.theme=theme;
+   toggle.setAttribute('aria-pressed',String(dark));toggle.setAttribute('aria-label',dark?'切换到白天模式':'切换到夜间模式');
+   label.textContent=dark?'夜间模式':'白天模式';icon.textContent=dark?'☾':'☀';
+   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#111f38':'#e2f1ff');
+  }
+  apply(document.documentElement.dataset.theme==='dark'?'dark':'light');
+  toggle.addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';apply(theme);try{localStorage.setItem('quote-powerup-theme-v1',theme)}catch(e){}});
+  system.addEventListener?.('change',e=>{try{if(!localStorage.getItem('quote-powerup-theme-v1'))apply(e.matches?'dark':'light')}catch(error){}});
+  window.addEventListener('storage',e=>{if(e.key==='quote-powerup-theme-v1')apply(e.newValue==='dark'?'dark':e.newValue==='light'?'light':system.matches?'dark':'light')});
+ }
  function init(){
+  initTheme();
   renderCoins();
   const status=$('palaceStatus');
   if(status){lastSignature=quoteSignature();new MutationObserver(checkSuccess).observe(status,{attributes:true,childList:true,subtree:true,attributeFilter:['class']})}
@@ -55,9 +71,10 @@
     if(open)tipButton.classList.add('powerupJump');else tipButton.classList.remove('powerupJump');
    });
    document.addEventListener('click',e=>{
-    if(!tip.hidden&&!tip.contains(e.target)&&e.target!==tipButton){tip.hidden=true;tipButton.setAttribute('aria-expanded','false')}
+    if(!tip.hidden&&!tip.contains(e.target)&&!tipButton.contains(e.target)){tip.hidden=true;tipButton.setAttribute('aria-expanded','false')}
    });
   }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tip&&!tip.hidden){tip.hidden=true;tipButton.setAttribute('aria-expanded','false');tipButton.focus()}});
   document.addEventListener('click',e=>{
    const button=e.target.closest('button');if(!button||button.disabled)return;
    if(['copyCustomer','openQuoteEdict','drawSign','voiceOpen','jumpPrice'].includes(button.id)){
