@@ -18,18 +18,12 @@
  if(!desktop.matches)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const sprite=[...(brandSprite?.querySelectorAll('rect')||[])].map(r=>({
-   x:Number(r.getAttribute('x'))||0,
-   y:Number(r.getAttribute('y'))||0,
-   color:r.getAttribute('fill')||'#333'
- }));
- if(!sprite.length)return;
- const spriteW=16,spriteH=16,W=1000,H=260,floor=220;
+ const spriteW=64,spriteH=78,W=1000,H=260,floor=220;
  const blocks=[{x:230,y:124,w:36,h:34,hit:false,bump:0},{x:470,y:124,w:36,h:34,hit:false,bump:0},{x:710,y:124,w:36,h:34,hit:false,bump:0}];
- let player=null,mushrooms=[],collected=0,gameOpen=false,playing=false,paused=false,won=false,raf=0,last=0,keys=new Set(),finale=null;
+ let player=null,mushrooms=[],collected=0,gameOpen=false,playing=false,paused=false,won=false,raf=0,last=0,keys=new Set(),finale=null,finaleTimers=[];
  function sizeFor(scale){return {w:spriteW*scale,h:spriteH*scale};}
  function resetGame(){
-   const scale=2.15,size=sizeFor(scale);
+   const scale=.58,size=sizeFor(scale);
    player={x:36,y:floor-size.h,w:size.w,h:size.h,scale,vy:0,ground:true,facing:1};
    mushrooms=[];collected=0;paused=false;won=false;keys.clear();
    blocks.forEach(b=>{b.hit=false;b.bump=0;});
@@ -38,16 +32,65 @@
  }
  const score=$('arcadeScore'),pauseButton=$('arcadePause'),resetButton=$('arcadeReset');
  function scoreText(s){if(score)score.textContent=s;}
- function drawMario(x,y,scale,facing=1,crouch=false,look=false){
+ function drawMario(x,y,scale,facing=1,crouch=false){
+   const moving=keys.has('left')||keys.has('right');
+   const phase=moving?Math.sin(performance.now()/78)*.22:0;
    ctx.save();
    ctx.translate(Math.round(x),Math.round(y));
    if(facing<0){ctx.translate(spriteW*scale,0);ctx.scale(-1,1);}
-   if(crouch)ctx.scale(1,.72);
-   for(const p of sprite){ctx.fillStyle=p.color;ctx.fillRect(p.x*scale,p.y*scale,scale,scale);}
-   if(look){
-     ctx.fillStyle='#fff';ctx.fillRect(6*scale,5*scale,2*scale,2*scale);ctx.fillRect(10*scale,5*scale,2*scale,2*scale);
-     ctx.fillStyle='#211916';ctx.fillRect(7*scale,6*scale,scale,scale);ctx.fillRect(11*scale,6*scale,scale,scale);
-   }
+   ctx.scale(scale,scale);
+   if(crouch){ctx.translate(0,13);ctx.scale(1,.84);}
+   ctx.lineJoin='round';ctx.lineCap='round';
+
+   // Shoes and legs: a small, smooth cartoon character rather than pixel tiles.
+   ctx.save();ctx.translate(25,58);ctx.rotate(phase);
+   ctx.fillStyle='#2457a7';ctx.beginPath();ctx.roundRect(-7,-4,15,15,5);ctx.fill();
+   ctx.fillStyle='#663a2b';ctx.beginPath();ctx.ellipse(-1,12,12,6,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f4c48d';ctx.beginPath();ctx.ellipse(1,10,8,2,0,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+   ctx.save();ctx.translate(42,58);ctx.rotate(-phase);
+   ctx.fillStyle='#2457a7';ctx.beginPath();ctx.roundRect(-7,-4,15,15,5);ctx.fill();
+   ctx.fillStyle='#663a2b';ctx.beginPath();ctx.ellipse(1,12,12,6,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f4c48d';ctx.beginPath();ctx.ellipse(3,10,8,2,0,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+
+   // Red shirt and blue overalls.
+   ctx.fillStyle='#e33b32';ctx.beginPath();ctx.moveTo(18,32);ctx.quadraticCurveTo(31,25,46,33);ctx.lineTo(53,52);ctx.quadraticCurveTo(48,59,43,55);ctx.lineTo(40,46);ctx.lineTo(40,66);ctx.quadraticCurveTo(32,72,22,66);ctx.lineTo(23,46);ctx.lineTo(17,55);ctx.quadraticCurveTo(10,58,8,52);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#245db5';ctx.beginPath();ctx.moveTo(19,43);ctx.quadraticCurveTo(31,38,45,43);ctx.lineTo(47,65);ctx.quadraticCurveTo(33,73,19,65);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#3779d1';ctx.beginPath();ctx.roundRect(20,36,8,20,4);ctx.roundRect(37,36,8,20,4);ctx.fill();
+   ctx.fillStyle='#f6d36c';ctx.beginPath();ctx.arc(24,48,2.5,0,Math.PI*2);ctx.arc(41,48,2.5,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#183e7c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(21,60);ctx.lineTo(45,60);ctx.stroke();
+
+   // Arms and white cartoon gloves.
+   ctx.save();ctx.translate(15,40);ctx.rotate(-phase*.55-.12);
+   ctx.fillStyle='#e33b32';ctx.beginPath();ctx.roundRect(-7,-5,12,19,5);ctx.fill();
+   ctx.fillStyle='#f4c48d';ctx.beginPath();ctx.roundRect(-5,10,9,11,4);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-1,23,7,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#d8dce4';ctx.lineWidth=1;ctx.stroke();
+   ctx.restore();
+   ctx.save();ctx.translate(48,40);ctx.rotate(phase*.55+.12);
+   ctx.fillStyle='#e33b32';ctx.beginPath();ctx.roundRect(-1,-5,12,19,5);ctx.fill();
+   ctx.fillStyle='#f4c48d';ctx.beginPath();ctx.roundRect(2,10,9,11,4);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(7,23,7,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#d8dce4';ctx.lineWidth=1;ctx.stroke();
+   ctx.restore();
+
+   // Head, hair, face and expressive features.
+   ctx.fillStyle='#633b2e';ctx.beginPath();ctx.arc(32,23,18,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f5c895';ctx.beginPath();ctx.ellipse(33,24,15,17,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#633b2e';ctx.beginPath();ctx.arc(18,24,6,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(27,21,3.2,5,0,0,Math.PI*2);ctx.ellipse(38,21,3.2,5,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#24252a';ctx.beginPath();ctx.arc(28,22,1.8,0,Math.PI*2);ctx.arc(39,22,1.8,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#e9a96e';ctx.beginPath();ctx.ellipse(43,29,5,4,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f1ad83';ctx.beginPath();ctx.arc(44,30,5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#513127';ctx.beginPath();ctx.moveTo(21,29);ctx.quadraticCurveTo(24,26,29,29);ctx.quadraticCurveTo(33,26,37,29);ctx.quadraticCurveTo(41,27,44,30);ctx.quadraticCurveTo(41,38,33,36);ctx.quadraticCurveTo(24,38,21,29);ctx.fill();
+   ctx.strokeStyle='#9d4d3d';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(35,35,4,0.15,1.8);ctx.stroke();
+
+   // Red cap with a small white emblem.
+   ctx.fillStyle='#a92728';ctx.beginPath();ctx.moveTo(14,13);ctx.quadraticCurveTo(14,-2,31,-3);ctx.quadraticCurveTo(48,-3,51,12);ctx.lineTo(48,16);ctx.lineTo(18,17);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#e8443b';ctx.beginPath();ctx.ellipse(33,12,21,5,0,Math.PI,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(33,8,5.2,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#d73832';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',33,8.5);
    ctx.restore();
  }
  function drawMushroom(x,y){
@@ -91,7 +134,7 @@
    if(m.taken||won)return;
    m.taken=true;collected++;
    const feet=player.y+player.h;
-   player.scale=2.15+collected*.72;
+   player.scale=.58+collected*.13;
    const size=sizeFor(player.scale);player.w=size.w;player.h=size.h;
    player.y=Math.min(floor-player.h,feet-player.h);
    scoreText('蘑菇 '+collected+' / 3');
@@ -159,6 +202,7 @@
  function closePanel(){
    gameOpen=false;panel.hidden=true;tab.classList.remove('active');tab.setAttribute('aria-expanded','false');
    playing=false;paused=false;keys.clear();if(raf)cancelAnimationFrame(raf);raf=0;
+   if(finale)clearFinale();
  }
  function openPanel(){
    gameOpen=true;panel.hidden=false;tab.classList.add('active');tab.setAttribute('aria-expanded','true');
@@ -177,25 +221,99 @@
    else pauseGame();
  });
  resetButton.addEventListener('click',()=>{if(gameOpen)startGame();});
- function finaleMario(){
-   const target=$('arcadeFinaleMario');if(!target)return;
-   const scale=12;target.width=spriteW*scale;target.height=spriteH*scale;
-   const fctx=target.getContext('2d');
-   sprite.forEach(p=>{fctx.fillStyle=p.color;fctx.fillRect(p.x*scale,p.y*scale,scale,scale);});
-   fctx.fillStyle='#fff';fctx.fillRect(6*scale,5*scale,2*scale,2*scale);fctx.fillRect(10*scale,5*scale,2*scale,2*scale);
-   fctx.fillStyle='#211916';fctx.fillRect(7*scale,6*scale,scale,scale);fctx.fillRect(11*scale,6*scale,scale,scale);
+ function clearFinale(){
+   finaleTimers.forEach(timer=>window.clearTimeout(timer));finaleTimers=[];
+   if(finale){finale.remove();finale=null;}
+   document.documentElement.classList.remove('arcadeNoScroll');
  }
+ function finaleLater(fn,delay){finaleTimers.push(window.setTimeout(fn,delay));}
  function showFinale(){
    if(finale)return;
-   document.body.classList.add('arcadePageShake');document.documentElement.classList.add('arcadeNoScroll');
-   finale=document.createElement('div');finale.className='arcadeFinale';
-   finale.innerHTML='<div class="arcadeFinaleMushroom" aria-hidden="true">🍄</div><div class="arcadeFinaleContent"><div class="arcadeFinaleEyebrow">MUSHROOM POWER · OVERLOAD</div><canvas id="arcadeFinaleMario" class="arcadeFinaleMario" aria-label="转头看向镜头的马里奥"></canvas><div class="arcadeFinaleLook">马里奥转头看向镜头：你还在摸鱼？</div><div class="arcadeFinaleBanner">求求你了，别摸鱼了，上会班吧！</div><button type="button" class="arcadeFinaleClose">我回去报价</button></div>';
-   document.body.appendChild(finale);finaleMario();
-   finale.querySelector('.arcadeFinaleClose').addEventListener('click',()=>{
-     finale.remove();finale=null;document.documentElement.classList.remove('arcadeNoScroll');document.body.classList.remove('arcadePageShake');
-     if(gameOpen)startGame();
-   });
-   window.setTimeout(()=>document.body.classList.remove('arcadePageShake'),1000);
+   document.documentElement.classList.add('arcadeNoScroll');
+   finale=document.createElement('div');finale.className='arcadeFinale';finale.setAttribute('role','dialog');finale.setAttribute('aria-modal','true');finale.setAttribute('aria-label','马里奥通关彩蛋');
+   finale.innerHTML=String.raw`<div class="arcadeFinaleMushroom" aria-hidden="true">🍄</div>
+    <div class="arcadeFinaleStage">
+     <div class="arcadeFinaleSpeech" aria-live="polite">
+      <span class="arcadeFinaleSpeechTail" aria-hidden="true"></span>
+      <span class="arcadeSpeechClose" aria-hidden="true">×</span>
+      <p>别摸鱼了，求求你上会班吧。</p>
+     </div>
+     <div class="arcadeFinaleMarioWrap" aria-hidden="true">
+      <svg class="arcadeCharacter" viewBox="0 0 220 270" xmlns="http://www.w3.org/2000/svg">
+       <defs>
+        <linearGradient id="marioCapGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6558"/><stop offset="1" stop-color="#b9272b"/></linearGradient>
+        <linearGradient id="marioOverallGradient" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4389e4"/><stop offset="1" stop-color="#194b9a"/></linearGradient>
+        <linearGradient id="marioSkinGradient" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdfb2"/><stop offset="1" stop-color="#e9a66e"/></linearGradient>
+       </defs>
+       <ellipse cx="111" cy="258" rx="66" ry="9" fill="#392a24" opacity=".16"/>
+       <g class="arcadeLegBack">
+        <path d="M76 194 Q69 217 76 239 L98 242 Q107 220 106 199Z" fill="#2458a7"/>
+        <path d="M72 235 Q87 229 103 240 Q111 247 103 256 L67 256 Q59 251 72 235Z" fill="#6b3d2d"/>
+        <path d="M70 248 Q83 245 98 250" fill="none" stroke="#f0c58f" stroke-width="3" stroke-linecap="round"/>
+       </g>
+       <g class="arcadeLegFront">
+        <path d="M111 195 Q108 220 119 240 L145 239 Q153 219 145 195Z" fill="url(#marioOverallGradient)"/>
+        <path d="M116 235 Q134 230 151 240 Q160 249 150 257 L112 257 Q104 251 116 235Z" fill="#71412e"/>
+        <path d="M119 248 Q134 245 148 250" fill="none" stroke="#f0c58f" stroke-width="3" stroke-linecap="round"/>
+       </g>
+       <path d="M70 131 Q85 111 112 115 Q146 113 163 137 L158 201 Q116 218 72 200Z" fill="#e43e36"/>
+       <path d="M77 148 Q108 132 153 147 L158 202 Q113 219 72 200Z" fill="url(#marioOverallGradient)"/>
+       <path d="M83 139 Q91 131 101 137 L111 176 L94 181Z" fill="#3274c9"/>
+       <path d="M144 137 Q154 132 161 142 L147 181 L131 176Z" fill="#3274c9"/>
+       <circle cx="98" cy="159" r="5" fill="#ffd46b" stroke="#a66a30" stroke-width="1.5"/>
+       <circle cx="143" cy="159" r="5" fill="#ffd46b" stroke="#a66a30" stroke-width="1.5"/>
+       <path d="M92 190 Q116 197 142 190" fill="none" stroke="#173f83" stroke-width="3" stroke-linecap="round"/>
+       <g class="arcadeLeftArm">
+        <path d="M76 139 Q60 144 55 166 L48 190 Q46 202 57 205 Q68 207 73 195 L91 160Z" fill="#e43e36"/>
+        <path d="M52 190 Q43 203 51 214 Q61 222 70 211 L76 198Z" fill="url(#marioSkinGradient)"/>
+        <path d="M48 207 Q36 211 40 225 Q44 237 58 231 Q69 225 65 215 Q61 205 48 207Z" fill="#fff" stroke="#d6dce8" stroke-width="2"/>
+       </g>
+       <g class="arcadeRightArm">
+        <path d="M151 137 Q173 137 183 158 L194 183 Q198 196 186 201 Q174 205 168 191 L146 160Z" fill="#e43e36"/>
+        <path d="M184 183 Q198 186 203 198 Q207 211 195 216 L180 205Z" fill="url(#marioSkinGradient)"/>
+        <path d="M189 202 Q201 197 210 208 Q217 218 207 228 Q197 238 186 227 Q178 215 189 202Z" fill="#fff" stroke="#d6dce8" stroke-width="2"/>
+        <path d="M192 211 Q198 206 203 212" fill="none" stroke="#d3d8e2" stroke-width="2" stroke-linecap="round"/>
+       </g>
+       <g class="arcadeCharacterHead">
+        <path d="M72 83 Q72 48 108 43 Q147 43 157 79 L151 121 Q136 145 105 141 Q77 136 69 111Z" fill="#613a2d"/>
+        <ellipse cx="79" cy="102" rx="11" ry="15" fill="#d99564"/>
+        <ellipse cx="150" cy="102" rx="11" ry="15" fill="#d99564"/>
+        <path d="M77 81 Q78 55 107 52 Q141 51 153 82 L151 111 Q142 137 111 138 Q82 135 75 111Z" fill="url(#marioSkinGradient)"/>
+        <path d="M81 91 Q91 82 102 89" fill="none" stroke="#754333" stroke-width="5" stroke-linecap="round"/>
+        <path d="M117 89 Q130 81 143 91" fill="none" stroke="#754333" stroke-width="5" stroke-linecap="round"/>
+        <g class="arcadeCharacterEyes">
+         <ellipse cx="99" cy="101" rx="7" ry="10" fill="#fff"/>
+         <ellipse cx="130" cy="101" rx="7" ry="10" fill="#fff"/>
+         <ellipse cx="101" cy="103" rx="3.1" ry="5.2" fill="#26344a"/>
+         <ellipse cx="132" cy="103" rx="3.1" ry="5.2" fill="#26344a"/>
+         <circle cx="102" cy="101" r="1.3" fill="#fff"/>
+         <circle cx="133" cy="101" r="1.3" fill="#fff"/>
+        </g>
+        <path d="M111 105 Q125 103 127 115 Q128 125 115 126 Q104 124 105 116 Q106 109 111 105Z" fill="#efb27f"/>
+        <path d="M84 119 Q91 108 104 116 Q113 109 122 116 Q137 106 146 119 Q143 139 117 137 Q91 139 84 119Z" fill="#553128"/>
+        <path d="M105 137 Q116 143 128 136" fill="none" stroke="#a44e46" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M75 80 Q79 43 111 39 Q146 39 156 78 L148 85 Q115 67 82 88Z" fill="url(#marioCapGradient)"/>
+        <path d="M76 78 Q112 64 157 78 Q165 86 153 91 Q112 81 78 93 Q68 88 76 78Z" fill="#d93331"/>
+        <ellipse cx="116" cy="78" rx="15" ry="12" fill="#fff4e7"/>
+        <text x="116" y="83" fill="#c93231" font-size="15" font-weight="900" text-anchor="middle" font-family="Arial,sans-serif">M</text>
+       </g>
+      </svg>
+     </div>
+    </div>`;
+   document.body.appendChild(finale);
+
+   finaleLater(()=>finale?.classList.add('is-looking'),450);
+   finaleLater(()=>finale?.classList.add('is-speaking'),1120);
+   finaleLater(()=>finale?.classList.add('is-walking'),2900);
+   finaleLater(()=>finale?.classList.add('is-tapping'),4150);
+   finaleLater(()=>{
+     if(!finale)return;
+     finale.classList.add('is-closing');
+     finaleLater(()=>{
+       clearFinale();
+       if(gameOpen)startGame();
+     },520);
+   },4750);
  }
  function actionFor(key){
    const k=String(key).toLowerCase();
