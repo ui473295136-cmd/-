@@ -1,5 +1,5 @@
 
-/* 甘露寺 V8.0 · 今日趣味圣旨与客户报价圣旨 */
+/* 报价全能王 · 每日关卡提示与客户报价通关卡 */
 .edictDaily{position:relative;overflow:hidden;margin-bottom:20px;border:1px solid #dfc7a4;border-radius:19px;background:linear-gradient(122deg,#fffbf1,#f5e9d4 58%,#fffbf2);box-shadow:0 9px 24px rgba(88,62,37,.06);padding:16px 18px}
 .edictDaily:before,.edictDaily:after{content:"";position:absolute;border:1px solid rgba(177,139,94,.25);pointer-events:none;border-radius:50%;width:180px;height:180px;right:-60px;top:-100px}
 .edictDaily:after{width:124px;height:124px;right:-31px;top:-73px}
