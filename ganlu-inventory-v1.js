@@ -111,6 +111,15 @@
    notes:['客人11人＋领队2人','签证：纳米比亚、津巴布韦、博茨瓦纳、南非ETA；赞比亚免签；肯尼亚电子旅行授权ETA＋坦桑尼亚电子签']
   }
  };
+ window.GanluInventory=Object.freeze({
+  getCabinRemaining:function(routeId,cabinId){
+   const route=STOCK[routeId];
+   if(!route||!Array.isArray(route.cabins))return null;
+   const item=route.cabins.find(function(row){return row[2]===cabinId;});
+   if(!item||String(item[1]).trim()==='—'||!Number.isFinite(Number(item[1])))return null;
+   return Number(item[1]);
+  }
+ });
  const esc=function(v){return String(v??'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
  const status=function(n){
   if(n===null||n===undefined||String(n).trim()==='—'||!Number.isFinite(Number(n)))return {cls:'gray',label:'待确认'};
@@ -187,7 +196,7 @@
    extensions.innerHTML=data.extensions.map(function(label){return '<span class="giExt">'+esc(label)+'</span>';}).join('');
    notes.innerHTML=data.notes.map(function(label){return '<div class="giNote">'+esc(label)+'</div>';}).join('');
   }
-  routeSelect.addEventListener('change',render);render();
+  routeSelect.addEventListener('change',render);render();if(typeof app.refreshCabinOptions==='function')app.refreshCabinOptions();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
