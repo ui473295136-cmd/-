@@ -79,7 +79,7 @@
       +'<div class="socialEmojiPicker" id="'+id+'" data-social-emoji-panel hidden>'
       +'<div class="socialEmojiTabs" role="tablist" aria-label="表情分类">'
       +'<button type="button" role="tab" aria-selected="true" class="active" data-social-emoji-tab="common">😀 常用表情</button>'
-      +'<button type="button" role="tab" aria-selected="false" data-social-emoji-tab="palace">👑 甘露寺表情</button>'
+      +'<button type="button" role="tab" aria-selected="false" data-social-emoji-tab="palace">🍄 游戏梗表情</button>'
       +'</div>'
       +group(socialEmojiOptions.common,'common',false)
       +group(socialEmojiOptions.palace,'palace',true)
