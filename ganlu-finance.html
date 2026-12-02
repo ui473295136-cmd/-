@@ -3096,9 +3096,7 @@
    lastDisplayReady=false;
    today=P.bjToday();
    const routeForDefault=route();
-   const selectedCabinForDefault=routeForDefault.cabins.find(c=>c.id===$('cabin').value);
-   const selectedStock=selectedCabinForDefault?(window.GanluInventory?.getCabinRemaining?.(routeForDefault.id,selectedCabinForDefault.id)??null):null;
-   if(!$('cabin').value||(selectedStock!==null&&selectedStock<=0)){const suggestedCabin=defaultCabin(routeForDefault);if(suggestedCabin)$('cabin').value=suggestedCabin.id;}
+   if(!$('cabin').value){const suggestedCabin=defaultCabin(routeForDefault);if(suggestedCabin)$('cabin').value=suggestedCabin.id;}
    const party=getPartyOptions();
    if(route().id==='c0708'&&party.adults===1&&party.children===1){atlasPromo='adult_child';$('atlasPromo').value='adult_child';}
    else if(route().id==='c0708'&&atlasPromo==='adult_child'){atlasPromo='earlybird';$('atlasPromo').value='earlybird';}
