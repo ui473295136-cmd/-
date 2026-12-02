@@ -1,5 +1,5 @@
 
-/* 甘露寺·财务部 V9 | 重点航次政策速查、连走与邀约辅助计算 */
+/* 报价全能王 · 专项政策速查、连走与邀约辅助计算 */
 #policyDesk[hidden],#policyDeskDetail[hidden],#policyDeskJoin[hidden],#policyDeskInvite[hidden],#policyDeskEmpty[hidden],
 #polarBowUpgradeWrap[hidden],#policyDesk [hidden]{display:none!important}
 .policyDesk{border:1px solid #dcc7a7;border-radius:19px;padding:17px 18px 20px;background:linear-gradient(140deg,#fffaf2,#f9f1e4);box-shadow:0 6px 20px rgba(83,57,29,.05);margin:5px 0 20px;color:#614b38}
