@@ -84,8 +84,8 @@ function init(){
    $('offerLabel').textContent='南极＋南美优惠价格';
    $('normalLabel').textContent='南极＋南美原价';
    const combinedReady=ready&&!q.anniversaryUpgradeOnly&&calc&&Number.isFinite(calc.total);
-   $('offerBadge').textContent=combinedReady?(q.policy?.code==='expired'?'政策已过期 · 按原折扣':'南极优惠＋南美95折'):'组合报价待核算';
-   $('offerBadge').classList.toggle('wait',!combinedReady||!q.policy.valid);
+   $('offerBadge').textContent=combinedReady?'南极优惠＋南美95折':'组合报价待核算';
+   $('offerBadge').classList.toggle('wait',!combinedReady);
    $('discountTotal').textContent=combinedReady?money(calc.total):'组合金额待确认';
    $('discountAvg').textContent=combinedReady&&people?'平均约 '+money(calc.total/people)+'/人':'南极主行程金额待确认';
    $('offerCaveat').textContent='南极按实际适用政策计算；南美延长线统一95折，与南极优惠价共同享受。';
@@ -109,9 +109,9 @@ function init(){
   $('offerLabel').textContent=q.anniversaryUpgradeOnly?'升舱补差价':'优惠价格';
   $('discountTotal').textContent=ready?P.money(q.offer):'金额待确认';
   $('discountAvg').textContent=ready?'平均约 '+P.money(q.offer/q.people)+'/人':'补齐价格依据后自动出价';
-  $('offerBadge').textContent=!ready?'待核价':q.policy.code==='jan18porthole'?'0118舷窗专享 · 原价立减':q.policy.code==='anniversary'?'周年庆活动 · 名额有限':q.policy.code==='expired'?'政策过期 · 按原优惠计算':q.policy.code==='upcoming'?'未生效 · 试算':q.policy.code==='unknown'?'日期待确认':q.policy.code==='latest_unconfirmed'?'专项优惠 · 日期待确认':q.route.hasPolicy?'优惠试算':'常规价格';
-  $('offerBadge').classList.toggle('wait',!ready||!q.policy.valid);
-  $('offerCaveat').textContent=ready?(q.anniversaryUpgradeOnly?'仅升舱补差价，不含原合同团款':q.policy.code==='jan18porthole'?'原价减2000/人 · 不叠加折扣':q.policy.code==='anniversary'?'周年庆活动名额有限，额满即止':q.policy.code==='expired'?'按原优惠试算，报名价须重新确认':q.policyName):'请查看下方说明';
+  $('offerBadge').textContent=!ready?'待核价':q.policy.code==='jan18porthole'?'0118舷窗专享 · 原价立减':q.policy.code==='anniversary'?'周年庆专项':q.route.hasPolicy?'优惠试算':'常规价格';
+  $('offerBadge').classList.toggle('wait',!ready);
+  $('offerCaveat').textContent=ready?(q.anniversaryUpgradeOnly?'仅升舱补差价，不含原合同团款':q.policy.code==='jan18porthole'?'原价减2000/人 · 不叠加折扣':q.policy.code==='anniversary'?'周年庆专项优惠':q.policyName):'请查看下方说明';
   $('miniPrice').textContent=ready?P.money(q.offer):'金额待确认';
  }
  function sync(){
