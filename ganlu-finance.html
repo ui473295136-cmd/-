@@ -2962,7 +2962,8 @@
    if(!filtered.length)throw Error('当前目的地/年份分类没有匹配航次。');
    const old=$('route').value;
    $('route').innerHTML=filtered.map(r=>'<option value="'+esc(r.id)+'"'+(r.departed?' class="departedOption"':'')+'>'+esc(formatRouteOption(r))+'</option>').join('');
-   const firstBookable=filtered.find(r=>!r.departed&&!r.soldOut);\n  $('route').value=preserve&&filtered.some(r=>r.id===old)?old:(firstBookable?.id||filtered[0].id);
+   const firstBookable=filtered.find(r=>!r.departed&&!r.soldOut);
+   $('route').value=preserve&&filtered.some(r=>r.id===old)?old:(firstBookable?.id||filtered[0].id);
    $('destinationPickerCount').textContent='当前显示 '+filtered.length+' 条航次 · '+(activeDestination==='全部'?'全部目的地':activeDestination)+(activeYear==='全部'?'':' · '+activeYear+'年');
  }
  function setDestinationFilters(destination,year){
