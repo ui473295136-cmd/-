@@ -221,7 +221,7 @@
 @keyframes voicePulse{50%{box-shadow:0 0 0 7px rgba(197,110,96,.03)}}
 @media(max-width:520px){.voiceFloating{right:12px;bottom:max(16px,env(safe-area-inset-bottom));width:54px;height:54px;min-width:54px;min-height:54px}.voicePanel{right:8px;width:calc(100vw - 16px);bottom:max(62px,calc(env(safe-area-inset-bottom) + 55px));height:min(570px,calc(100dvh - 87px));border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.voiceInputRow #voiceMic.recording{animation:none}}
-.palaceStatus.departed{background:linear-gradient(110deg,#f1f1f1,#fafafa);border-color:#d9d9d9;color:#777}.palaceStatus.departed strong,.palaceStatus.departed small{color:#777}.palaceStatus.departed .icon{background:#e5e5e5;color:#777;box-shadow:none}.quote .pill.departed{background:#ededed;border-color:#d5d5d5;color:#777}#route option.departedOption{color:#999;background:#f0f0f0}</style><link rel="stylesheet" href="./ganlu-social-v1.css?v=20261022-compact3"><link rel="stylesheet" href="./ganlu-edicts-v8.css?v=20261021-v8c"><link rel="stylesheet" href="./ganlu-polar-quest-v1.css?v=20261022-completions1"><link rel="stylesheet" href="./ganlu-mini-banner-v1.css?v=20261022-desktop-position2"><link rel="stylesheet" href="./quote-powerup.css?v=20261202-sales-cleanup1"></head><body>
+.palaceStatus.departed{background:linear-gradient(110deg,#f1f1f1,#fafafa);border-color:#d9d9d9;color:#777}.palaceStatus.departed strong,.palaceStatus.departed small{color:#777}.palaceStatus.departed .icon{background:#e5e5e5;color:#777;box-shadow:none}.quote .pill.departed{background:#ededed;border-color:#d5d5d5;color:#777}#route option.departedOption{color:#999;background:#f0f0f0}</style><link rel="stylesheet" href="./ganlu-social-v1.css?v=20261022-compact3"><link rel="stylesheet" href="./ganlu-edicts-v8.css?v=20261021-v8c"><link rel="stylesheet" href="./ganlu-polar-quest-v1.css?v=20261022-completions1"><link rel="stylesheet" href="./ganlu-mini-banner-v1.css?v=20261022-desktop-position2"><link rel="stylesheet" href="./quote-powerup.css?v=20261202-history1"></head><body>
 <header class="mast">
 <div class="wrap themeBar"><a class="workspaceBrand" href="#quoteWorkspace"><span aria-hidden="true">▣</span> 船客旅行 · 报价工作台</a><button id="themeToggle" class="themeToggle" type="button" aria-label="切换到夜间模式" aria-pressed="false"><span id="themeIcon" aria-hidden="true">☀</span><span id="themeLabel">白天模式</span><span class="themeTrack" aria-hidden="true"><i></i></span></button></div>
 <svg class="powerupSkyArt" viewBox="0 0 1440 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -245,7 +245,7 @@
    <div class="powerupTipPanel" id="powerupTipPanel" hidden>报价通关提示：先核对人数、航次、舱型、入住方式和余舱。报价可算，不等于锁舱。</div>
   </div>
  </div>
- <aside class="ganluVisitorStatus" aria-label="网站访客人数及政策更新时间"><div class="ganluVisitorPrimary"><span class="ganluVisitorDot" aria-hidden="true"></span>本站已有 <strong id="ganluVisitCount">—</strong> 位访客</div><span class="ganluVisitorLatest" id="ganluVisitLatest" aria-live="polite">政策更新时间：查询中…</span></aside>
+ <aside class="ganluVisitorStatus" aria-label="网站访客人数及报价数据更新时间"><div class="ganluVisitorPrimary"><span class="ganluVisitorDot" aria-hidden="true"></span>本站已有 <strong id="ganluVisitCount">—</strong> 位访客</div><div class="ganluVisitorLatest ganluDataUpdateGrid" id="ganluVisitLatest" aria-live="polite"><span>库存更新时间：读取中…</span><span>船票价格更新时间：读取中…</span><span>优惠政策更新时间：读取中…</span></div></aside>
  <div class="ganluAdDesktopSlot" id="ganluAdDesktopSlot" aria-label="桌面广告展示区"></div>
 </div>
 </header>
@@ -253,7 +253,7 @@
 <section class="edictDaily" id="edictDaily" aria-label="今日关卡提示"><div class="edictDailyTop"><strong class="edictDailyLabel">⭐ 今日关卡提示</strong><span class="edictDailyDate" id="edictDailyDate">北京时间</span></div><p class="edictDailyContent" id="edictDailyContent">今日任务：把价格算清楚，把优惠讲明白！</p><span class="edictDailySeal">+100 COINS</span></section>
 
 
-<nav class="workspaceNav" aria-label="页面导航"><a href="#quoteWorkspace" class="navQuote">▣ 报价工作台</a><a href="#complaintPanel">🍄 玩家留言板</a><a href="#polarQuest">⚑ 极地闯关</a><span>选好条件，即时出价</span></nav>
+<nav class="workspaceNav" aria-label="页面导航"><a href="#quoteWorkspace" class="navQuote">▣ 报价工作台</a><a href="#quoteHistory">🧾 报价历史</a><a href="#complaintPanel">🍄 玩家留言板</a><a href="#polarQuest">⚑ 极地闯关</a><span>选好条件，即时出价</span></nav>
 <div class="layout" id="quoteWorkspace"><section class="panel leftPanel"><h2>选择报价条件</h2>
 <div class="form">
 <section class="destinationPicker" aria-label="目的地分类"><div class="destinationPickerHead"><strong>目的地分类</strong></div><div id="destinationTabs" class="destinationTabs" role="group" aria-label="筛选目的地"></div><div id="destinationYears" class="destinationYearBar" role="group" aria-label="筛选出发年份"></div><p id="destinationPickerCount" class="destinationPickerCount" aria-live="polite"></p></section>
@@ -356,10 +356,11 @@
 <div class="quoteGrid"><div class="quote primary"><div class="head"><span id="offerLabel">优惠价格</span> <span class="pill" id="offerBadge">计算中</span></div><div class="amount" id="discountTotal">—</div><div class="person" id="discountAvg">—</div><div class="context" id="offerCaveat">按文件政策测算</div></div>
 <div class="quote secondary"><div class="head" id="normalLabel">原价</div><div class="amount" id="normalTotal">—</div><div class="person" id="normalAvg">—</div><div class="context" id="normalContext">基于行程册原价及能确认的入住附加费</div></div></div>
 <div id="fxPricePanel" class="fxPricePanel hide"></div><div id="groupBanner" class="statusLine hidden"></div>
-<div class="copygrid"><button type="button" class="copy primary" id="copyCustomer">复制简洁客户报价</button><button type="button" class="quoteEdictBtn" id="openQuoteEdict">🏁 生成报价通关卡</button></div>
+<div class="copygrid"><button type="button" class="copy primary" id="copyCustomer">复制简洁客户报价</button><button type="button" class="quoteEdictBtn" id="openQuoteEdict">🏁 生成报价通关卡</button></div><div class="quoteHistorySaveRow"><button type="button" class="quoteHistorySave" id="saveQuoteRecord" disabled>＋ 保存本次报价</button><span id="quoteHistoryStatus" class="quoteHistoryStatus" role="status" aria-live="polite">报价核算通过后，可保存本次报价。</span></div>
 <details class="how quoteMathFold"><summary>内部报价计算明细 · 点击展开</summary><div class="formula" id="explanation">—</div><div class="detailedTitle" id="standardTitle">原价计算</div><div class="stdExplain" id="standardFormula">—</div></details>
 <details id="quoteIssuesFold" class="quoteIssuesFold"><summary>内部核价提醒 · 点击展开</summary><div id="issues" class="issues"></div></details>
 </section></div>
+<section class="panel quoteHistoryPanel" id="quoteHistory" aria-labelledby="quoteHistoryHeading"><div class="quoteHistoryHeader"><div><h2 id="quoteHistoryHeading">🧾 报价历史记录</h2><p>保存当时报价、人数、舱型及对应数据版本，方便复核和追溯。</p></div><div class="quoteHistoryTools"><button type="button" id="quoteHistoryExport">导出 CSV</button><button type="button" id="quoteHistoryClear" class="quoteHistoryClear">清空记录</button></div></div><div class="quoteHistorySubhead"><span id="quoteHistorySummary">当前浏览器保存 0 条</span><span>仅保存在当前浏览器，不同电脑之间不自动同步</span></div><div id="quoteHistoryList" class="quoteHistoryList"><div class="quoteHistoryEmpty"><span>🧾</span><strong>还没有报价记录</strong><p>完成一次报价后，点击「保存本次报价」，记录就会出现在这里。</p></div></div></section>
 <section class="ganluAdCarousel" id="ganluAdCarousel" aria-label="广告位轮播展示">
  <span class="ganluAdLabel">AD · 广告招商</span>
  <div class="ganluAdViewport" aria-live="off">
@@ -3130,6 +3131,7 @@
      q.warnings.push('当前人数为奇数，拼住价格不含单房差；其中1位旅客需要安排与其他客人同舱。若无法安排拼房，请切换“单人住”，系统会按该航次单房差规则重新计算。');
    }
    $('copyCustomer').disabled=!displayReady;
+   $('saveQuoteRecord').disabled=!displayReady;
    $('copyCustomer').textContent='复制简洁客户报价';
    $('palaceStatus').className='palaceStatus '+(r.departed?'departed':displayReady?'success':'fail');
    $('palaceIcon').textContent=displayReady?'✦':'✧';
@@ -3159,6 +3161,7 @@
    $('quoteIssuesFold').open=!displayReady&&issueQ.errors.length>0;
    $('issues').innerHTML=issueQ.errors.map(line=>`<div class="issue error">${esc(line)}</div>`).concat(issueQ.warnings.map(line=>`<div class="issue">${esc(line)}</div>`),issueQ.assumptions.map(line=>`<div class="issue hint">${esc(line)}</div>`)).join('');
    $('copyCustomer').disabled=!displayReady;
+   $('saveQuoteRecord').disabled=!displayReady;
    for(const b of document.querySelectorAll('button[data-people]')){const active=Number(b.dataset.people)===q.adults&&q.children===0;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}
    const partyNow=getPartyOptions(),partyTotal=partyNow.adults+partyNow.children;
    $('minus').disabled=partyNow.adults<=1;$('plus').disabled=!Number.isInteger(partyTotal)||partyTotal>=100;
@@ -3262,7 +3265,43 @@
      '\n适用优惠：'+(q.policyName||'按当前航次已录入政策计算');
    return {ok:true,routeId:r.id,title:formatRouteTitle(r),cabin:P.nameCabin(c),room:P.stayName(stay),stay,adults,children,people,offer:q.offer,perPerson:(q.offer/people).toFixed(2),policy:q.policyName||'按当前航次已录入政策计算',expired:q.policy?.code==='expired',warnings:q.warnings||[],mode:'manual',shortText:typeof P.customerText==='function'?P.customerText(q):overview,overview};
  }
- window.ChuankeApp={getResult:getDisplayedQuote,getData:()=>data,copyText,rerender:render,refreshCabinOptions:()=>{refreshCabinOptions(route(),true);updateStay();updateAtlasPromoUI();render();},voiceQuote};
+ function captureQuoteState(){
+  const fields={};
+  document.querySelectorAll('.leftPanel .form input[id],.leftPanel .form select[id],.leftPanel .form textarea[id]').forEach(el=>{
+   const item={type:el.type,value:el.value};
+   if(el.type==='checkbox'||el.type==='radio')item.checked=el.checked;
+   fields[el.id]=item;
+  });
+  return {fields,customer,stay,atlasPromo};
+ }
+ function loadQuoteState(record){
+  if(!record||typeof record!=='object')return false;
+  const fields=record.formState?.fields||{};
+  const routeId=record.routeId||fields.route?.value;
+  if(!data.some(item=>item.id===routeId))return false;
+  $('route').value=routeId;
+  onRoute();
+  Object.entries(fields).forEach(([id,item])=>{
+   if(id==='route')return;
+   const el=$(id);if(!el||!item)return;
+   if(item.type==='checkbox'||item.type==='radio')el.checked=Boolean(item.checked);
+   else if(item.value!==undefined){
+    if(el.tagName==='SELECT'&&!Array.from(el.options).some(option=>option.value===String(item.value)))return;
+    el.value=String(item.value);
+   }
+  });
+  if(!fields.cabin&&record.cabinId)$('cabin').value=record.cabinId;
+  if(!fields.adultCount&&record.adults)$('adultCount').value=record.adults;
+  if(!fields.childCount)$('childCount').value=record.children??0;
+  customer=record.formState?.customer||record.customerType||'new';
+  stay=record.formState?.stay||record.stay||'double';
+  atlasPromo=record.formState?.atlasPromo||$('atlasPromo').value||'earlybird';
+  setChoice('customerType','type',customer);
+  setChoice('stayType','stay',stay);
+  updateStay();updateAtlasPromoUI();updateShipOnlyUI();render();
+  return true;
+ }
+ window.ChuankeApp={getResult:getDisplayedQuote,getData:()=>data,copyText,rerender:render,captureState:captureQuoteState,loadQuote:loadQuoteState,refreshCabinOptions:()=>{refreshCabinOptions(route(),true);updateStay();updateAtlasPromoUI();render();},voiceQuote};
  init();
 })();
 </script>
@@ -3399,9 +3438,9 @@
 </script>
 <script defer src="./ganlu-social-v1.js?v=20261202-player2"></script><script defer src="./ganlu-edicts-v8.js?v=20261202-no-expiry1"></script>
 <script defer src="./ganlu-polar-quest-v1.js?v=20261022-completions1"></script>
-<script defer src="./ganlu-mini-banner-v1.js?v=20261026-policy-updated1"></script>
+<script defer src="./ganlu-data-meta-v1.js?v=20261202-data-meta1"></script><script defer src="./ganlu-mini-banner-v1.js?v=20261202-data-timestamps1"></script>
 
-<script defer src="./ganlu-south-america-v1.js?v=20261202-no-expiry1"></script><script defer src="./ganlu-inventory-v1.js?v=20261202-stock6-default-sync2"></script>
+<script defer src="./ganlu-south-america-v1.js?v=20261202-no-expiry1"></script><script defer src="./ganlu-inventory-v1.js?v=20261202-stock6-default-sync2"></script><script defer src="./ganlu-quote-history-v1.js?v=20261202-history1"></script>
 
 <button type="button" id="voiceOpen" class="voiceFloating" aria-controls="voicePanel" aria-expanded="false" aria-label="拖动调整位置，轻点打开语音报价助手" title="轻点语音问价 · 按住拖动位置"><span class="voiceFloatingInner" aria-hidden="true"><svg class="voiceFloatingMic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"></path></svg></span></button>
 <section id="voicePanel" class="voicePanel" role="dialog" aria-modal="false" aria-labelledby="voiceTitle" hidden>
