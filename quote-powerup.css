@@ -498,3 +498,29 @@ html body .quoteHistoryPanelStatus{font-size:11px;color:var(--muted)}html body .
 html body .quoteHistoryFacts{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:900px){html body .quoteHistoryFacts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){html body .quoteHistoryFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Compact, collapsed data timestamp disclosure */
+html body .ganluVisitorStatus{grid-template-columns:max-content minmax(0,1fr)!important;gap:8px 12px!important}
+html body .ganluDataUpdateFold{grid-column:2;justify-self:end;align-self:center;min-width:0;font-size:9px!important;line-height:1.25!important;color:var(--muted)!important}
+html body .ganluDataUpdateFold>summary{display:inline-flex;align-items:center;gap:4px;list-style:none;cursor:pointer;font-size:9px!important;font-weight:500!important;color:var(--muted)!important;opacity:.72;padding:2px 0!important;white-space:nowrap}
+html body .ganluDataUpdateFold>summary::-webkit-details-marker{display:none}
+html body .ganluDataUpdateFold>summary:after{content:"⌄";font-size:10px!important;opacity:.7}
+html body .ganluDataUpdateFold[open]>summary:after{content:"⌃"}
+html body .ganluDataUpdateFold>.ganluDataUpdateGrid{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:5px 10px!important;margin-top:5px!important;padding:7px 9px!important;background:var(--surface-2)!important;border:1px solid var(--border)!important;border-radius:7px!important}
+html body .ganluDataUpdateItem{display:grid!important;grid-template-columns:auto auto!important;align-items:baseline!important;gap:0 4px!important;padding:0!important;border:0!important;line-height:1.25!important}
+html body .ganluDataUpdateItem strong{font-size:9px!important;font-weight:500!important;color:var(--muted)!important}
+html body .ganluDataUpdateItem span{font-size:9px!important;font-weight:600!important;color:var(--muted)!important;font-variant-numeric:tabular-nums}
+html body .ganluDataUpdateItem small{grid-column:1/-1!important;font-size:7px!important;color:var(--muted)!important;opacity:.65!important}
+@media(max-width:900px){
+ html body .ganluVisitorStatus{grid-template-columns:1fr auto!important}
+ html body .ganluDataUpdateFold{grid-column:2;justify-self:end}
+ html body .ganluDataUpdateFold>.ganluDataUpdateGrid{justify-content:flex-start!important}
+}
+@media(max-width:600px){
+ html body .ganluVisitorStatus{grid-template-columns:1fr!important}
+ html body .ganluDataUpdateFold{grid-column:1;justify-self:start}
+ html body .ganluDataUpdateFold>.ganluDataUpdateGrid{display:grid!important;grid-template-columns:1fr!important;justify-content:start!important}
+ html body .ganluDataUpdateItem{grid-template-columns:90px auto!important}
+}
+
