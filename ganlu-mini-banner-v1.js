@@ -4,38 +4,28 @@ const $=id=>document.getElementById(id);
 const API='https://wpfqcztbxxarsrruuuce.supabase.co/functions/v1/ganlu-site-visitors';
 const count=$('ganluVisitCount'),latest=$('ganluVisitLatest');
 if(count&&latest){
-  // “政策更新时间”以线上网页的最后修改时间为准，不以访问记录或访客本地时间为准。
+  // 数据时间来自独立数据版本清单，不会被网页样式或功能改版时间覆盖。
   function beijingLabel(value){
     const date=new Date(value);
-    if(!value||Number.isNaN(date.getTime()))return '';
+    if(!value||Number.isNaN(date.getTime()))return '未登记';
     const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{
-      timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',
+      timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',
       hour:'2-digit',minute:'2-digit',hourCycle:'h23'
     }).formatToParts(date).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
-    return parts.month+'/'+parts.day+' '+parts.hour+':'+parts.minute;
+    return parts.year+'/'+parts.month+'/'+parts.day+' '+parts.hour+':'+parts.minute;
   }
-  async function refreshPolicyUpdatedAt(){
-    // Same-origin HTTP Last-Modified reflects the deployed ganlu-finance.html file.
-    // If unavailable, fall back to its latest GitHub commit's timestamp.
-    let updated='';
-    try{
-      const r=await fetch(window.location.pathname||'./ganlu-finance.html',{
-        method:'HEAD',cache:'no-store',credentials:'omit'
-      });
-      if(r.ok)updated=beijingLabel(r.headers.get('Last-Modified'));
-    }catch(_){}
-    if(!updated){
-      try{
-        const r=await fetch('https://api.github.com/repos/ui473295136-cmd/-/commits?path=ganlu-finance.html&per_page=1',{
-          method:'GET',cache:'no-store',credentials:'omit'
-        });
-        if(r.ok){
-          const commits=await r.json();
-          updated=beijingLabel(commits?.[0]?.commit?.committer?.date);
-        }
-      }catch(_){}
-    }
-    latest.textContent=updated?'政策更新时间：'+updated:'政策更新时间：暂不可用';
+  function renderDataUpdatedAt(){
+    const meta=window.GanluDataMeta||{};
+    const items=[['库存',meta.inventory],['船票价格',meta.prices],['优惠政策',meta.policies]];
+    latest.replaceChildren();
+    items.forEach(([label,item])=>{
+      const row=document.createElement('span');row.className='ganluDataUpdateItem';
+      const name=document.createElement('strong');name.textContent=label+'更新时间';
+      const time=document.createElement('span');time.textContent=beijingLabel(item?.updatedAt);
+      const version=document.createElement('small');version.textContent=item?.version||'版本未登记';
+      row.title=item?.source||label+'数据更新时间尚未登记';
+      row.append(name,time,version);latest.appendChild(row);
+    });
   }
   function update(stats){
     if(!stats||!Number.isInteger(stats.uniqueVisitors)||stats.uniqueVisitors<0)throw Error('no verified count');
@@ -49,17 +39,14 @@ if(count&&latest){
       update(await response.json());
       hasLoaded=true;
     }catch(error){
-      if(!hasLoaded){
-        count.textContent='—';
-        latest.textContent='访问统计暂不可用';
-      }
+      if(!hasLoaded)count.textContent='—';
     }
   }
   refresh(true);
-  refreshPolicyUpdatedAt();
+  renderDataUpdatedAt();
   // 访客统计与政策更新时间相互独立：访客刷新不会改动政策更新时间。
   window.setInterval(()=>{if(!document.hidden)refresh(false)},120000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh(false);refreshPolicyUpdatedAt();}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false);});
 }
 const ad=$('ganluAdCarousel');
 if(!ad)return;
