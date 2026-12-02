@@ -9,6 +9,7 @@
   return symbol+Number(value).toLocaleString('zh-CN',{maximumFractionDigits:2});
  };
  const timeLabel=value=>{
+  if(!value)return '未登记';
   const d=new Date(value);
   if(!Number.isFinite(d.getTime()))return '时间未知';
   return d.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -23,10 +24,10 @@
   catch(_){setStatus('本机存储空间不足或浏览器禁止保存，请先导出旧记录。',true);return false;}
  };
  const setStatus=(message,error=false)=>{
-  const el=$('quoteHistoryStatus');
-  if(!el)return;
-  el.textContent=message;
-  el.classList.toggle('isError',error);
+  ['quoteHistoryStatus','quoteHistoryPanelStatus'].forEach(id=>{
+   const el=$(id);if(!el)return;
+   el.textContent=message;el.classList.toggle('isError',error);
+  });
  };
  const meta=()=>window.GanluDataMeta||{};
  function render(){
@@ -50,6 +51,7 @@
      '<span><small>人数</small><b>'+esc(people)+'（共'+esc(record.people??'—')+'人）</b></span>'+
      '<span><small>入住方式</small><b>'+esc(record.stayName||record.stay||'未记录')+'</b></span>'+
      '<span><small>原价 / 优惠差额</small><b>'+esc(money(record.standard,record.currency))+' / '+esc(diff)+'</b></span>'+
+     '<span class="quoteHistoryPolicy"><small>优惠政策</small><b>'+esc(record.policyName||'未记录')+'</b></span>'+
      '<span class="quoteHistoryPolicy"><small>政策版本</small><b>'+esc(record.policyVersion||'未登记')+'</b></span>'+
     '</div>'+
     '<div class="quoteHistoryCardActions"><button type="button" data-action="load" data-id="'+esc(record.id)+'">按原条件重算</button><button type="button" data-action="copy" data-id="'+esc(record.id)+'">复制当时报价</button><button type="button" class="quoteHistoryDelete" data-action="delete" data-id="'+esc(record.id)+'">删除</button></div>'+
