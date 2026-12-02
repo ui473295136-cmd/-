@@ -493,3 +493,8 @@ html body .quoteHistoryStatus.isError{color:var(--danger)}
  html body .quoteHistorySave{width:100%}
 }
 
+
+html body .quoteHistoryPanelStatus{font-size:11px;color:var(--muted)}html body .quoteHistoryPanelStatus.isError{color:var(--danger)}
+html body .quoteHistoryFacts{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:900px){html body .quoteHistoryFacts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){html body .quoteHistoryFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
