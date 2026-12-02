@@ -490,8 +490,12 @@
     return n;
   }
   var savedName=getStored(NICK_KEY);
-  if(savedName)$('socialNick').value=savedName;
-  else if($('boardNickname')?.value)$('socialNick').value=$('boardNickname').value;
+  if(savedName&&savedName!=='匿名玩家')$('socialNick').value=savedName;
+  else{
+    var defaultNick=$('boardNickname')?.value||'匿名小蘑菇';
+    $('socialNick').value=defaultNick;
+    setStored(NICK_KEY,defaultNick);
+  }
   $('socialNick').addEventListener('change',function(){nick()});
   // Chat and comments share the same emoji picker; comment toolbars are mounted as threads open.
   var chatFields=$('socialChatForm').querySelector('.socialChatFields');
