@@ -64,7 +64,7 @@
   // Keep every selection in the editable text; the usual send/submit action is unchanged.
   var socialEmojiOptions={
     common:['😀','😁','😂','🤣','🥹','😭','🥰','😍','😊','😎','🤔','😱','😮‍💨','🙃','😤','🫠','🥳','🎉','👏','👍','👀','❤️','🫶','🙏','🌹','✨','🍀','💰','🐧','🐻‍❄️','🚢','💐'],
-    game:['👑 🍄 蘑菇能量','🥹 😵 这关有点难','👀 👀 再核对一下','🙌 🎉 通关成功','😮‍💨 🤔 让我想想','💅 😎 稳住能赢','🤫 嘘，悄悄说','☕ 🍄 我来围观','🧧 接住福气','🍀 今日好运','🎉 恭喜出单','🚢 航次顺利','🫶 🫶 感谢队友','👏 给你点赞','🐧 企鹅贴贴','🐻‍❄️ 北极熊报到']
+    game:['🍄 蘑菇能量','😵 这关有点难','👀 再核对一下','🎉 通关成功','🤔 让我想想','😎 稳住能赢','🤫 悄悄说','🍄 我来围观','🪙 金币到手','🍀 今日好运','🎉 恭喜出单','🚢 航次顺利','🫶 感谢队友','👏 给你点赞','🐧 企鹅贴贴','🐻‍❄️ 北极熊报到']
   };
   function emojiMarkup(kind){
     var id='socialEmojiPanel-'+kind;
@@ -82,7 +82,7 @@
       +'<button type="button" role="tab" aria-selected="false" data-social-emoji-tab="game">🍄 游戏梗表情</button>'
       +'</div>'
       +group(socialEmojiOptions.common,'common',false)
-      +group(socialEmojiOptions.palace,'palace',true)
+      +group(socialEmojiOptions.game,'game',true)
       +'<p class="socialEmojiTip">点击表情插入文字，不会自动发送</p>'
       +'</div></div>';
   }
