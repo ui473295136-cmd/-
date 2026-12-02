@@ -64,14 +64,14 @@
   // Keep every selection in the editable text; the usual send/submit action is unchanged.
   var socialEmojiOptions={
     common:['😀','😁','😂','🤣','🥹','😭','🥰','😍','😊','😎','🤔','😱','😮‍💨','🙃','😤','🫠','🥳','🎉','👏','👍','👀','❤️','🫶','🙏','🌹','✨','🍀','💰','🐧','🐻‍❄️','🚢','💐'],
-    palace:['👑 本宫来了','🥹 臣妾做不到','👀 本宫不信','🙌 皇上英明','😮‍💨 容本宫想想','💅 本宫很淡定','🤫 嘘，悄悄说','☕ 本宫在吃瓜','🧧 接住福气','🍀 今日好运','🎉 恭喜出单','🚢 航次顺利','🫶 感谢小主','👏 给你点赞','🐧 企鹅贴贴','🐻‍❄️ 北极熊报到']
+    game:['👑 🍄 蘑菇能量','🥹 😵 这关有点难','👀 👀 再核对一下','🙌 🎉 通关成功','😮‍💨 🤔 让我想想','💅 😎 稳住能赢','🤫 嘘，悄悄说','☕ 🍄 我来围观','🧧 接住福气','🍀 今日好运','🎉 恭喜出单','🚢 航次顺利','🫶 🫶 感谢队友','👏 给你点赞','🐧 企鹅贴贴','🐻‍❄️ 北极熊报到']
   };
   function emojiMarkup(kind){
     var id='socialEmojiPanel-'+kind;
     var group=function(list,category,hidden){
       return '<div class="socialEmojiGrid" data-social-emoji-grid="'+category+'"'+(hidden?' hidden':'')+'>'
         +list.map(function(item){
-          return '<button type="button" class="socialEmojiItem '+(category==='palace'?'socialEmojiPhrase':'')+'" data-social-emoji-insert="'+h(item)+'" title="'+h(item)+'" aria-label="插入 '+h(item)+'">'+h(item)+'</button>';
+          return '<button type="button" class="socialEmojiItem '+(category==='game'?'socialEmojiPhrase':'')+'" data-social-emoji-insert="'+h(item)+'" title="'+h(item)+'" aria-label="插入 '+h(item)+'">'+h(item)+'</button>';
         }).join('')+'</div>';
     };
     return '<div class="socialEmojiWrap">'
@@ -79,7 +79,7 @@
       +'<div class="socialEmojiPicker" id="'+id+'" data-social-emoji-panel hidden>'
       +'<div class="socialEmojiTabs" role="tablist" aria-label="表情分类">'
       +'<button type="button" role="tab" aria-selected="true" class="active" data-social-emoji-tab="common">😀 常用表情</button>'
-      +'<button type="button" role="tab" aria-selected="false" data-social-emoji-tab="palace">🍄 游戏梗表情</button>'
+      +'<button type="button" role="tab" aria-selected="false" data-social-emoji-tab="game">🍄 游戏梗表情</button>'
       +'</div>'
       +group(socialEmojiOptions.common,'common',false)
       +group(socialEmojiOptions.palace,'palace',true)
@@ -179,7 +179,7 @@
     var counts=countUnread(),total=counts.chat+counts.replies+counts.mentions;
     setBadge('socialBellBadge',total);
     setBadge('socialChatBadge',counts.chat);
-    msgText('socialUnreadSummary',counts.chat+' 条未读聊天 · '+counts.replies+' 条未读回复 · '+counts.mentions+' 条御前传话');
+    msgText('socialUnreadSummary',counts.chat+' 条未读聊天 · '+counts.replies+' 条未读回复 · '+counts.mentions+' 条玩家提及提醒');
     document.title=(total?'('+total+') ':'')+originalTitle;
     return counts;
   }
@@ -239,7 +239,7 @@
     var box=$('socialSideToast');
     if(!box)return;
     toastTarget={kind:kind,postId:item.post_id||''};
-    var title=kind==='mention'?'📜 御前传话：有小主@你':kind==='reply'?'有人回复了你的心愿':'茶话会来了新消息';
+    var title=kind==='mention'?'📜 玩家提及提醒：有玩家@你':kind==='reply'?'有人回复了你的心愿':'茶话会来了新消息';
     var preview=item.nickname?String(item.nickname)+'：'+String(item.body||''):'你收到新的互动消息';
     msgText('socialToastTitle',count>1?title+' · '+count+'条':title);
     msgText('socialToastPreview',preview.length>90?preview.slice(0,90)+'…':preview);
@@ -253,9 +253,9 @@
     if(!('Notification' in window)||Notification.permission!=='granted')return;
     if(!document.hidden&&document.hasFocus())return;
     try{
-      var title=kind==='mention'?'有小主@你':kind==='reply'?'有人回复了你的心愿':'福气茶话会有新消息';
-      var body=(count>1?'共'+count+'条 · ':'')+String(item.nickname||'匿名小主')+'：'+String(item.body||'').slice(0,60);
-      var n=new Notification('甘露寺·'+title,{body:body,tag:'ganlu-social-'+kind,silent:true});
+      var title=kind==='mention'?'有玩家@你':kind==='reply'?'有人回复了你的心愿':'玩家聊天室有新消息';
+      var body=(count>1?'共'+count+'条 · ':'')+String(item.nickname||'匿名玩家')+'：'+String(item.body||'').slice(0,60);
+      var n=new Notification('报价全能王 · '+title,{body:body,tag:'ganlu-social-'+kind,silent:true});
       n.onclick=function(){
         window.focus();
         navigateFromToast({kind:kind,postId:item.post_id||''});
@@ -456,7 +456,7 @@
       if(!force&&signature===lastThreadSignature)return;
       var oldCount=Math.max(0,items.length-3);
       mount.innerHTML='<div class="socialThreadTitle">本帖评论 · '+Number(result.total||items.length)+' 条</div>'
-        +'<div class="socialThreadList">'+(items.length?items.map(function(item,index){return commentHtml(item,!threadExpanded&&index<oldCount)}).join(''):'<div class="socialThreadEmpty">暂无评论，给这位小主留个言吧。</div>')+'</div>'
+        +'<div class="socialThreadList">'+(items.length?items.map(function(item,index){return commentHtml(item,!threadExpanded&&index<oldCount)}).join(''):'<div class="socialThreadEmpty">暂无评论，给这位玩家留个言吧。</div>')+'</div>'
         +(oldCount?'<button type="button" class="socialThreadMore" data-social-more-comments aria-expanded="'+String(threadExpanded)+'">'+(threadExpanded?'收起较早评论 ↑':'查看较早的 '+oldCount+' 条评论 ↓')+'</button>':'')
         +'<form class="socialCommentComposer" data-social-comment-form="'+h(openPost)+'">'
         +'<div class="socialReplyContext" id="socialReplyContext">'+(replyTarget?'回复 @'+h(replyTarget.nickname)+' <button type="button" class="socialReplyCancel" data-social-cancel-reply>取消</button>':'')+'</div>'
@@ -570,7 +570,7 @@
     ev.preventDefault();
     if(sendBusy)return;
     var n=nick(),body=$('socialChatInput').value.trim();
-    if(!n||[...n].length>16){msgText('socialChatStatus','请输入1—16字的宫中称号。');return;}
+    if(!n||[...n].length>16){msgText('socialChatStatus','请输入1—16字的玩家昵称。');return;}
     if(!body||[...body].length>240){msgText('socialChatStatus','请输入1—240字的聊天内容。');return;}
     sendBusy=true;$('socialSend').disabled=true;
     msgText('socialChatStatus','正在发送……');
