@@ -39,33 +39,26 @@
 .arcadeCharacter{display:block;width:100%;height:auto;overflow:visible}
 .arcadeCharacterHead{transform-box:fill-box;transform-origin:50% 95%;transform:perspective(520px) rotateY(-62deg) rotateZ(-5deg)}
 .arcadeCharacterEyes{transform-box:fill-box;transform-origin:center;transition:transform .45s ease}
-.arcadeFinale.is-looking .arcadeCharacterHead{animation:arcadeMarioLook .95s cubic-bezier(.18,.75,.22,1) both}
-.arcadeFinale.is-looking .arcadeCharacterEyes{transform:translateX(1px) scale(1.04)}
 .arcadeFinaleSpeech{position:absolute;top:95px;left:34%;width:min(470px,61vw);min-height:142px;padding:30px 64px 26px 28px;border:2px solid rgba(255,255,255,.9);border-radius:25px;background:linear-gradient(145deg,#fffefa,#fff0d6);box-shadow:0 18px 42px rgba(72,44,30,.22),inset 0 1px 0 #fff;opacity:0;transform:translateY(18px) scale(.78);transform-origin:18% 100%;z-index:4}
 .arcadeFinaleSpeech p{margin:0;color:#633c2d;font-size:clamp(20px,3vw,30px);font-weight:1000;line-height:1.5;letter-spacing:.015em;text-align:center;text-wrap:balance}
 .arcadeFinaleSpeechTail{position:absolute;left:42px;bottom:-17px;width:29px;height:29px;background:#fff0d6;border-right:2px solid rgba(255,255,255,.9);border-bottom:2px solid rgba(255,255,255,.9);transform:rotate(45deg);border-bottom-right-radius:5px}
 .arcadeSpeechClose{position:absolute;right:18px;top:auto;bottom:-17px;display:grid;place-items:center;width:36px;height:36px;border:1px solid #ead9c5;border-radius:50%;background:#f8e7d3;color:#76523e;font:500 29px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(73,46,30,.08);transition:transform .18s ease,background .18s ease}
-.arcadeFinale.is-speaking .arcadeFinaleSpeech{animation:arcadeSpeechPop .72s cubic-bezier(.2,.72,.22,1.08) forwards}
-.arcadeFinale.is-walking .arcadeFinaleMarioWrap{left:66%;bottom:107px}
-.arcadeFinale.is-walking .arcadeCharacter{animation:arcadeMarioWalkBob .3s ease-in-out infinite alternate}
-.arcadeFinale.is-walking .arcadeLegFront{transform-box:fill-box;transform-origin:20% 10%;animation:arcadeLegWalk .3s ease-in-out infinite alternate}
-.arcadeFinale.is-walking .arcadeLegBack{transform-box:fill-box;transform-origin:80% 10%;animation:arcadeLegWalk .3s ease-in-out infinite alternate-reverse}
-.arcadeFinale.is-tapping .arcadeFinaleMarioWrap{left:66%;bottom:107px}
-.arcadeFinale.is-tapping .arcadeCharacter{animation:none}
-.arcadeFinale.is-tapping .arcadeRightArm{transform-box:view-box;transform-origin:154px 143px;animation:arcadeMarioTap .82s cubic-bezier(.34,.04,.2,1) forwards}
-.arcadeFinale.is-tapping .arcadeSpeechClose{animation:arcadeCloseTap .62s .22s cubic-bezier(.2,.8,.2,1) forwards}
-.arcadeFinale.is-closing{opacity:0;transition:opacity .56s cubic-bezier(.4,0,.2,1)}
-.arcadeFinale.is-closing .arcadeFinaleSpeech{opacity:0;transform:translateY(-18px) scale(.82);transition:opacity .35s ease,transform .35s ease}
 .arcadeNoScroll{overflow:hidden!important}
 @keyframes arcadeMushroomBurst{0%{transform:translate(-50%,-50%) scale(.05) rotate(-24deg)}70%{transform:translate(-50%,-50%) scale(1.16) rotate(8deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
-@keyframes arcadeMarioEnter{0%{opacity:0;transform:translateX(-105px) translateY(14px) scale(.82)}65%{opacity:1;transform:translateX(8px) translateY(-5px) scale(1.035)}100%{opacity:1;transform:translateX(0) translateY(0) scale(1)}}
-@keyframes arcadeMarioLook{0%{transform:perspective(520px) rotateY(-62deg) rotateZ(-5deg)}48%{transform:perspective(520px) rotateY(16deg) rotateZ(3deg)}72%{transform:perspective(520px) rotateY(-5deg) rotateZ(-1deg)}100%{transform:perspective(520px) rotateY(0) rotateZ(0)}}
-@keyframes arcadeSpeechPop{0%{opacity:0;transform:translateY(18px) scale(.78)}72%{opacity:1;transform:translateY(-4px) scale(1.035)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes arcadeMarioWalkBob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-4px) rotate(1deg)}}
-@keyframes arcadeLegWalk{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
-@keyframes arcadeMarioTap{0%{transform:rotate(0)}52%{transform:rotate(184deg)}76%{transform:rotate(168deg)}90%{transform:rotate(180deg)}100%{transform:rotate(176deg)}}
-@keyframes arcadeCloseTap{0%{transform:scale(1);background:#f8e7d3}45%{transform:scale(.72);background:#e8c4a4}100%{transform:scale(.9);background:#f2d4b5}}
 @media(max-width:900px),(hover:none),(pointer:coarse){.quoteArcade,#marioGameTab{display:none!important}.marioLoop{width:72px;height:54px}.mastSubtitle{gap:5px}.marioLoop .powerupMascot{width:24px!important;height:24px!important}}
 @media(max-width:620px){.arcadeFinale{padding:12px}.arcadeFinaleStage{width:96vw;height:78vh;min-height:390px}.arcadeFinaleSpeech{left:20%;top:35px;width:76%;min-height:120px;padding:25px 52px 22px 16px}.arcadeFinaleSpeech p{font-size:clamp(18px,5vw,24px)}.arcadeFinaleMarioWrap{left:8%;width:clamp(170px,42vw,210px)}.arcadeFinale.is-walking .arcadeFinaleMarioWrap{left:53%}}
 @media(prefers-reduced-motion:reduce){.marioLoop *{animation:none!important}.loopMushroom{opacity:1}.marioLoop .powerupMascot{animation:none!important}.arcadeFinale,.arcadeFinaleMushroom,.arcadeFinaleMarioWrap,.arcadeFinaleSpeech,.arcadeFinaleSpeechClose,.arcadeCharacterHead{animation:none!important;transition:none!important}.arcadeFinaleMarioWrap{opacity:1;transform:none}.arcadeFinaleSpeech{opacity:1;transform:none}}
 @media print{.quoteArcade,.marioLoop{display:none!important}}
+
+/* Continuous rig: a single animation clock controls the actor and speech. */
+.arcadeFinaleMarioWrap{left:0!important;bottom:8px!important;animation:none;transition:none;transform:none;will-change:transform,opacity}
+.arcadeFinale .arcadeCharacter{animation:none;will-change:transform}
+.arcadeCharacterHead{transform-box:view-box;transform-origin:112px 137px;will-change:transform}
+.arcadeCharacterEyes{transition:none;transform-box:fill-box;transform-origin:center}
+.arcadeFinaleSpeech{top:auto;left:auto;right:6%;width:min(470px,60%);min-height:142px;animation:none;transition:none;will-change:transform,opacity}
+.arcadeSpeechClose{transition:none}
+.arcadeFinale{transition:none}
+@keyframes loopMario{0%,16%,82%,100%{transform:translateY(0) scale(1)}23%{transform:translateY(2px) scale(1.1,.88)}34%{transform:translateY(-13px) scale(.95,1.07)}40%{transform:translateY(-11px) scale(1.06,.95)}56%{transform:translateY(1px) scale(1.12,.88)}68%{transform:translateY(0) scale(.98,1.02)}}
+@keyframes loopBrick{0%,33%,60%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}51%{transform:translateY(1px)}}
+@keyframes loopPrize{0%,34%{opacity:0;transform:translate(-30px,13px) scale(.75)}44%{opacity:1;transform:translate(-25px,-10px) scale(1)}62%{opacity:1;transform:translate(-4px,-13px) scale(1)}82%{opacity:1;transform:translate(10px,0) scale(1.06,.94)}100%{opacity:0;transform:translate(18px,2px) scale(.95)}}
+@media(prefers-reduced-motion:reduce){.arcadeFinaleMushroom{animation:none!important}}
