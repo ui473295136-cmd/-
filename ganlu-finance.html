@@ -319,10 +319,10 @@
   <div class="policyRadarMetric"><strong id="radarTotal">—</strong><span>监测航次</span></div>
   <div class="policyRadarMetric"><strong id="radarValid">—</strong><span>有效政策</span></div>
   <div class="policyRadarMetric is-warning"><strong id="radarSoon">—</strong><span>7天内截止</span></div>
-  <div class="policyRadarMetric is-danger"><strong id="radarExpired">—</strong><span>已过期</span></div>
+  <div class="policyRadarMetric is-danger"><strong id="radarExpired">—</strong><span>已过截止</span></div>
   <div class="policyRadarMetric is-danger"><strong id="radarReview">—</strong><span>待复核</span></div>
  </div>
- <div class="policyRadarFoot"><span id="radarUpdated">政策数据更新时间同步中</span><a href="./ganlu-admin.html">管理政策 ↗</a></div>
+ <div class="policyRadarFoot"><span id="radarUpdated">政策数据更新时间同步中</span><a href="./ganlu-admin.html">管理政策 ↗</a></div><small class="policyRadarNote">状态仅按已录入的有效期字段判断；已过截止日不代表优惠自动撤销，成交前请向产品部复核。</small>
  <button type="button" class="policyRadarToggle" id="policyRadarToggle" aria-expanded="false" aria-controls="policyRadarDetails">查看明细 <span>⌄</span></button>
  <div class="policyRadarDetails" id="policyRadarDetails" hidden><div class="policyRadarList" id="policyRadarList"></div></div>
 </section>
@@ -3559,7 +3559,7 @@
 
 <script defer src="./ganlu-south-america-v1.js?v=20261202-simple-quote-v4"></script><script defer src="./ganlu-inventory-v1.js?v=20261202-stock6-default-sync2"></script><script defer src="./ganlu-quote-history-v1.js?v=20261202-simple-quote-v4"></script>
 
-<script defer src="./quote-powerup.js?v=20261204-manual-theme-v7"></script>
+<script defer src="./quote-powerup.js?v=20261204-manual-theme-v8"></script>
 <script defer src="./quote-arcade-world.js?v=20261203-travel-arcade-v11"></script>
 <script defer src="./quote-arcade.js?v=20261204-3d-mario-v12"></script><script defer src="./ganlu-policy-radar-v1.js?v=20261204-radar1"></script>
 <script defer src="./ganlu-future-trips-v1.js?v=20261204-admin1"></script><script src="ganlu-catalog.js?v=20261204-layout2"></script>
