@@ -47,18 +47,18 @@
  0%,16.5%{transform:translateX(0) translateY(0) rotate(0deg) scale(1)}
  17.5%{transform:translateX(0) translateY(0) rotate(0deg) scale(1)}
  /* A full, in-place backflip with a soft jump arc. */
- 19.5%{transform:translateX(0) translateY(-19px) rotate(180deg) scale(1.04)}
- 22.5%{transform:translateX(0) translateY(0) rotate(360deg) scale(1)}
- 23.5%{transform:translateX(0) translateY(0) rotate(360deg) scale(1)}
+ 19.5%{transform:translateX(0) translateY(-19px) rotate(-180deg) scale(1.04)}
+ 22.5%{transform:translateX(0) translateY(0) rotate(-360deg) scale(1)}
+ 23.5%{transform:translateX(0) translateY(0) rotate(-360deg) scale(1)}
  /* Walk over to the mushroom. */
- 39%{transform:translateX(var(--civic-travel)) translateY(0) rotate(360deg) scale(1)}
+ 39%{transform:translateX(var(--civic-travel)) translateY(0) rotate(-360deg) scale(1)}
  /* Stop, talk, take out the phone and scroll. */
- 47%,70%{transform:translateX(var(--civic-travel)) translateY(0) rotate(360deg) scale(1)}
+ 47%,70%{transform:translateX(var(--civic-travel)) translateY(0) rotate(-360deg) scale(1)}
  /* Turn nearly horizontal, face left, and crawl all the way back. */
- 72%{transform:translateX(var(--civic-travel)) translateY(5px) rotate(282deg) scale(.86)}
- 98%{transform:translateX(0) translateY(5px) rotate(282deg) scale(.86)}
- 99.2%{transform:translateX(0) translateY(0) rotate(360deg) scale(1)}
- 100%{transform:translateX(0) translateY(0) rotate(360deg) scale(1)}
+ 72%{transform:translateX(var(--civic-travel)) translateY(5px) rotate(-438deg) scale(.86)}
+ 98%{transform:translateX(0) translateY(5px) rotate(-438deg) scale(.86)}
+ 99.2%{transform:translateX(0) translateY(0) rotate(-360deg) scale(1)}
+ 100%{transform:translateX(0) translateY(0) rotate(-360deg) scale(1)}
 }
 @keyframes civicLegBack{
  0%,22.5%,23.5%,39%,47%,70%,100%{transform:rotate(0deg)}
