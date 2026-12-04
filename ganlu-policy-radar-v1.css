@@ -44,3 +44,5 @@
 .policyRadarPulse[data-state="error"]:after{border-color:rgba(193,75,67,.4)}
 .policyRadarPulse[data-state="wait"]{background:#c08b35;box-shadow:0 0 0 3px rgba(192,139,53,.13)}
 .policyRadarPulse[data-state="wait"]:after{border-color:rgba(192,139,53,.4)}
+
+.policyRadarNote{display:block;margin-top:4px;font-size:9px;line-height:1.45;color:var(--muted)}
