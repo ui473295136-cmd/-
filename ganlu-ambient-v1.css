@@ -6,7 +6,7 @@
 .themeToggle:focus-visible{outline:3px solid var(--gold)!important;outline-offset:3px}
 .themePullStage{position:relative;display:inline-block;width:54px;height:34px;flex:none;vertical-align:middle}
 .themePullMario{position:absolute;left:0;bottom:0;width:35px;height:34px;overflow:visible;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.22))}
-.themePullMario .themeMiniArm{transform-box:fill-box;transform-origin:26px 23px;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.themePullMario .themeMiniArm{transform-box:view-box;transform-origin:28px 23px;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .themePullSwitch{position:absolute;right:1px;top:5px;width:14px;height:24px;border:1px solid #9aa9b9;border-radius:5px;background:linear-gradient(145deg,#fff,#d9e2ec);box-shadow:inset 0 1px 2px #fff,0 2px 3px #0002}
 .themePullSwitch i{position:absolute;left:4px;top:3px;width:5px;height:9px;border-radius:4px;background:linear-gradient(90deg,#e3b35c,#fff0b4 48%,#ad7a2c);box-shadow:0 1px 2px #0003;transform:rotate(-25deg);transform-origin:50% 85%;transition:transform .3s cubic-bezier(.2,.8,.2,1),top .3s}
 :root[data-theme="dark"] .themePullSwitch{background:linear-gradient(145deg,#43546a,#1c2a3e);border-color:#63758d}
@@ -29,7 +29,7 @@
 .marioCivicActor .civicLegBack,.marioCivicActor .civicLegFront{transform-box:fill-box;transform-origin:50% 8%;animation-duration:18s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
 .marioCivicActor .civicLegBack{animation-name:civicLegBack}
 .marioCivicActor .civicLegFront{animation-name:civicLegFront}
-.marioCivicActor .civicArmFront{transform-box:fill-box;transform-origin:78% 26%;animation:civicArmCycle 18s ease-in-out infinite}
+.marioCivicActor .civicArmFront{transform-box:view-box;transform-origin:44px 39px;animation:civicArmCycle 18s ease-in-out infinite}
 .marioCivicActor .civicHead{transform-box:fill-box;transform-origin:50% 85%;animation:civicHeadCycle 18s ease-in-out infinite}
 .marioCivicPhone{opacity:0;transform-box:fill-box;transform-origin:center;animation:civicPhoneCycle 18s ease-in-out infinite}
 .marioCivicMushroom{position:absolute;z-index:1;right:4px;bottom:5px;font-size:20px;line-height:1;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.22));animation:civicMushroomBob 2.8s ease-in-out infinite}
@@ -116,7 +116,7 @@
 .arcadeRewardRunner .rewardBody{border:0;border-radius:9px 9px 5px 5px;background:linear-gradient(110deg,#4b92e3,#2361b6 62%,#143f86);box-shadow:inset 2px 1px 3px #ffffff55}
 .arcadeRewardRunner i{border-radius:8px;background:linear-gradient(180deg,#a76a4b,#593326);box-shadow:inset 1px 1px 2px #ffffff40}
 .arcadeFinaleMarioWrap{filter:drop-shadow(0 12px 12px rgba(0,0,0,.18))}
-@media(prefers-reduced-motion:reduce){.themeToggle,.themePullMario .themeMiniArm,.themePullSwitch i{transition:none}}
+@media(prefers-reduced-motion:reduce){.themeToggle,.themePullMario .themeMiniArm,.themePullSwitch i{transition:none}.themeToggle.is-pulling.pulling-to-dark .themePullSwitch i,.themeToggle.is-pulling.pulling-to-light .themePullSwitch i{animation:none}}
 
 /* Fine detail: the original mushroom-jump loop also inherits the rounded 3D treatment. */
 .loopBlock{border-radius:6px!important;border:1px solid #9a642f!important;background:linear-gradient(145deg,#fff0a4 0%,#f3bf4c 55%,#b77a25 100%)!important;box-shadow:inset 2px 2px 3px rgba(255,255,255,.78),inset -2px -3px 3px rgba(112,66,25,.28),0 3px 4px rgba(0,0,0,.16)!important;text-shadow:0 1px rgba(255,255,255,.6)}
