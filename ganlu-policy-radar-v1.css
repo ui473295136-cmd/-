@@ -9,7 +9,7 @@
 .policyRadarTitle small{font-size:10px;color:var(--muted);font-weight:500}
 .policyRadarVersion{display:flex;align-items:center;gap:6px;flex:none;font-size:10px;color:var(--muted)}
 .policyRadarVersion b{font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
-.policyRadarMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}
+.policyRadarMetrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:9px}
 .policyRadarMetric{display:flex;align-items:baseline;justify-content:space-between;gap:5px;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
 .policyRadarMetric strong{font-size:17px;line-height:1.15;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ink)}
 .policyRadarMetric span{font-size:10px;line-height:1.35;color:var(--muted);white-space:nowrap}
@@ -36,6 +36,11 @@
 .policyRadarTag.valid{color:#248451;border-color:#8fc7a4;background:rgba(50,166,106,.08)}
 .policyRadarEmpty{padding:9px 4px;color:var(--muted);font-size:11px}
 @keyframes policyRadarPulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.8);opacity:0}}
-@media(max-width:720px){.policyRadar{padding:10px}.policyRadarMetrics{gap:5px}.policyRadarMetric{display:grid;justify-items:start;gap:2px;padding:6px}.policyRadarMetric strong{font-size:16px}.policyRadarMetric span{font-size:9px}.policyRadarTitle small{display:none}.policyRadarFoot{font-size:9px}}
+@media(max-width:720px){.policyRadar{padding:10px}.policyRadarMetrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.policyRadarMetric{display:grid;justify-items:start;gap:2px;padding:6px}.policyRadarMetric strong{font-size:16px}.policyRadarMetric span{font-size:9px}.policyRadarTitle small{display:none}.policyRadarFoot{font-size:9px}}
 @media(max-width:380px){.policyRadarMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.policyRadarMetric{display:flex;justify-content:space-between}.policyRadarVersion{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.policyRadarPulse:after{animation:none}}
+
+.policyRadarPulse[data-state="error"]{background:#c14b43;box-shadow:0 0 0 3px rgba(193,75,67,.13)}
+.policyRadarPulse[data-state="error"]:after{border-color:rgba(193,75,67,.4)}
+.policyRadarPulse[data-state="wait"]{background:#c08b35;box-shadow:0 0 0 3px rgba(192,139,53,.13)}
+.policyRadarPulse[data-state="wait"]:after{border-color:rgba(192,139,53,.4)}
