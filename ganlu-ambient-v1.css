@@ -121,3 +121,8 @@
 .loopBlock{border-radius:6px!important;border:1px solid #9a642f!important;background:linear-gradient(145deg,#fff0a4 0%,#f3bf4c 55%,#b77a25 100%)!important;box-shadow:inset 2px 2px 3px rgba(255,255,255,.78),inset -2px -3px 3px rgba(112,66,25,.28),0 3px 4px rgba(0,0,0,.16)!important;text-shadow:0 1px rgba(255,255,255,.6)}
 .loopMushroom{filter:drop-shadow(1px 3px 2px rgba(0,0,0,.24))}
 #arcadeCanvas{border-radius:12px;box-shadow:inset 0 2px 8px rgba(17,33,50,.12),0 3px 10px rgba(17,33,50,.1)}
+
+/* Smooth the old scenery blocks so the character animation no longer reads as pixel art. */
+.powerupSkyArt *{shape-rendering:geometricPrecision!important}
+.powerupSkyArt rect{rx:7px}
+.powerupSkyArt{filter:drop-shadow(0 4px 6px rgba(12,28,44,.08))}
