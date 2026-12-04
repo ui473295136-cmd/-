@@ -45,6 +45,7 @@ if(count){
   }
   refresh(true);
   renderDataUpdatedAt();
+  window.addEventListener('ganlu:catalog',renderDataUpdatedAt);
   // 访客统计与政策更新时间相互独立：访客刷新不会改动政策更新时间。
   window.setInterval(()=>{if(!document.hidden)refresh(false)},120000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false);});

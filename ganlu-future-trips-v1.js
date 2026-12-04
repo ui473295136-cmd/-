@@ -96,7 +96,7 @@
    return '<article class="futureTripCard" data-trip-id="'+escapeHtml(item.id)+'">'+
     '<div class="futureTripDate"><strong>'+dateLabel(item.date)+'</strong><span>出发日期</span></div>'+
     '<div class="futureTripMain"><div class="futureTripMeta"><span class="futureTripCategory">'+category.label+'</span><span>'+item.days+'天</span></div><h3>'+escapeHtml(item.name)+'</h3></div>'+
-    '<div class="futureTripAside"><strong class="futureTripPrice">'+escapeHtml(item.price)+'</strong><a class="futureTripDetail" href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">查看详情 ↗</a></div>'+
+    '<div class="futureTripAside"><strong class="futureTripPrice">'+escapeHtml(item.price)+'</strong>'+(item.url?'<a class="futureTripDetail" href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">查看详情 ↗</a>':'<details><summary>查看行程说明</summary><p>'+escapeHtml((item.notes||[]).join('；')||'行程明细请咨询产品部')+'</p></details>')+'</div>'+
    '</article>';
   }).join('');
  }
@@ -124,4 +124,12 @@
  count.textContent=String(sortedTrips.length);
  renderFilters();renderList();
  window.GanluFutureTrips={count:sortedTrips.length,items:sortedTrips.slice(),filter:setCategory,open:openPanel,close:closePanel};
+ const baseIds=new Set(JSON.parse(document.getElementById('data').textContent).map(r=>r.id));
+ const categoryMap={'南极':'antarctic','北极':'arctic','加拉帕戈斯':'galapagos','人文奢游':'cultural','其它轻探险':'light'};
+ window.addEventListener('ganlu:catalog',event=>{
+  const newTrips=event.detail.routes.filter(r=>!baseIds.has(r.id)).map(r=>{const prices=r.cabins.filter(c=>Number.isFinite(c.price)&&!c.soldOut&&!c.waitlist).map(c=>c.price);return {id:r.id,category:categoryMap[r.destinationGroup]||'light',date:r.date,days:Math.round((Date.parse(r.end)-Date.parse(r.date))/86400000)+1,name:r.name,price:r.soldOut?'已售罄':prices.length?'¥'+Math.min(...prices).toLocaleString('zh-CN')+' 起':'价格待确认',url:r.detailUrl||'',notes:r.notes};});
+  sortedTrips.splice(0,sortedTrips.length,...trips,...newTrips);sortedTrips.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'zh-CN'));
+  count.textContent=String(sortedTrips.length);renderFilters();renderList();window.GanluFutureTrips.count=sortedTrips.length;window.GanluFutureTrips.items=sortedTrips.slice();
+ });
+
 })();

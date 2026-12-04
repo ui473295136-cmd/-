@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const P=require('../ganlu-policy-core.js');const html=fs.readFileSync('ganlu-finance.html','utf8');
+const baseline=JSON.parse(html.match(/<script[^>]*id="data"[^>]*>([\s\S]*?)<\/script>/)[1]);
+for(const r of baseline)assert.deepEqual(P.validate(r),[],r.id);
+const route={id:'qa_route',name:'验证航线',date:'2027-01-18',end:'2027-02-08',destinationGroup:'南极',notes:[],currency:'CNY',hasPolicy:true,deadline:'2026-12-31',cabins:[{id:'room1',name:'海景房',price:100000,deck:4,capacity:2}],managedPolicy:{mode:'standard',newRate:.95,oldRate:.9,childRate:.8,childSame:false,group4Rate:.98,group8Rate:.97,loyal:3000,singleRate:.5,singleFixed:2000}};
+const q=(change={},r=route)=>P.calculate({route:r,cabin:r.cabins[0],people:2,adults:2,children:0,customer:'new',stay:'double',today:'2026-12-04',errors:[],...change});
+assert.equal(q().offer,190000);assert.equal(q({customer:'old'}).offer,174000);assert.equal(q({adults:1,children:1}).offer,175000);
+assert.equal(q({people:4,adults:4}).offer,372400);assert.equal(q({people:8,adults:8}).offer,737200);
+assert.equal(q({people:1,adults:1,stay:'single'}).offer,147000);
+assert.equal(q({stay:'triple'}).status,'manual');assert.equal(q({}, {...route,soldOut:true}).status,'manual');assert.equal(q({today:'2027-01-19'}).status,'manual');
+assert.equal(q({}, {...route,validFrom:'2026-12-20'}).offer,200000);assert.equal(q({today:'2027-01-01'}).policy.valid,false);
+assert.equal(q({}, {...route,managedPolicy:{...route.managedPolicy,singleRate:null,singleFixed:null}}).status,'ready');
+assert.equal(q({stay:'single'},{...route,managedPolicy:{...route.managedPolicy,singleRate:null,singleFixed:null}}).status,'manual');
+assert(P.validate({...route,date:'2027-02-30'}).length);assert(P.validate({...route,name:'<script>alert(1)</script>'}).length);assert(P.validate({...route,managedPolicy:{...route.managedPolicy,newRate:0}}).length);
+assert.deepEqual(P.suggest('新客折扣：95%\n老客立减：3000元\n出发日期：2027-01-18'),{newRate:.95,loyal:3000,date:'2027-01-18'});
+assert.deepEqual(P.suggest('95人，3000张票，2027年出发'),{});
+// Exercise the actual embedded planner, not a duplicate approximation.
+const pricing=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes('root.ChuankePricing='))[1];
+const ctx={window:{GanluPolicy:P,GanluCatalogStatus:'ready'},console,Date};ctx.globalThis=ctx.window;vm.createContext(ctx);vm.runInContext(pricing,ctx);
+const plan=ctx.window.ChuankePricing.plan;const managed=plan(route,route.cabins[0],2,'new','double',null,'2026-12-04');assert.equal(managed.offer,190000);
+for(const r of baseline)for(const c of r.cabins)assert.doesNotThrow(()=>plan(r,c,2,'new','double',null,'2026-12-04'));
+ctx.window.GanluCatalogStatus='error';assert.equal(plan(route,route.cabins[0],2).status,'manual');
+console.log('PASS baseline validation, policy arithmetic, children, groups, single surcharge, future/expired dates, injection rejection, conservative document suggestions, actual planner integration, sync-failure quote block');
