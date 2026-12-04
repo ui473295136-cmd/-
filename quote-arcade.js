@@ -11,8 +11,17 @@
  if(loop&&brandSprite&&!loop.querySelector('.powerupMascot')){
    const clone=brandSprite.cloneNode(true);
    clone.removeAttribute('id');clone.setAttribute('aria-hidden','true');
+   clone.querySelectorAll('[id]').forEach(node=>{
+    const oldId=node.id,newId=oldId+'-loop';node.id=newId;
+    clone.querySelectorAll('*').forEach(child=>{
+     ['fill','stroke','filter'].forEach(attr=>{
+      const value=child.getAttribute(attr);
+      if(value&&value.indexOf('url(#'+oldId+')')>=0)child.setAttribute(attr,value.split('url(#'+oldId+')').join('url(#'+newId+')'));
+     });
+    });
+   });
    loop.insertBefore(clone,loop.firstChild);
- }
+  }
  if(!nav||!tab||!panel||!canvas)return;
  const desktop=window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
  if(!desktop.matches)return;
