@@ -1,0 +1,41 @@
+
+/* Compact live policy radar */
+.policyRadar{margin:0 0 14px;padding:11px 13px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.policyRadarTop{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.policyRadarTitle{display:flex;align-items:center;gap:8px;min-width:0}
+.policyRadarPulse{position:relative;display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;background:#32a66a;box-shadow:0 0 0 3px rgba(50,166,106,.13)}
+.policyRadarPulse:after{content:"";position:absolute;inset:-4px;border:1px solid rgba(50,166,106,.38);border-radius:50%;animation:policyRadarPulse 2s ease-out infinite}
+.policyRadarTitle strong{font-size:14px;font-weight:850;letter-spacing:.01em}
+.policyRadarTitle small{font-size:10px;color:var(--muted);font-weight:500}
+.policyRadarVersion{display:flex;align-items:center;gap:6px;flex:none;font-size:10px;color:var(--muted)}
+.policyRadarVersion b{font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.policyRadarMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}
+.policyRadarMetric{display:flex;align-items:baseline;justify-content:space-between;gap:5px;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
+.policyRadarMetric strong{font-size:17px;line-height:1.15;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ink)}
+.policyRadarMetric span{font-size:10px;line-height:1.35;color:var(--muted);white-space:nowrap}
+.policyRadarMetric.is-warning strong{color:#b97822}
+.policyRadarMetric.is-danger strong{color:#c14b43}
+.policyRadarFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:var(--muted);font-size:10px;line-height:1.5}
+.policyRadarFoot a{color:var(--action-blue);font-weight:750;text-decoration:none;white-space:nowrap}
+.policyRadarFoot a:hover{text-decoration:underline}
+.policyRadarToggle{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:750;cursor:pointer}
+.policyRadarToggle:hover{background:var(--surface-2);color:var(--ink)}
+.policyRadarToggle span{display:inline-block;transition:transform .2s}
+.policyRadarToggle[aria-expanded="true"] span{transform:rotate(180deg)}
+.policyRadarDetails{margin-top:9px;padding-top:8px;border-top:1px solid var(--border)}
+.policyRadarDetails[hidden]{display:none!important}
+.policyRadarList{display:grid;gap:5px}
+.policyRadarItem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--ink);text-align:left;cursor:pointer}
+.policyRadarItem:hover{border-color:var(--border-strong);background:var(--surface)}
+.policyRadarItemMain{display:grid;gap:2px;min-width:0}
+.policyRadarItemMain strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:750}
+.policyRadarItemMain small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--muted)}
+.policyRadarTag{padding:3px 6px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font-size:9px;font-weight:800;white-space:nowrap;color:var(--muted)}
+.policyRadarTag.expired,.policyRadarTag.missing{color:#c14b43;border-color:#dca09a;background:rgba(193,75,67,.08)}
+.policyRadarTag.soon{color:#a66b19;border-color:#d6b778;background:rgba(214,183,120,.13)}
+.policyRadarTag.valid{color:#248451;border-color:#8fc7a4;background:rgba(50,166,106,.08)}
+.policyRadarEmpty{padding:9px 4px;color:var(--muted);font-size:11px}
+@keyframes policyRadarPulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.8);opacity:0}}
+@media(max-width:720px){.policyRadar{padding:10px}.policyRadarMetrics{gap:5px}.policyRadarMetric{display:grid;justify-items:start;gap:2px;padding:6px}.policyRadarMetric strong{font-size:16px}.policyRadarMetric span{font-size:9px}.policyRadarTitle small{display:none}.policyRadarFoot{font-size:9px}}
+@media(max-width:380px){.policyRadarMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.policyRadarMetric{display:flex;justify-content:space-between}.policyRadarVersion{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.policyRadarPulse:after{animation:none}}
