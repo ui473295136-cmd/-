@@ -260,15 +260,15 @@
    <linearGradient id="civicHair3d" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#86533b"/><stop offset="1" stop-color="#3c241f"/></linearGradient>
    <linearGradient id="civicPhone3d" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#667b91"/><stop offset=".4" stop-color="#26384d"/><stop offset="1" stop-color="#111c2a"/></linearGradient>
   </defs>
-  <ellipse cx="32" cy="82" rx="17" ry="2.8" fill="#0e1a2a" opacity=".22"/>
+  <ellipse class="civicGroundShadow" cx="32" cy="82" rx="17" ry="2.8" fill="#0e1a2a" opacity=".22"/><g class="civicFlip">
   <g class="civicLegBack"><path d="M21 56Q17 65 19 75L28 77 32 61Z" fill="url(#civicBlue3d)"/><path d="M18 73Q26 70 31 76Q34 80 29 83L14 83Q10 80 18 73Z" fill="url(#civicBoot3d)"/><path d="M16 79Q22 77 29 80" fill="none" stroke="#e6b18b" stroke-width="1.4" stroke-linecap="round"/></g>
   <g class="civicLegFront"><path d="M34 56Q32 66 35 75L45 76 46 59Z" fill="url(#civicBlue3d)"/><path d="M34 73Q43 70 50 76Q54 80 49 83L32 83Q28 80 34 73Z" fill="url(#civicBoot3d)"/><path d="M34 79Q42 77 49 80" fill="none" stroke="#e6b18b" stroke-width="1.4" stroke-linecap="round"/></g>
-  <path d="M17 36Q28 31 45 36L50 59Q33 66 15 59Z" fill="url(#civicRed3d)"/>
+  <g class="civicTorso"><path d="M17 36Q28 31 45 36L50 59Q33 66 15 59Z" fill="url(#civicRed3d)"/>
   <path d="M18 46Q30 40 45 46L48 61Q32 66 16 61Z" fill="url(#civicBlue3d)"/>
   <path d="M21 43Q27 40 31 44L34 60 25 61Z" fill="#6fb3f0" opacity=".72"/>
   <path d="M39 43Q44 41 47 46L42 59 35 59Z" fill="#173e7d" opacity=".3"/>
   <path d="M22 47Q30 43 39 47" fill="none" stroke="#9bcfff" stroke-width="1.6" opacity=".75"/>
-  <circle cx="24" cy="53" r="2.4" fill="#ffd56c" stroke="#a66a2e" stroke-width=".7"/><circle cx="40" cy="53" r="2.4" fill="#ffd56c" stroke="#a66a2e" stroke-width=".7"/>
+  <circle cx="24" cy="53" r="2.4" fill="#ffd56c" stroke="#a66a2e" stroke-width=".7"/><circle cx="40" cy="53" r="2.4" fill="#ffd56c" stroke="#a66a2e" stroke-width=".7"/></g>
   <g class="civicArmBack"><path d="M19 39Q10 35 8 26" fill="none" stroke="url(#civicRed3d)" stroke-width="7" stroke-linecap="round"/><ellipse cx="8" cy="24" rx="4.5" ry="5" fill="url(#civicGlove3d)" stroke="#c4ced9" stroke-width=".8"/></g>
   <g class="civicArmFront"><path d="M44 39Q51 31 56 19" fill="none" stroke="url(#civicRed3d)" stroke-width="7" stroke-linecap="round"/><ellipse cx="58" cy="17" rx="4.8" ry="5.3" fill="url(#civicGlove3d)" stroke="#c4ced9" stroke-width=".8"/><path d="M56 15Q58 13 60 15" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></g>
   <g class="civicHead">
@@ -291,7 +291,7 @@
    <circle cx="44.5" cy="64" r=".8" fill="#d5e4f3"/>
    <path d="M38 49Q42 46 48 49" fill="none" stroke="#fff" stroke-width="1" opacity=".8"/>
   </g>
- </svg>
+ </g></svg>
 </span></p>
   <div class="countdownBox">
    <div class="countdown"><div class="days" id="palaceDays" aria-hidden="true">—</div><div class="txt"><b id="palaceCountdown">正在计算距离休息日的天数…</b><span class="ganluAside" id="palaceCountdownAside">离周末又近了一点。</span></div><span class="powerupMushroom" id="adminMushroom" role="button" tabindex="0" aria-label="蘑菇" style="cursor:pointer;touch-action:manipulation;user-select:none">🍄</span></div>
