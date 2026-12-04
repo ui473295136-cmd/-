@@ -126,8 +126,9 @@
    const next=current==='dark'?'light':'dark',until=manual?manual.until:state.next;
    memoryManual={theme:next,until};try{localStorage.setItem(STORE,JSON.stringify(memoryManual));}catch(e){}
    apply(next,true);
-   badge.classList.remove('is-pulling');void badge.offsetWidth;badge.classList.add('is-pulling');
-   clearTimeout(pullTimer);pullTimer=setTimeout(()=>badge.classList.remove('is-pulling'),850);
+   badge.classList.remove('is-pulling','pulling-to-dark','pulling-to-light');void badge.offsetWidth;
+   badge.classList.add('is-pulling',next==='dark'?'pulling-to-dark':'pulling-to-light');
+   clearTimeout(pullTimer);pullTimer=setTimeout(()=>badge.classList.remove('is-pulling','pulling-to-dark','pulling-to-light'),850);
    clearTimeout(timer);timer=setTimeout(sync,Math.max(50,Math.min(60000,until-now+30)));
   });
   sync();
