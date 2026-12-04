@@ -83,25 +83,57 @@
    return JSON.stringify([q.route?.id,q.cabin?.id,q.adults,q.children,q.customer,q.stay,q.offer,q.policyName,q.standard,q.shipOnly,q.upgradeTarget,q.southAmericaBreakdown?.plan,q.steps]);
   }catch(e){return '';}
  }
+
  function initTheme(){
   const badge=$('themeToggle'),label=$('themeLabel'),icon=$('themeIcon');
   if(!badge||!window.QuoteThemeClock)return;
-  let timer=0;
+  const STORE='ganlu-theme-manual-v1';
+  let timer=0,pullTimer=0;
+  function readManual(now){
+   try{
+    const v=JSON.parse(localStorage.getItem(STORE)||'null');
+    if(v&&['light','dark'].includes(v.theme)&&Number.isFinite(v.until)&&v.until>now)return v;
+    if(v)localStorage.removeItem(STORE);
+   }catch(e){}
+   return null;
+  }
+  function apply(theme,manual){
+   const dark=theme==='dark',name=dark?'夜间模式':'白天模式';
+   document.documentElement.dataset.theme=theme;
+   badge.setAttribute('aria-label',(manual?'手动':'自动')+' · '+name+'。点击马里奥旁边的开关可手动切换；到下一个北京时间主题时段自动恢复。');
+   badge.setAttribute('aria-pressed',String(!!manual));
+   badge.title=manual?'当前为手动 '+name+'；到下一个北京时间主题时段自动恢复。点击再次切换。':'按北京时间 06:00–19:00 白天、19:00–次日 06:00 夜间自动切换；点击可手动覆盖到下一个切换时段。';
+   label.textContent=(manual?'手动 · ':'自动 · ')+name;
+   icon.textContent=dark?'☾':'☀';
+   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#111f38':'#e2f1ff');
+   badge.classList.toggle('is-manual',!!manual);
+  }
   function sync(){
    clearTimeout(timer);
-   const now=Date.now(),state=window.QuoteThemeClock(now),dark=state.theme==='dark';
-   document.documentElement.dataset.theme=state.theme;
-   const name=dark?'夜间模式':'白天模式';
-   badge.setAttribute('aria-label',name+'，按北京时间自动切换');
-   label.textContent='自动 · '+name;icon.textContent=dark?'☾':'☀';
-   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#111f38':'#e2f1ff');
-   // Schedule the exact boundary; also recover from system clock adjustments.
-   timer=setTimeout(sync,Math.max(50,Math.min(60000,state.next-now+30)));
+   const now=Date.now(),state=window.QuoteThemeClock(now),manual=readManual(now);
+   if(manual){
+    apply(manual.theme,true);
+    timer=setTimeout(sync,Math.max(50,Math.min(60000,manual.until-now+30)));
+   }else{
+    apply(state.theme,false);
+    timer=setTimeout(sync,Math.max(50,Math.min(60000,state.next-now+30)));
+   }
   }
+  badge.addEventListener('click',()=>{
+   const now=Date.now(),state=window.QuoteThemeClock(now),manual=readManual(now);
+   const current=document.documentElement.dataset.theme||state.theme;
+   const next=current==='dark'?'light':'dark',until=manual?manual.until:state.next;
+   try{localStorage.setItem(STORE,JSON.stringify({theme:next,until}));}catch(e){}
+   apply(next,true);
+   badge.classList.remove('is-pulling');void badge.offsetWidth;badge.classList.add('is-pulling');
+   clearTimeout(pullTimer);pullTimer=setTimeout(()=>badge.classList.remove('is-pulling'),850);
+   clearTimeout(timer);timer=setTimeout(sync,Math.max(50,Math.min(60000,until-now+30)));
+  });
   sync();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
   window.addEventListener('focus',sync);
   window.addEventListener('pageshow',sync);
+  window.addEventListener('storage',e=>{if(e.key===STORE||e.key===null)sync();});
  }
  function init(){
   initTheme();
