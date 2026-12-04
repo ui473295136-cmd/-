@@ -62,3 +62,38 @@
 @keyframes loopBrick{0%,33%,60%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}51%{transform:translateY(1px)}}
 @keyframes loopPrize{0%,34%{opacity:0;transform:translate(-30px,13px) scale(.75)}44%{opacity:1;transform:translate(-25px,-10px) scale(1)}62%{opacity:1;transform:translate(-4px,-13px) scale(1)}82%{opacity:1;transform:translate(10px,0) scale(1.06,.94)}100%{opacity:0;transform:translate(18px,2px) scale(.95)}}
 @media(prefers-reduced-motion:reduce){.arcadeFinaleMushroom{animation:none!important}}
+
+
+/* Travel arcade expansion */
+.arcadeTravelBar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.arcadeDestinations,.arcadeExtras{display:flex;gap:7px;flex-wrap:wrap}
+.arcadeDestinations button{border:1px solid var(--border,#d7e1e8);background:var(--surface,#fff);color:var(--ink,#2b4357);padding:9px 13px;border-radius:9px;font-size:13px;font-weight:750;transition:background .18s,box-shadow .18s}
+.arcadeDestinations button span{font-size:16px;margin-right:3px}
+.arcadeDestinations button[aria-pressed=true]{background:var(--blue-soft,#e2f0ff);border-color:var(--action-blue,#347bc0);box-shadow:inset 0 -2px var(--action-blue,#347bc0)}
+.arcadeWorldStatus{margin:9px 0 7px;min-height:24px;font-size:13px;font-weight:650;color:var(--ink,#345165)}
+.arcadeMushroomLegend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted,#647b8f);font-size:12px;border-top:1px dashed var(--border,#d7e1e8);padding-top:9px}
+.arcadeMushroomLegend span{display:flex;gap:5px;align-items:center;white-space:nowrap}.arcadeMushroomLegend i{display:inline-block;width:13px;height:10px;border-radius:9px 9px 3px 3px;background:var(--mushroom);position:relative}
+.arcadeMushroomLegend i:after{content:'';position:absolute;width:5px;height:4px;bottom:-3px;left:4px;background:#d7c5a7;border-radius:1px}.arcadeMushroomLegend small{font-size:11px}
+.arcadePassport{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:13px;padding:10px 12px;background:var(--blue-soft,#f0f6fa);border-radius:9px;font-size:12px;color:var(--muted,#647b8f)}
+.arcadePassport>b{padding:3px 8px;border:1px dashed var(--border,#bacbd6);border-radius:5px;font-weight:550;opacity:.65}.arcadePassport>b.earned{border:1px solid #82a697;color:var(--success,#31705a);opacity:1}
+.arcadePassport details{margin-left:auto}.arcadePassport summary{cursor:pointer;font-weight:650}.arcadePassport details>div{display:flex;gap:12px;flex-wrap:wrap;padding-top:8px}
+.arcadeShop[hidden]{display:none!important}.arcadeShop{margin-top:13px;padding:18px;border:1px solid var(--border,#d7e1e8);border-radius:12px;background:var(--surface,#fff)}
+.arcadeShopHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.arcadeShopHead b{font-size:17px}.arcadeShopHead p{font-size:12px;color:var(--muted,#647b8f);margin:4px 0 13px}.arcadeShopHead strong{white-space:nowrap;font-size:17px;color:var(--success,#31705a)}
+.arcadeShopItems{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.arcadeShopItems article{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:14px 8px;border:1px solid var(--border,#d7e1e8);border-radius:10px;background:var(--blue-soft,#f3f8fc)}
+.arcadeShopItems article>span{display:grid;place-items:center;font-size:29px;height:38px}.arcadeShopItems b{font-size:13px}.arcadeShopItems small{font-size:11px;color:var(--muted,#647b8f)}
+.arcadeShopItems button{margin-top:auto;min-height:35px;border:1px solid var(--border,#b9cedf);border-radius:7px;background:var(--surface,#fff);color:var(--ink,#345165);padding:6px 10px;font-size:12px;font-weight:700}.arcadeShopItems button:disabled{opacity:.55}
+.arcadeShopMessage{font-size:13px;min-height:22px;color:var(--success,#31705a);margin:10px 0 4px}.arcadeShop>small{font-size:11px;color:var(--muted,#647b8f)}
+.arcadeFinaleCrate{position:absolute;bottom:8px;left:0;display:grid;place-items:center;background:linear-gradient(135deg,#ffe295,#eaa644);border:3px solid #9d652d;border-radius:5px;color:#825025;font:bold 35px monospace;box-shadow:inset 0 0 0 3px #ffe6a4;opacity:0;z-index:5;will-change:transform}
+.arcadeFinalePrize{position:absolute;font-size:35px;opacity:0;z-index:6;will-change:transform,opacity}.arcadeTinyWindow{position:absolute;border:2px solid #b98b66;border-radius:9px;background:rgba(255,250,236,.5);opacity:0;z-index:2;overflow:hidden}.arcadeTinyWindow span{display:block;background:#e5cbaa;color:#76513b;font-size:9px;padding:4px;white-space:nowrap}
+.arcadeSpeechMinimize{position:absolute;right:62px;bottom:-17px;display:grid;place-items:center;width:36px;height:36px;border:1px solid #ead9c5;border-radius:50%;background:#f8e7d3;color:#76523e;font:500 29px/1 Arial,sans-serif}
+.arcadeRewardToast{position:fixed;right:22px;bottom:22px;z-index:99990;display:flex;align-items:center;gap:13px;padding:15px 20px 15px 72px;border:1px solid #dec59b;border-radius:14px;background:#fff9e9;color:#5e4a31;box-shadow:0 8px 32px #28394a26;pointer-events:none;animation:arcadeRewardAppear .3s ease-out both;max-width:calc(100vw - 32px)}
+.arcadeRewardToast b{display:block;font-size:14px}.arcadeRewardToast small{display:block;font-size:12px;margin-top:3px;color:#8a724d}.arcadeRewardCoin{position:absolute;left:44px;top:7px;color:#e7ac21;font-size:20px;animation:arcadeCatchCoin 1s cubic-bezier(.2,.7,.3,1) both}
+.arcadeRewardRunner{position:absolute;left:17px;bottom:15px;width:40px;height:50px;animation:arcadeRewardRun 1.05s ease-out both}.rewardCap{position:absolute;left:5px;top:2px;width:29px;height:13px;border-radius:14px 15px 2px 2px;background:#e44838;border-bottom:4px solid #b83032;z-index:2}.rewardFace{position:absolute;left:8px;top:11px;width:25px;height:22px;background:#f6c995;border-radius:9px;text-align:center;font:bold 12px/20px monospace;z-index:1}.rewardBody{position:absolute;left:10px;top:29px;width:23px;height:17px;border-radius:6px;background:#3479bf;border:4px solid #df463a;border-bottom:0}.arcadeRewardRunner i{position:absolute;bottom:0;width:13px;height:7px;background:#704332;border-radius:4px;left:9px;animation:arcadeRewardStep .2s 5 alternate}.arcadeRewardRunner i:last-child{left:25px;animation-direction:alternate-reverse}.arcadeRewardRunner[data-hat=captain] .rewardCap{background:#fff;border-color:#273e56}.arcadeRewardRunner[data-hat=explorer] .rewardCap{background:#cfb881;border-color:#9a8455}.arcadeRewardRunner[data-hat=gold] .rewardCap{background:#ffd65d;border-color:#d09a27}
+@keyframes arcadeRewardAppear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes arcadeRewardRun{0%{transform:translateX(-55px)}65%{transform:translateX(3px) translateY(-9px)}85%{transform:translateX(0) translateY(2px)}100%{transform:none}}
+@keyframes arcadeRewardStep{from{transform:translateX(-2px) rotate(-12deg)}to{transform:translateX(2px) rotate(12deg)}}
+@keyframes arcadeCatchCoin{0%{opacity:0;transform:translateY(-42px) rotateY(0)}35%{opacity:1}70%{opacity:1;transform:translateY(14px) rotateY(360deg)}100%{opacity:0;transform:translateY(23px) scale(.5)}}
+@media(max-width:620px){.arcadeRewardToast{bottom:90px;right:12px;padding-right:12px}.arcadeRewardToast b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.arcadeRewardToast,.arcadeRewardToast *{animation:none!important}.arcadeRewardCoin{display:none}}
+
+.arcadeFinaleMarioWrap{z-index:6}
