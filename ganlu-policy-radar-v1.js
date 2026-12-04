@@ -14,7 +14,7 @@
   if(r.departed||r.soldOut)return {key:'archive',label:r.departed?'已出发':'已售罄',rank:9};
   if(r.hasPolicy===false&&!r.policyOnly)return {key:'missing',label:'待补政策',rank:0};
   if(r.validFrom&&r.validFrom>now)return {key:'pending',label:'待生效',rank:4};
-  if(r.deadline&&r.deadline<now)return {key:'expired',label:'已过期',rank:1};
+  if(r.deadline&&r.deadline<now)return {key:'expired',label:'已过截止',rank:1};
   if(r.deadline){const n=dateDiff(r.deadline,now);if(n>=0&&n<=7)return {key:'soon',label:'即将截止',rank:2};}
   if(!r.deadline)return {key:'missing',label:'期限待确认',rank:3};
   return {key:'valid',label:'有效中',rank:5};
