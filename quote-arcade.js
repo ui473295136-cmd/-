@@ -40,68 +40,93 @@
  }
  const score=$('arcadeScore'),pauseButton=$('arcadePause'),resetButton=$('arcadeReset');
  function scoreText(s){if(score)score.textContent=s;}
- function drawMario(p){
-   const t=p.time||0,stride=p.stride||0;
-   const pose=p.pose,air=p.air||0;
-   const bob=-Math.abs(Math.cos(p.phase||0))*1.8*stride;
-   const squash=p.squash||0,stretch=p.stretch||0,crouch=p.crouch||0;
-   ctx.save();
-   // Keep subpixel positions and anchor deformation to the soles.
-   ctx.translate(p.x+p.w/2,p.y+p.h);
-   ctx.scale(p.scale*(p.turn||1),p.scale);
-   ctx.scale(1+squash*.13-stretch*.05,1-squash*.14+stretch*.08-crouch*.12);
-   ctx.translate(-spriteW/2,-spriteH+bob);
-   ctx.translate(26,55);ctx.rotate(clamp(p.vx/300,-1,1)*.055*(1-air));ctx.translate(-26,-55);
-   ctx.lineJoin='round';ctx.lineCap='round';
+  function drawMario(p){
+    const stride=p.stride||0,pose=p.pose,air=p.air||0;
+    const bob=-Math.abs(Math.cos(p.phase||0))*1.8*stride;
+    const squash=p.squash||0,stretch=p.stretch||0,crouch=p.crouch||0;
+    const linear=(x1,y1,x2,y2,stops)=>{const g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g;};
+    const radial=(x,y,r,stops)=>{const g=ctx.createRadialGradient(x-7,y-9,1,x,y,r);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g;};
+    const skin=radial(27,25,23,[[0,'#ffe5bd'],[.48,'#f4c995'],[.82,'#e7a46f'],[1,'#bd704c']]);
+    const red=linear(8,24,46,51,[[0,'#ff8a72'],[.34,'#ed5145'],[.72,'#d33331'],[1,'#92202b']]);
+    const blue=linear(13,36,42,60,[[0,'#78baf6'],[.3,'#4389dc'],[.68,'#2867b8'],[1,'#153d7e']]);
+    const boot=linear(-5,3,9,17,[[0,'#a87556'],[.35,'#80513a'],[.75,'#5b382b'],[1,'#38231d']]);
+    const glove=linear(-5,0,8,13,[[0,'#fff'],[.55,'#edf2f8'],[1,'#b6c3d2']]);
+    const cap=linear(10,-4,42,20,[[0,'#ff9580'],[.3,'#f15b4d'],[.72,'#ce302f'],[1,'#8f202a']]);
+    ctx.save();
+    ctx.translate(p.x+p.w/2,p.y+p.h);
+    ctx.scale(p.scale*(p.turn||1),p.scale);
+    ctx.scale(1+squash*.13-stretch*.05,1-squash*.14+stretch*.08-crouch*.12);
+    ctx.translate(-spriteW/2,-spriteH+bob);
+    ctx.translate(26,55);ctx.rotate(clamp(p.vx/300,-1,1)*.055*(1-air));ctx.translate(-26,-55);
+    ctx.lineJoin='round';ctx.lineCap='round';
 
-   // Classic Mario boots and articulated legs.
-   const leftLeg=pose.ll,rightLeg=pose.rl;
-   function leg(x,angle){
-     ctx.save();ctx.translate(x,49);ctx.rotate(angle);
-     ctx.fillStyle='#2459a9';ctx.beginPath();ctx.roundRect(-5,-3,11,13,3);ctx.fill();
-     ctx.translate(0,5);ctx.rotate(Math.max(0,-angle)*.65);
-     ctx.fillStyle='#2459a9';ctx.beginPath();ctx.roundRect(-5,-2,11,10,3);ctx.fill();
-     ctx.fillStyle='#633a2c';ctx.beginPath();ctx.ellipse(2,9,9,5,-angle*.35,0,Math.PI*2);ctx.fill();
-     ctx.fillStyle='#8b5740';ctx.beginPath();ctx.ellipse(1,8,6,2,0,0,Math.PI*2);ctx.fill();
-     ctx.restore();
-   }
-   leg(21,leftLeg);leg(34,rightLeg);
+    // Soft contact shadow and rounded, shaded boots.
+    const floorShadow=ctx.createRadialGradient(26,66,2,26,66,20);
+    floorShadow.addColorStop(0,'rgba(24,35,48,.24)');floorShadow.addColorStop(1,'rgba(24,35,48,0)');
+    ctx.fillStyle=floorShadow;ctx.beginPath();ctx.ellipse(26,66,19,4,0,0,Math.PI*2);ctx.fill();
+    function leg(x,angle){
+      ctx.save();ctx.translate(x,49);ctx.rotate(angle);
+      ctx.shadowColor='rgba(22,37,58,.2)';ctx.shadowBlur=3;ctx.shadowOffsetY=2;
+      ctx.fillStyle=blue;ctx.beginPath();ctx.roundRect(-5,-3,11,13,4);ctx.fill();
+      ctx.shadowColor='transparent';ctx.translate(0,5);ctx.rotate(Math.max(0,-angle)*.65);
+      ctx.fillStyle=blue;ctx.beginPath();ctx.roundRect(-5,-2,11,10,4);ctx.fill();
+      ctx.fillStyle=boot;ctx.beginPath();ctx.ellipse(2,9,9,5,-angle*.35,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='rgba(255,221,190,.55)';ctx.beginPath();ctx.ellipse(1,6.7,5.5,1.5,-.12,Math.PI,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
+    leg(21,pose.ll);leg(34,pose.rl);
 
-   // Red shirt and blue dungarees.
-   ctx.fillStyle='#e43c32';ctx.beginPath();ctx.moveTo(15,30);ctx.quadraticCurveTo(25,25,38,30);ctx.lineTo(45,49);ctx.quadraticCurveTo(41,54,36,51);ctx.lineTo(34,43);ctx.lineTo(34,57);ctx.quadraticCurveTo(26,62,18,57);ctx.lineTo(18,43);ctx.lineTo(13,51);ctx.quadraticCurveTo(8,53,7,48);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#2360b9';ctx.beginPath();ctx.moveTo(16,39);ctx.quadraticCurveTo(26,35,37,39);ctx.lineTo(40,56);ctx.quadraticCurveTo(27,63,14,56);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#4387dc';ctx.beginPath();ctx.roundRect(17,34,7,17,3);ctx.roundRect(32,34,7,17,3);ctx.fill();
-   ctx.fillStyle='#ffd66d';ctx.beginPath();ctx.arc(20.5,46,2,0,Math.PI*2);ctx.arc(35.5,46,2,0,Math.PI*2);ctx.fill();
+    // Rounded red shirt with a soft specular highlight.
+    ctx.save();ctx.shadowColor='rgba(24,35,50,.2)';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
+    ctx.fillStyle=red;ctx.beginPath();ctx.moveTo(15,30);ctx.quadraticCurveTo(25,25,38,30);ctx.lineTo(45,49);ctx.quadraticCurveTo(41,54,36,51);ctx.lineTo(34,43);ctx.lineTo(34,57);ctx.quadraticCurveTo(26,62,18,57);ctx.lineTo(18,43);ctx.lineTo(13,51);ctx.quadraticCurveTo(8,53,7,48);ctx.closePath();ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,205,184,.6)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(18,33);ctx.quadraticCurveTo(25,29,32,32);ctx.stroke();
 
-   // Arms swing opposite to the legs while running; both lift on a jump.
-   const leftArm=pose.la,rightArm=pose.ra;
-   function arm(x,angle,side){
-     ctx.save();ctx.translate(x,35);ctx.rotate(angle);
-     ctx.fillStyle='#e43c32';ctx.beginPath();ctx.roundRect(side<0?-9:-1,-2,10,16,4);ctx.fill();
-     ctx.fillStyle='#f4c28b';ctx.beginPath();ctx.roundRect(side<0?-8:0,10,9,8,3);ctx.fill();
-     ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(side<0?-4:5,21,6,6,0,0,Math.PI*2);ctx.fill();
-     ctx.strokeStyle='#d8dce4';ctx.lineWidth=.8;ctx.stroke();
-     ctx.restore();
-   }
-   arm(14,leftArm,-1);arm(39,rightArm,1);
+    // Blue dungarees: layered panels, raised straps and glossy buttons.
+    ctx.fillStyle=blue;ctx.beginPath();ctx.moveTo(16,39);ctx.quadraticCurveTo(26,35,37,39);ctx.lineTo(40,56);ctx.quadraticCurveTo(27,63,14,56);ctx.closePath();ctx.fill();
+    ctx.fillStyle=linear(15,37,24,55,[[0,'#8ac7fb'],[1,'#2d70c1']]);ctx.beginPath();ctx.roundRect(17,34,7,17,3);ctx.fill();
+    ctx.fillStyle=linear(31,36,40,53,[[0,'#4d91df'],[1,'#174886']]);ctx.beginPath();ctx.roundRect(32,34,7,17,3);ctx.fill();
+    ctx.fillStyle=linear(18,44,38,48,[[0,'#ffe49a'],[.5,'#f8c34e'],[1,'#9b6820']]);ctx.beginPath();ctx.arc(20.5,46,2.3,0,Math.PI*2);ctx.arc(35.5,46,2.3,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(18,54);ctx.quadraticCurveTo(27,58,37,54);ctx.stroke();
 
-   // Face, ears, nose and signature thick moustache.
-   ctx.fillStyle='#663d2f';ctx.beginPath();ctx.arc(26,22,17,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#f5c995';ctx.beginPath();ctx.ellipse(27,24,14,16,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#d99a68';ctx.beginPath();ctx.ellipse(13,25,4,6,0,0,Math.PI*2);ctx.ellipse(40,25,4,6,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(22,21,2.8,4.4,0,0,Math.PI*2);ctx.ellipse(32,21,2.8,4.4,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#263344';ctx.beginPath();ctx.arc(23,22,1.55,0,Math.PI*2);ctx.arc(33,22,1.55,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#f0b07e';ctx.beginPath();ctx.ellipse(38,29,5,4,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#563329';ctx.beginPath();ctx.moveTo(18,29);ctx.quadraticCurveTo(22,25,27,29);ctx.quadraticCurveTo(31,25,35,29);ctx.quadraticCurveTo(40,27,42,31);ctx.quadraticCurveTo(38,39,30,36);ctx.quadraticCurveTo(21,39,18,29);ctx.fill();
+    // Arms swing opposite to the legs; gloves have rounded volume.
+    function arm(x,angle,side){
+      ctx.save();ctx.translate(x,35);ctx.rotate(angle);
+      ctx.shadowColor='rgba(25,35,50,.16)';ctx.shadowBlur=2;ctx.shadowOffsetY=1;
+      ctx.fillStyle=red;ctx.beginPath();ctx.roundRect(side<0?-9:-1,-2,10,16,5);ctx.fill();
+      ctx.shadowColor='transparent';
+      ctx.fillStyle=skin;ctx.beginPath();ctx.roundRect(side<0?-8:0,10,9,8,4);ctx.fill();
+      ctx.fillStyle=glove;ctx.beginPath();ctx.ellipse(side<0?-4:5,21,6.5,6.5,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(154,171,190,.7)';ctx.lineWidth=.8;ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(side<0?-5:4,19,3,-2.2,-.5);ctx.stroke();
+      ctx.restore();
+    }
+    arm(14,pose.la,-1);arm(39,pose.ra,1);
 
-   // Iconic red cap with the M badge.
-   ctx.fillStyle='#a82c2b';ctx.beginPath();ctx.moveTo(10,15);ctx.quadraticCurveTo(10,-2,26,-3);ctx.quadraticCurveTo(43,-3,45,14);ctx.lineTo(41,18);ctx.lineTo(14,18);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#ed493e';ctx.beginPath();ctx.ellipse(27,14,19,5,0,Math.PI,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff5e8';ctx.beginPath();ctx.arc(27,9,5.2,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#d73531';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',27,9.5);
-   ctx.restore();
- }
- function drawMushroom(x,y,kind='red'){
+    // Head, face and moustache with warm radial lighting.
+    ctx.save();ctx.shadowColor='rgba(28,35,43,.2)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
+    ctx.fillStyle=linear(11,7,43,39,[[0,'#8a5a40'],[.55,'#5d382d'],[1,'#321e1b']]);ctx.beginPath();ctx.arc(26,22,17.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(27,24,14.5,16.5,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.fillStyle=linear(12,20,17,31,[[0,'#f5c08e'],[1,'#b96d4b']]);ctx.beginPath();ctx.ellipse(13,25,4.2,6,0,0,Math.PI*2);ctx.ellipse(40,25,4.2,6,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.38)';ctx.beginPath();ctx.ellipse(21,13,5,2.4,-.45,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(22,21,2.9,4.5,0,0,Math.PI*2);ctx.ellipse(32,21,2.9,4.5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#263344';ctx.beginPath();ctx.arc(23,22,1.65,0,Math.PI*2);ctx.arc(33,22,1.65,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(23.6,21.3,.65,0,Math.PI*2);ctx.arc(33.6,21.3,.65,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=linear(34,26,42,34,[[0,'#ffd1a0'],[1,'#d88960']]);ctx.beginPath();ctx.ellipse(38,29,5.2,4.2,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=linear(18,27,42,39,[[0,'#79503b'],[.55,'#4e2e27'],[1,'#291a18']]);ctx.beginPath();ctx.moveTo(18,29);ctx.quadraticCurveTo(22,25,27,29);ctx.quadraticCurveTo(31,25,35,29);ctx.quadraticCurveTo(40,27,42,31);ctx.quadraticCurveTo(38,39,30,36);ctx.quadraticCurveTo(21,39,18,29);ctx.fill();
+
+    // Signature cap, rounded brim and raised badge.
+    ctx.save();ctx.shadowColor='rgba(27,35,45,.22)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
+    ctx.fillStyle=cap;ctx.beginPath();ctx.moveTo(10,15);ctx.quadraticCurveTo(10,-2,26,-3);ctx.quadraticCurveTo(43,-3,45,14);ctx.lineTo(41,18);ctx.lineTo(14,18);ctx.closePath();ctx.fill();
+    ctx.fillStyle=linear(8,10,46,18,[[0,'#ff8b75'],[.5,'#e7483d'],[1,'#9d202a']]);ctx.beginPath();ctx.ellipse(27,14,19,5,0,Math.PI,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,221,205,.72)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(25,7,13,-2.7,-.5);ctx.stroke();
+    ctx.fillStyle=linear(22,4,32,14,[[0,'#fffdf7'],[1,'#e6d9c9']]);ctx.beginPath();ctx.arc(27,9,5.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d73531';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',27,9.5);
+    ctx.restore();
+  }
+  function drawMushroom(x,y,kind='red'){
    ctx.save();ctx.translate(x,y);
    ctx.fillStyle='#f7e5c8';ctx.beginPath();ctx.roundRect(8,12,13,13,4);ctx.fill();
    ctx.fillStyle='#d9b996';ctx.beginPath();ctx.roundRect(11,19,7,5,2);ctx.fill();
