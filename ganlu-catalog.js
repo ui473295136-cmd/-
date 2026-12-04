@@ -3,8 +3,8 @@
  const API='https://wpfqcztbxxarsrruuuce.supabase.co/functions/v1/ganlu-admin';
  const app=window.ChuankeApp;if(!app)return;
  let revision=-1,inflight=null;const baselineMeta=window.GanluDataMeta;
- const notice=document.createElement('div');notice.id='catalogSyncStatus';notice.style.cssText='font-size:12px;padding:8px 12px;color:inherit;display:flex;gap:8px;align-items:center';
- const text=document.createElement('span'),retry=document.createElement('button');retry.type='button';retry.textContent='重试同步';retry.style.cssText='font:inherit;padding:4px 8px';retry.hidden=true;notice.append(text,retry);document.getElementById('quoteWorkspace')?.prepend(notice);
+ const notice=document.createElement('div');notice.id='catalogSyncStatus';notice.style.cssText='font-size:12px;margin:0 0 12px;padding:0 2px;color:inherit;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0';
+ const text=document.createElement('span'),retry=document.createElement('button');retry.type='button';retry.textContent='重试同步';retry.style.cssText='font:inherit;padding:4px 8px';retry.hidden=true;notice.append(text,retry);document.getElementById('quoteWorkspace')?.before(notice);
  async function sync(){if(inflight)return inflight;inflight=(async()=>{try{
   const res=await fetch(API,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error();const c=await res.json();if(!Array.isArray(c.routes)||!Number.isInteger(c.revision)||c.routes.some(r=>GanluPolicy.validate(r).length))throw Error();
   const wasReady=window.GanluCatalogStatus==='ready';window.GanluCatalogStatus='ready';
