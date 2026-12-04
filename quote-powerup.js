@@ -84,19 +84,24 @@
   }catch(e){return '';}
  }
  function initTheme(){
-  const toggle=$('themeToggle'),label=$('themeLabel'),icon=$('themeIcon');
-  if(!toggle)return;
-  const system=window.matchMedia('(prefers-color-scheme: dark)');
-  function apply(theme){
-   const dark=theme==='dark';document.documentElement.dataset.theme=theme;
-   toggle.setAttribute('aria-pressed',String(dark));toggle.setAttribute('aria-label',dark?'切换到白天模式':'切换到夜间模式');
-   label.textContent=dark?'夜间模式':'白天模式';icon.textContent=dark?'☾':'☀';
+  const badge=$('themeToggle'),label=$('themeLabel'),icon=$('themeIcon');
+  if(!badge||!window.QuoteThemeClock)return;
+  let timer=0;
+  function sync(){
+   clearTimeout(timer);
+   const now=Date.now(),state=window.QuoteThemeClock(now),dark=state.theme==='dark';
+   document.documentElement.dataset.theme=state.theme;
+   const name=dark?'夜间模式':'白天模式';
+   badge.setAttribute('aria-label',name+'，按北京时间自动切换');
+   label.textContent='自动 · '+name;icon.textContent=dark?'☾':'☀';
    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#111f38':'#e2f1ff');
+   // Schedule the exact boundary; also recover from system clock adjustments.
+   timer=setTimeout(sync,Math.max(50,Math.min(60000,state.next-now+30)));
   }
-  apply(document.documentElement.dataset.theme==='dark'?'dark':'light');
-  toggle.addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';apply(theme);try{localStorage.setItem('quote-powerup-theme-v1',theme)}catch(e){}});
-  system.addEventListener?.('change',e=>{try{if(!localStorage.getItem('quote-powerup-theme-v1'))apply(e.matches?'dark':'light')}catch(error){}});
-  window.addEventListener('storage',e=>{if(e.key==='quote-powerup-theme-v1')apply(e.newValue==='dark'?'dark':e.newValue==='light'?'light':system.matches?'dark':'light')});
+  sync();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+  window.addEventListener('focus',sync);
+  window.addEventListener('pageshow',sync);
  }
  function init(){
   initTheme();
