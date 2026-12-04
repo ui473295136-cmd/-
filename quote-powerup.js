@@ -88,14 +88,15 @@
   const badge=$('themeToggle'),label=$('themeLabel'),icon=$('themeIcon');
   if(!badge||!window.QuoteThemeClock)return;
   const STORE='ganlu-theme-manual-v1';
-  let timer=0,pullTimer=0;
+  let timer=0,pullTimer=0,memoryManual=null;
   function readManual(now){
    try{
-    const v=JSON.parse(localStorage.getItem(STORE)||'null');
-    if(v&&['light','dark'].includes(v.theme)&&Number.isFinite(v.until)&&v.until>now)return v;
+    const raw=localStorage.getItem(STORE),v=raw?JSON.parse(raw):null;
+    if(v&&['light','dark'].includes(v.theme)&&Number.isFinite(v.until)&&v.until>now){memoryManual=v;return v;}
     if(v)localStorage.removeItem(STORE);
    }catch(e){}
-   return null;
+   if(memoryManual&&memoryManual.until>now)return memoryManual;
+   memoryManual=null;return null;
   }
   function apply(theme,manual){
    const dark=theme==='dark',name=dark?'夜间模式':'白天模式';
@@ -123,7 +124,7 @@
    const now=Date.now(),state=window.QuoteThemeClock(now),manual=readManual(now);
    const current=document.documentElement.dataset.theme||state.theme;
    const next=current==='dark'?'light':'dark',until=manual?manual.until:state.next;
-   try{localStorage.setItem(STORE,JSON.stringify({theme:next,until}));}catch(e){}
+   memoryManual={theme:next,until};try{localStorage.setItem(STORE,JSON.stringify(memoryManual));}catch(e){}
    apply(next,true);
    badge.classList.remove('is-pulling');void badge.offsetWidth;badge.classList.add('is-pulling');
    clearTimeout(pullTimer);pullTimer=setTimeout(()=>badge.classList.remove('is-pulling'),850);
@@ -133,7 +134,7 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
   window.addEventListener('focus',sync);
   window.addEventListener('pageshow',sync);
-  window.addEventListener('storage',e=>{if(e.key===STORE||e.key===null)sync();});
+  window.addEventListener('storage',e=>{if(e.key===STORE||e.key===null){if(e.newValue===null)memoryManual=null;sync();}});
  }
  function init(){
   initTheme();
