@@ -12,7 +12,10 @@
 :root[data-theme="dark"] .themePullSwitch{background:linear-gradient(145deg,#43546a,#1c2a3e);border-color:#63758d}
 :root[data-theme="dark"] .themePullSwitch i{top:10px;transform:rotate(25deg);background:linear-gradient(90deg,#e5b14b,#ffe6a3 48%,#a77b32)}
 .themeToggle.is-pulling .themePullMario .themeMiniArm{transform:rotate(34deg)}
-.themeToggle.is-pulling .themePullSwitch i{top:10px;transform:rotate(35deg)}
+.themeToggle.is-pulling.pulling-to-dark .themePullSwitch i{animation:themeLeverDown .42s cubic-bezier(.2,.8,.2,1)}
+.themeToggle.is-pulling.pulling-to-light .themePullSwitch i{animation:themeLeverUp .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes themeLeverDown{0%{top:3px;transform:rotate(-25deg)}52%{top:12px;transform:rotate(48deg)}100%{top:10px;transform:rotate(25deg)}}
+@keyframes themeLeverUp{0%{top:10px;transform:rotate(25deg)}52%{top:1px;transform:rotate(-45deg)}100%{top:3px;transform:rotate(-25deg)}}
 .themeModeText{display:inline-flex;align-items:center;gap:7px;min-width:0}
 .themeToggle #themeIcon{font-size:19px;line-height:1}
 .themeToggle #themeLabel{font-size:12px;white-space:nowrap}
