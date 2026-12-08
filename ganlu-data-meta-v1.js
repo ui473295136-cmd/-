@@ -19,10 +19,10 @@
   }),
   policies:Object.freeze({
    label:'优惠政策',
-   updatedAt:'2026-11-10T15:11:33+08:00',
-   version:'POLICY-20261110-01',
-   commit:'4abafff',
-   source:'2026-11-10政策数据更新'
+   updatedAt:'2026-12-08T15:27:00+08:00',
+   version:'POLICY-20261208-01',
+   commit:'',
+   source:'2027年0118与0130最新营销政策（伊兰）'
   })
  });
 })();
